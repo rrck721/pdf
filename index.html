@@ -97,12 +97,69 @@
     position:absolute; top:5px; left:5px; width:20px; height:20px; border-radius:50%; z-index:2;
     background:rgba(181,80,44,0.92); color:#fff; border:none; cursor:pointer; font-family:'Quicksand', sans-serif; font-size:13px; line-height:20px;
   }
+  .rotate-btn{
+    position:absolute; bottom:5px; right:5px; width:22px; height:22px; border-radius:50%; z-index:2;
+    background:rgba(36,29,22,0.88); color:var(--amber-bright); border:1px solid var(--amber); cursor:pointer; font-size:13px; line-height:20px;
+  }
+  .rotate-btn:hover{ background:var(--amber); color:#241b12; }
   .fname{
     width:100%; background:transparent; border:none; border-bottom:1px dashed var(--border);
     color:var(--ink); font-family:'Quicksand', sans-serif; font-size:11px; text-align:center; padding:3px 0;
   }
   .fname:focus{ outline:none; border-bottom-color:var(--amber); }
   .fmeta, .pmeta{ font-family:'Quicksand', sans-serif; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+
+  .move-controls{ display:flex; gap:6px; justify-content:center; margin-bottom:6px; }
+  .move-btn{
+    width:26px; height:22px; border-radius:3px; border:1px solid var(--border);
+    background:rgba(0,0,0,0.3); color:var(--ink-dim); cursor:pointer; font-size:11px; line-height:1;
+    display:flex; align-items:center; justify-content:center; transition:all .15s ease;
+  }
+  .move-btn:hover:not(:disabled){ border-color:var(--amber); color:var(--amber-bright); }
+  .move-btn:disabled{ opacity:0.25; cursor:not-allowed; }
+
+  .pw-modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:100;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .pw-modal{
+    width:100%; max-width:360px; background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--border); border-radius:8px; padding:26px; box-shadow:0 20px 50px rgba(0,0,0,0.7);
+  }
+  .pw-modal-title{ font-family:'General Sans', sans-serif; font-weight:600; font-size:19px; color:var(--ink); margin-bottom:8px; }
+  .pw-modal-sub{ font-family:'Quicksand', sans-serif; font-size:14px; color:var(--ink-dim); margin-bottom:14px; line-height:1.4; }
+  .pw-modal-error{ font-family:'Quicksand', sans-serif; font-size:13px; color:var(--rust); margin-bottom:10px; }
+  .pw-modal-input{
+    width:100%; padding:11px 12px; background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:4px;
+    color:var(--ink); font-family:'Quicksand', sans-serif; font-size:15px; margin-bottom:16px;
+  }
+  .pw-modal-input:focus{ outline:none; border-color:var(--amber); }
+  .pw-modal-actions{ display:flex; gap:10px; }
+  .pw-modal-actions .btn{ min-width:auto; padding:10px 14px; font-size:14px; }
+
+  .undo-toast{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:90;
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(180deg, #2c231a, #1c1712); border:1px solid var(--amber);
+    border-radius:6px; padding:12px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    font-family:'Quicksand', sans-serif; font-size:14px; color:var(--ink);
+    animation:undo-in .2s ease;
+  }
+  @keyframes undo-in{ from{ opacity:0; transform:translate(-50%, 10px); } to{ opacity:1; transform:translate(-50%, 0); } }
+  .undo-btn{
+    background:none; border:1px solid var(--amber); color:var(--amber-bright); border-radius:4px;
+    padding:6px 12px; font-family:'Quicksand', sans-serif; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .undo-btn:hover{ background:var(--amber); color:#241b12; }
+
+  .recover-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    background:rgba(232,163,61,0.1); border:1px solid var(--amber); border-radius:6px;
+    padding:14px 18px; margin-bottom:20px;
+  }
+  .recover-banner span{ font-family:'Quicksand', sans-serif; font-size:14px; color:var(--ink); }
+  .recover-actions{ display:flex; gap:10px; }
+  .recover-actions .btn{ padding:9px 16px; font-size:13px; }
 
   .insert-btn{
     flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:2px dashed var(--border);
@@ -123,6 +180,8 @@
   }
   .field select{ font-family:'Quicksand', sans-serif; font-size:16px; cursor:pointer; }
   .field-note{ font-family:'Quicksand', sans-serif; font-size:13px; color:var(--ink-dim); margin-top:5px; line-height:1.4; }
+  .check-label{ display:flex; align-items:center; gap:8px; font-family:'Quicksand', sans-serif; font-size:15px; color:var(--ink); margin-bottom:8px; cursor:pointer; }
+  .check-label input[type=checkbox]{ accent-color:var(--amber); width:16px; height:16px; cursor:pointer; }
   .orig-size{ font-family:'Quicksand', sans-serif; color:var(--amber); font-size:14px; letter-spacing:0; margin-left:6px; }
 
   .compress-options{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
@@ -196,6 +255,14 @@
 
   <!-- BIND / MERGE PANEL -->
   <div class="panel active" id="bindPanel">
+    <div class="recover-banner" id="recoverBanner" style="display:none;">
+      <span id="recoverText">A previous unsaved folio was found.</span>
+      <div class="recover-actions">
+        <button class="btn ghost" id="recoverDiscardBtn" type="button" style="flex:0 0 auto; min-width:auto;">Discard</button>
+        <button class="btn primary" id="recoverRestoreBtn" type="button" style="flex:0 0 auto; min-width:auto;">Restore</button>
+      </div>
+    </div>
+
     <div id="dropzone">
       <span class="dz-icon">🗂️</span>
       <div class="dz-main">Drop your PDF leaves or images (JPG/PNG) here, or click to browse</div>
@@ -261,6 +328,17 @@
       </div>
     </div>
 
+    <div class="row">
+      <div class="field">
+        <label class="check-label"><input type="checkbox" id="wmEnable"> Add watermark text</label>
+        <input type="text" id="wmText" placeholder="e.g. Raja Rani Coaching" disabled>
+      </div>
+      <div class="field">
+        <label class="check-label"><input type="checkbox" id="pnEnable"> Add page numbers</label>
+        <div class="field-note">Shown as "1 / 12" at the bottom of every page.</div>
+      </div>
+    </div>
+
     <div class="actions">
       <button class="btn" id="clearBtn" disabled>Clear Folio</button>
       <button class="btn primary" id="mergeBtn" disabled>Bind &amp; Download PDF</button>
@@ -303,7 +381,7 @@
 
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const { PDFDocument } = PDFLib;
+const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
 
 /* ---------- shared helpers ---------- */
 function uid(){ return Math.random().toString(36).slice(2,9); }
@@ -352,6 +430,10 @@ const mergeBtn = document.getElementById('mergeBtn');
 const clearBtn = document.getElementById('clearBtn');
 const addBlankBtn = document.getElementById('addBlankBtn');
 const outNameInput = document.getElementById('outName');
+const wmEnable = document.getElementById('wmEnable');
+const wmText = document.getElementById('wmText');
+const pnEnable = document.getElementById('pnEnable');
+wmEnable.addEventListener('change', () => { wmText.disabled = !wmEnable.checked; });
 const compressOptions = document.getElementById('compressOptions');
 const originalSizeLabel = document.getElementById('originalSizeLabel');
 const statusEl = document.getElementById('status');
@@ -372,15 +454,64 @@ function setStatus(msg, isError){
 }
 
 /* ---- loading a PDF into a source ---- */
-async function loadFileAsSource(file){
+function showPasswordModal(fileName, errorMsg){
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'pw-modal-overlay';
+    overlay.innerHTML = `
+      <div class="pw-modal">
+        <div class="pw-modal-title">🔒 Password needed</div>
+        <div class="pw-modal-sub">"${fileName.replace(/"/g,'&quot;')}" is locked. Enter its password to continue.</div>
+        ${errorMsg ? `<div class="pw-modal-error">${errorMsg}</div>` : ''}
+        <input type="password" class="pw-modal-input" placeholder="Password" autocomplete="off">
+        <div class="pw-modal-actions">
+          <button class="btn ghost pw-cancel" type="button">Skip this file</button>
+          <button class="btn primary pw-unlock" type="button">Unlock</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector('.pw-modal-input');
+    setTimeout(() => input.focus(), 30);
+    const cleanup = (val) => { overlay.remove(); resolve(val); };
+    overlay.querySelector('.pw-cancel').addEventListener('click', () => cleanup(null));
+    overlay.querySelector('.pw-unlock').addEventListener('click', () => cleanup(input.value));
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') cleanup(input.value);
+      if(e.key === 'Escape') cleanup(null);
+    });
+  });
+}
+
+const ENCRYPTED_FALLBACK_SETTINGS = { scale: 2.0, quality: 0.92 };
+
+async function buildFileSource(file, forcedId){
   const arrayBuffer = await file.arrayBuffer();
   let pdfJsDoc;
-  try{
-    pdfJsDoc = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
-  }catch(err){
-    throw new Error(`could not read "${file.name}" — it may be corrupted or password-protected.`);
+  let password = null;
+  let pwErrorMsg = null;
+
+  while(true){
+    try{
+      const params = { data: arrayBuffer.slice(0) };
+      if(password !== null) params.password = password;
+      pdfJsDoc = await pdfjsLib.getDocument(params).promise;
+      break;
+    }catch(err){
+      if(err && err.name === 'PasswordException'){
+        pwErrorMsg = (err.code === 2) ? 'incorrect password — try again.' : null;
+        const entered = await showPasswordModal(file.name, pwErrorMsg);
+        if(entered === null || entered === ''){
+          throw new Error(`skipped "${file.name}" — it's password-protected.`);
+        }
+        password = entered;
+        continue;
+      }
+      throw new Error(`could not read "${file.name}" — it may be corrupted.`);
+    }
   }
-  const id = uid();
+
+  const id = forcedId || uid();
   const thumbs = [];
   for(let p = 1; p <= pdfJsDoc.numPages; p++){
     const page = await pdfJsDoc.getPage(p);
@@ -393,32 +524,37 @@ async function loadFileAsSource(file){
     thumbs.push(canvas.toDataURL('image/jpeg', 0.7));
   }
   sources[id] = {
-    id, type: 'file', file, arrayBuffer,
+    id, type: 'file', file, arrayBuffer, password,
     name: file.name.replace(/\.pdf$/i, ''),
     numPages: pdfJsDoc.numPages,
     thumbs
   };
   return id;
 }
+async function loadFileAsSource(file){ return buildFileSource(file, null); }
 
+function buildBlankSource(forcedId, name){
+  const id = forcedId || uid();
+  sources[id] = { id, type: 'blank', name, numPages: 1, thumbs: [BLANK_THUMB] };
+  return id;
+}
 function addBlankSourcePageRef(atIndex){
-  const id = uid();
   const count = Object.values(sources).filter(s => s.type === 'blank').length + 1;
-  sources[id] = { id, type: 'blank', name: `Blank Page ${count}`, numPages: 1, thumbs: [BLANK_THUMB] };
-  const ref = { uid: uid(), sourceId: id, pageIndex: 0 };
+  const id = buildBlankSource(null, `Blank Page ${count}`);
+  const ref = { uid: uid(), sourceId: id, pageIndex: 0, rotation: 0 };
   if(atIndex === null || atIndex === undefined){ order.push(ref); }
   else { order.splice(atIndex, 0, ref); }
 }
 
 /* ---- loading an image (JPG/PNG) into a source — treated as a single-page entry ---- */
-async function loadImageAsSource(file){
+async function buildImageSource(file, forcedId){
   let bitmap;
   try{
     bitmap = await createImageBitmap(file);
   }catch(err){
     throw new Error(`could not read "${file.name}" — it may not be a valid image.`);
   }
-  const id = uid();
+  const id = forcedId || uid();
   const maxDim = 320;
   const ratio = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -439,6 +575,7 @@ async function loadImageAsSource(file){
   };
   return id;
 }
+async function loadImageAsSource(file){ return buildImageSource(file, null); }
 
 async function addFilesAtIndex(fileList, atIndex){
   const accepted = Array.from(fileList).filter(f =>
@@ -455,7 +592,7 @@ async function addFilesAtIndex(fileList, atIndex){
       const id = isImage ? await loadImageAsSource(file) : await loadFileAsSource(file);
       const src = sources[id];
       const refs = [];
-      for(let p = 0; p < src.numPages; p++) refs.push({ uid: uid(), sourceId: id, pageIndex: p });
+      for(let p = 0; p < src.numPages; p++) refs.push({ uid: uid(), sourceId: id, pageIndex: p, rotation: 0 });
       if(insertCursor === null || insertCursor === undefined){
         order.push(...refs);
       } else {
@@ -511,16 +648,59 @@ function movePage(srcIdx, targetIdx){
 
 function removePageAt(idx){ order.splice(idx, 1); }
 
+function rotateGroup(groupIdx){
+  const groups = computeGroups();
+  const g = groups[groupIdx];
+  if(!g) return;
+  for(let i = g.start; i < g.start + g.count; i++){
+    order[i].rotation = ((order[i].rotation || 0) + 90) % 360;
+  }
+}
+function rotatePage(idx){
+  const ref = order[idx];
+  if(!ref) return;
+  ref.rotation = ((ref.rotation || 0) + 90) % 360;
+}
+
+/* ---- undo toast ---- */
+let undoToastEl = null;
+let undoHideTimer = null;
+function cloneOrder(){ return order.map(r => ({ ...r })); }
+function showUndoToast(label, snapshot){
+  if(undoToastEl) undoToastEl.remove();
+  if(undoHideTimer) clearTimeout(undoHideTimer);
+
+  const toast = document.createElement('div');
+  toast.className = 'undo-toast';
+  toast.innerHTML = `<span>${label}</span><button class="undo-btn" type="button">Undo</button>`;
+  document.body.appendChild(toast);
+  undoToastEl = toast;
+
+  toast.querySelector('.undo-btn').addEventListener('click', () => {
+    order = snapshot;
+    renderAll();
+    toast.remove();
+    undoToastEl = null;
+    if(undoHideTimer) clearTimeout(undoHideTimer);
+  });
+
+  undoHideTimer = setTimeout(() => {
+    toast.remove();
+    if(undoToastEl === toast) undoToastEl = null;
+  }, 5000);
+}
+
 /* ---- rendering ---- */
 function renderAll(){
   const total = order.length;
   emptyNote.style.display = total ? 'none' : 'block';
   pageCountBadge.textContent = total;
-  mergeBtn.disabled = total < 2;
+  mergeBtn.disabled = total < 1;
   clearBtn.disabled = total === 0;
   renderFilesView();
   renderPagesView();
   updateCompressionEstimates();
+  if(typeof scheduleDraftSave === 'function') scheduleDraftSave();
 }
 
 function makeInsertButton(index){
@@ -549,11 +729,17 @@ function renderFilesView(){
     card.draggable = true;
     card.dataset.groupIndex = gi;
 
+    const groupRotation = order[g.start].rotation || 0;
     card.innerHTML = `
       <div class="thumb-wrap">
-        <img src="${src.thumbs[0]}" alt="${src.name}">
+        <img src="${src.thumbs[0]}" alt="${src.name}" style="transform:rotate(${groupRotation}deg);">
         <span class="badge-count">${g.count}p</span>
         <button class="remove-x" title="remove">✕</button>
+        <button class="rotate-btn" type="button" title="rotate 90°">⟳</button>
+      </div>
+      <div class="move-controls">
+        <button class="move-btn move-left" type="button" title="move earlier" ${gi === 0 ? 'disabled' : ''}>◀</button>
+        <button class="move-btn move-right" type="button" title="move later" ${gi === groups.length - 1 ? 'disabled' : ''}>▶</button>
       </div>
       <input class="fname" type="text" value="${src.name.replace(/"/g,'&quot;')}" spellcheck="false">
       <div class="fmeta">${src.type === 'blank' ? 'blank' : formatSize(src.file.size)}</div>
@@ -561,8 +747,23 @@ function renderFilesView(){
 
     card.querySelector('.remove-x').addEventListener('click', (e) => {
       e.stopPropagation();
+      const snapshot = cloneOrder();
       removeGroup(gi);
       renderAll();
+      showUndoToast(`Removed "${src.name}" (${g.count} page${g.count===1?'':'s'})`, snapshot);
+    });
+    card.querySelector('.rotate-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      rotateGroup(gi);
+      renderAll();
+    });
+    card.querySelector('.move-left').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(gi > 0){ moveGroup(gi, gi - 1); renderAll(); }
+    });
+    card.querySelector('.move-right').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(gi < groups.length - 1){ moveGroup(gi, gi + 1); renderAll(); }
     });
     card.querySelector('.fname').addEventListener('change', (e) => {
       src.name = e.target.value || src.name;
@@ -601,16 +802,36 @@ function renderPagesView(){
 
     card.innerHTML = `
       <div class="thumb-wrap">
-        <img src="${src.thumbs[ref.pageIndex]}" alt="page">
+        <img src="${src.thumbs[ref.pageIndex]}" alt="page" style="transform:rotate(${ref.rotation || 0}deg);">
         <button class="remove-x" title="remove">✕</button>
+        <button class="rotate-btn" type="button" title="rotate 90°">⟳</button>
+      </div>
+      <div class="move-controls">
+        <button class="move-btn move-left" type="button" title="move earlier" ${i === 0 ? 'disabled' : ''}>◀</button>
+        <button class="move-btn move-right" type="button" title="move later" ${i === order.length - 1 ? 'disabled' : ''}>▶</button>
       </div>
       <div class="pmeta">${src.name} · pg ${ref.pageIndex + 1}</div>
     `;
 
     card.querySelector('.remove-x').addEventListener('click', (e) => {
       e.stopPropagation();
+      const snapshot = cloneOrder();
       removePageAt(i);
       renderAll();
+      showUndoToast(`Removed "${src.name}" · pg ${ref.pageIndex + 1}`, snapshot);
+    });
+    card.querySelector('.rotate-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      rotatePage(i);
+      renderAll();
+    });
+    card.querySelector('.move-left').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(i > 0){ movePage(i, i - 1); renderAll(); }
+    });
+    card.querySelector('.move-right').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(i < order.length - 1){ movePage(i, i + 1); renderAll(); }
     });
 
     card.addEventListener('dragstart', (e) => {
@@ -659,12 +880,20 @@ insertFileInput.addEventListener('change', (e) => {
 });
 
 addBlankBtn.addEventListener('click', () => { addBlankSourcePageRef(null); renderAll(); });
-clearBtn.addEventListener('click', () => { sources = {}; order = []; renderAll(); setStatus(''); });
+clearBtn.addEventListener('click', () => {
+  if(order.length === 0) return;
+  const snapshot = cloneOrder();
+  const count = order.length;
+  order = [];
+  renderAll();
+  setStatus('');
+  showUndoToast(`Cleared folio (${count} page${count===1?'':'s'})`, snapshot);
+});
 
 /* ---- merge ---- */
 const COMPRESSION_SETTINGS = {
-  light:  { scale: 2.0, quality: 0.85 },
-  medium: { scale: 1.5, quality: 0.70 },
+  light:  { scale: 3.2, quality: 0.92 },
+  medium: { scale: 2.2, quality: 0.82 },
   strong: { scale: 1.0, quality: 0.50 },
 };
 const PX_TO_PT = 0.75; // treat images as 96dpi for page sizing
@@ -676,7 +905,9 @@ function getCompressionLevel(){
 
 async function getPdfJsDocFor(src){
   if(!src._pdfJsDoc){
-    src._pdfJsDoc = await pdfjsLib.getDocument({ data: src.arrayBuffer.slice(0) }).promise;
+    const params = { data: src.arrayBuffer.slice(0) };
+    if(src.password) params.password = src.password;
+    src._pdfJsDoc = await pdfjsLib.getDocument(params).promise;
   }
   return src._pdfJsDoc;
 }
@@ -687,7 +918,21 @@ async function getPdfLibDocFor(src){
   return src._pdfLibDoc;
 }
 
-async function renderSourcePageToJpeg(src, pageIndex, scale, quality){
+function rotateCanvasBy(canvas, deg){
+  const d = ((deg % 360) + 360) % 360;
+  if(d === 0) return canvas;
+  const swap = (d === 90 || d === 270);
+  const out = document.createElement('canvas');
+  out.width = swap ? canvas.height : canvas.width;
+  out.height = swap ? canvas.width : canvas.height;
+  const ctx = out.getContext('2d');
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate(d * Math.PI / 180);
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
+async function renderSourcePageToJpeg(src, pageIndex, scale, quality, rotation = 0){
   const pdfJsDoc = await getPdfJsDocFor(src);
   const page = await pdfJsDoc.getPage(pageIndex + 1);
   const baseViewport = page.getViewport({ scale: 1 });
@@ -699,8 +944,14 @@ async function renderSourcePageToJpeg(src, pageIndex, scale, quality){
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0,0,canvas.width, canvas.height);
   await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
-  const dataUrl = canvas.toDataURL('image/jpeg', quality);
-  return { jpegBytes: dataURLToBytes(dataUrl), widthPt: baseViewport.width, heightPt: baseViewport.height };
+  const rotated = rotateCanvasBy(canvas, rotation);
+  const dataUrl = rotated.toDataURL('image/jpeg', quality);
+  const swap = (((rotation % 360) + 360) % 360) === 90 || (((rotation % 360) + 360) % 360) === 270;
+  return {
+    jpegBytes: dataURLToBytes(dataUrl),
+    widthPt: swap ? baseViewport.height : baseViewport.width,
+    heightPt: swap ? baseViewport.width : baseViewport.height
+  };
 }
 
 async function getImageBitmapFor(src){
@@ -708,30 +959,38 @@ async function getImageBitmapFor(src){
   return src._bitmap;
 }
 
-async function addImagePageToMerge(mergedPdf, src, level){
+async function addImagePageToMerge(mergedPdf, src, level, rotation = 0){
   const { width, height } = src._natural;
-  const ptWidth = width * PX_TO_PT;
-  const ptHeight = height * PX_TO_PT;
+  const swap = (((rotation % 360) + 360) % 360) === 90 || (((rotation % 360) + 360) % 360) === 270;
+  const basePtWidth = width * PX_TO_PT;
+  const basePtHeight = height * PX_TO_PT;
+  const ptWidth = swap ? basePtHeight : basePtWidth;
+  const ptHeight = swap ? basePtWidth : basePtHeight;
 
-  if(level === 'none'){
+  if(level === 'none' && rotation === 0){
     const bytes = new Uint8Array(await src.file.arrayBuffer());
     const embedded = src.mime === 'image/png' ? await mergedPdf.embedPng(bytes) : await mergedPdf.embedJpg(bytes);
     const page = mergedPdf.addPage([ptWidth, ptHeight]);
     page.drawImage(embedded, { x: 0, y: 0, width: ptWidth, height: ptHeight });
-  } else {
-    const settings = COMPRESSION_SETTINGS[level];
-    const targetW = Math.max(1, Math.min(width, Math.round(ptWidth * settings.scale)));
-    const targetH = Math.max(1, Math.round(targetW * (height / width)));
-    const bitmap = await getImageBitmapFor(src);
-    const canvas = document.createElement('canvas');
-    canvas.width = targetW; canvas.height = targetH;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
-    const dataUrl = canvas.toDataURL('image/jpeg', settings.quality);
-    const jpegImage = await mergedPdf.embedJpg(dataURLToBytes(dataUrl));
-    const page = mergedPdf.addPage([ptWidth, ptHeight]);
-    page.drawImage(jpegImage, { x: 0, y: 0, width: ptWidth, height: ptHeight });
+    return page;
   }
+
+  const bitmap = await getImageBitmapFor(src);
+  let targetW = width, targetH = height, quality = 0.95;
+  if(level !== 'none'){
+    const settings = COMPRESSION_SETTINGS[level];
+    targetW = Math.max(1, Math.min(width, Math.round(basePtWidth * settings.scale)));
+    targetH = Math.max(1, Math.round(targetW * (height / width)));
+    quality = settings.quality;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW; canvas.height = targetH;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, targetW, targetH);
+  const rotated = rotateCanvasBy(canvas, rotation);
+  const jpegImage = await mergedPdf.embedJpg(dataURLToBytes(rotated.toDataURL('image/jpeg', quality)));
+  const page = mergedPdf.addPage([ptWidth, ptHeight]);
+  page.drawImage(jpegImage, { x: 0, y: 0, width: ptWidth, height: ptHeight });
+  return page;
 }
 
 /* ---- live per-page size estimates for the compression cards ---- */
@@ -759,10 +1018,10 @@ async function computePerPageEstimate(src, level){
         bytes = dataURLToBytes(canvas.toDataURL('image/jpeg', settings.quality)).length;
       }
     } else { // pdf source
-      if(level === 'none'){
+      if(level === 'none' && !src.password){
         bytes = src.file.size / Math.max(1, src.numPages);
       } else {
-        const settings = COMPRESSION_SETTINGS[level];
+        const settings = level === 'none' ? ENCRYPTED_FALLBACK_SETTINGS : COMPRESSION_SETTINGS[level];
         const { jpegBytes } = await renderSourcePageToJpeg(src, 0, settings.scale, settings.quality);
         bytes = jpegBytes.length;
       }
@@ -814,38 +1073,76 @@ compressOptions.addEventListener('change', (e) => {
   });
 });
 
+function stampPage(page, font, watermarkStr, pageNumberStr){
+  const { width, height } = page.getSize();
+  if(watermarkStr){
+    const fontSize = Math.min(width, height) / 7;
+    const textWidth = font.widthOfTextAtSize(watermarkStr, fontSize);
+    const theta = Math.PI / 4; // 45°
+    const x = width / 2 - (textWidth / 2) * Math.cos(theta) + (fontSize / 2) * Math.sin(theta);
+    const y = height / 2 - (textWidth / 2) * Math.sin(theta) - (fontSize / 2) * Math.cos(theta);
+    page.drawText(watermarkStr, {
+      x, y, size: fontSize, font,
+      color: rgb(0.55, 0.5, 0.4), opacity: 0.25, rotate: degrees(45)
+    });
+  }
+  if(pageNumberStr){
+    const fontSize = 10;
+    const textWidth = font.widthOfTextAtSize(pageNumberStr, fontSize);
+    page.drawText(pageNumberStr, {
+      x: width / 2 - textWidth / 2, y: 18, size: fontSize, font, color: rgb(0.35, 0.32, 0.28)
+    });
+  }
+}
+
 mergeBtn.addEventListener('click', async () => {
-  if(order.length < 2) return;
+  if(order.length < 1) return;
   mergeBtn.disabled = true;
   clearBtn.disabled = true;
   progressTrack.style.display = 'block';
   progressFill.style.width = '0%';
   const level = getCompressionLevel();
+  const watermarkStr = (wmEnable.checked && wmText.value.trim()) ? wmText.value.trim() : null;
+  const numberPages = pnEnable.checked;
   setStatus(level === 'none' ? 'binding the folio…' : 'binding & compressing the folio…');
 
   try{
     const mergedPdf = await PDFDocument.create();
+    let anyEncryptedFallback = false;
+    const stampFont = (watermarkStr || numberPages) ? await mergedPdf.embedFont(StandardFonts.Helvetica) : null;
 
     for(let i = 0; i < order.length; i++){
       const ref = order[i];
       const src = sources[ref.sourceId];
+      const rotation = ref.rotation || 0;
+      let page;
 
       if(src.type === 'blank'){
-        mergedPdf.addPage([595.28, 841.89]); // A4
+        const swap = rotation === 90 || rotation === 270;
+        page = mergedPdf.addPage(swap ? [841.89, 595.28] : [595.28, 841.89]);
       } else if(src.type === 'image'){
-        await addImagePageToMerge(mergedPdf, src, level);
-      } else if(level === 'none'){
+        page = await addImagePageToMerge(mergedPdf, src, level, rotation);
+      } else if(level === 'none' && !src.password){
         let srcDoc;
         try{ srcDoc = await getPdfLibDocFor(src); }
-        catch(err){ throw new Error(`could not read "${src.name}" — it may be corrupted or password-protected.`); }
+        catch(err){ throw new Error(`could not read "${src.name}" — it may be corrupted.`); }
         const [copied] = await mergedPdf.copyPages(srcDoc, [ref.pageIndex]);
-        mergedPdf.addPage(copied);
+        page = mergedPdf.addPage(copied);
+        if(rotation){
+          const existing = page.getRotation().angle || 0;
+          page.setRotation(degrees((existing + rotation) % 360));
+        }
       } else {
-        const settings = COMPRESSION_SETTINGS[level];
-        const { jpegBytes, widthPt, heightPt } = await renderSourcePageToJpeg(src, ref.pageIndex, settings.scale, settings.quality);
+        if(level === 'none' && src.password) anyEncryptedFallback = true;
+        const settings = (level === 'none') ? ENCRYPTED_FALLBACK_SETTINGS : COMPRESSION_SETTINGS[level];
+        const { jpegBytes, widthPt, heightPt } = await renderSourcePageToJpeg(src, ref.pageIndex, settings.scale, settings.quality, rotation);
         const jpegImage = await mergedPdf.embedJpg(jpegBytes);
-        const page = mergedPdf.addPage([widthPt, heightPt]);
+        page = mergedPdf.addPage([widthPt, heightPt]);
         page.drawImage(jpegImage, { x: 0, y: 0, width: widthPt, height: heightPt });
+      }
+
+      if(stampFont){
+        stampPage(page, stampFont, watermarkStr, numberPages ? `${i + 1} / ${order.length}` : null);
       }
 
       progressFill.style.width = `${Math.round(((i+1)/order.length)*100)}%`;
@@ -863,16 +1160,155 @@ mergeBtn.addEventListener('click', async () => {
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 4000);
 
-    setStatus(`✓ bound ${order.length} pages into one PDF (${formatSize(mergedBytes.length)}). filed to your downloads.`);
+    const fallbackNote = anyEncryptedFallback ? ' (password-protected pages were flattened to images since they can\'t be copied losslessly.)' : '';
+    setStatus(`✓ bound ${order.length} pages into one PDF (${formatSize(mergedBytes.length)}). filed to your downloads.${fallbackNote}`);
   }catch(err){
     console.error(err);
     setStatus(err.message || 'something jammed in the press. try again.', true);
   }finally{
-    mergeBtn.disabled = order.length < 2;
+    mergeBtn.disabled = order.length < 1;
     clearBtn.disabled = order.length === 0;
     setTimeout(() => { progressTrack.style.display = 'none'; }, 800);
   }
 });
+
+/* =========================================================
+   AUTO-RECOVERY (IndexedDB draft)
+========================================================= */
+const IDB_NAME = 'pageBinderDB';
+const IDB_STORE = 'draft';
+
+function openDraftDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE, { keyPath: 'id' }); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function saveDraftRecord(record){
+  try{
+    const db = await openDraftDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(record);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  }catch(err){ console.warn('draft save failed', err); }
+}
+async function loadDraftRecord(){
+  try{
+    const db = await openDraftDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get('current');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }catch(err){ return null; }
+}
+async function deleteDraftRecord(){
+  try{
+    const db = await openDraftDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete('current');
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  }catch(err){ /* ignore */ }
+}
+
+function buildDraftSnapshot(){
+  const usedIds = new Set(order.map(r => r.sourceId));
+  const sourcesMeta = Object.values(sources).filter(s => usedIds.has(s.id)).map(s => {
+    if(s.type === 'blank') return { id: s.id, type: 'blank', name: s.name };
+    return { id: s.id, type: s.type, name: s.name, file: s.file };
+  });
+  return {
+    id: 'current',
+    savedAt: Date.now(),
+    outName: outNameInput.value,
+    compressionLevel: getCompressionLevel(),
+    watermark: wmEnable.checked ? wmText.value : '',
+    pageNumbers: pnEnable.checked,
+    sourcesMeta,
+    order: cloneOrder()
+  };
+}
+
+let draftSaveTimer = null;
+function scheduleDraftSave(){
+  if(draftSaveTimer) clearTimeout(draftSaveTimer);
+  draftSaveTimer = setTimeout(() => {
+    if(order.length === 0){ deleteDraftRecord(); return; }
+    saveDraftRecord(buildDraftSnapshot());
+  }, 1000);
+}
+
+async function restoreDraftRecord(draft){
+  sources = {};
+  order = [];
+  loadingNote.style.display = 'block';
+  try{
+    for(const meta of draft.sourcesMeta){
+      if(meta.type === 'blank'){
+        buildBlankSource(meta.id, meta.name);
+      } else if(meta.type === 'image'){
+        await buildImageSource(meta.file, meta.id);
+        sources[meta.id].name = meta.name;
+      } else {
+        await buildFileSource(meta.file, meta.id);
+        sources[meta.id].name = meta.name;
+      }
+    }
+    order = (draft.order || []).map(r => ({ uid: uid(), sourceId: r.sourceId, pageIndex: r.pageIndex, rotation: r.rotation || 0 }));
+    outNameInput.value = draft.outName || '';
+    if(draft.watermark){ wmEnable.checked = true; wmText.value = draft.watermark; wmText.disabled = false; }
+    if(draft.pageNumbers){ pnEnable.checked = true; }
+    const radio = document.querySelector(`input[name="compressLevel"][value="${draft.compressionLevel}"]`);
+    if(radio){
+      radio.checked = true;
+      compressOptions.querySelectorAll('.compress-opt').forEach(el => el.classList.toggle('selected', el.dataset.level === draft.compressionLevel));
+    }
+    setStatus('✓ previous folio restored.');
+  }catch(err){
+    console.error(err);
+    setStatus('could not fully restore the previous folio — some files may have failed to reload.', true);
+  }finally{
+    loadingNote.style.display = 'none';
+    renderAll();
+  }
+}
+
+const recoverBanner = document.getElementById('recoverBanner');
+const recoverText = document.getElementById('recoverText');
+const recoverRestoreBtn = document.getElementById('recoverRestoreBtn');
+const recoverDiscardBtn = document.getElementById('recoverDiscardBtn');
+
+(async () => {
+  const draft = await loadDraftRecord();
+  if(draft && draft.order && draft.order.length > 0){
+    const when = new Date(draft.savedAt);
+    recoverText.textContent = `A previous unsaved folio (${draft.order.length} page${draft.order.length===1?'':'s'}) from ${when.toLocaleString()} was found.`;
+    recoverBanner.style.display = 'flex';
+  }
+})();
+
+recoverRestoreBtn.addEventListener('click', async () => {
+  recoverBanner.style.display = 'none';
+  const draft = await loadDraftRecord();
+  if(draft) await restoreDraftRecord(draft);
+});
+recoverDiscardBtn.addEventListener('click', () => {
+  recoverBanner.style.display = 'none';
+  deleteDraftRecord();
+});
+
+[outNameInput, wmText].forEach(el => el.addEventListener('input', scheduleDraftSave));
+[wmEnable, pnEnable].forEach(el => el.addEventListener('change', scheduleDraftSave));
+compressOptions.addEventListener('change', scheduleDraftSave);
 
 renderAll();
 
