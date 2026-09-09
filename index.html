@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PAGE&nbsp;BINDER — PDF Merger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -32,7 +33,7 @@
       repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
       var(--paper-dark);
     color:var(--ink);
-    font-family:'Special Elite', 'Courier New', monospace;
+    font-family:'Quicksand', sans-serif;
     padding:40px 40px 60px;
     position:relative;
     overflow-x:hidden;
@@ -49,13 +50,13 @@
   .wrap{ max-width:1240px; margin:0 auto; position:relative; z-index:1; }
 
   header{ text-align:center; margin-bottom:28px; border-bottom:3px double var(--border); padding-bottom:22px; }
-  .eyebrow{ font-family:'VT323', monospace; letter-spacing:6px; color:var(--amber); font-size:14px; text-transform:uppercase; margin-bottom:8px; opacity:0.85; }
-  h1{ font-size:clamp(32px, 5vw, 56px); margin:0 0 10px; color:var(--ink); text-shadow: 2px 2px 0 var(--shadow), 0 0 18px rgba(232,163,61,0.15); letter-spacing:2px; }
-  .subtitle{ font-family:'VT323', monospace; font-size:21px; color:var(--ink-dim); letter-spacing:1px; }
-  .stamp{ display:inline-block; margin-top:14px; padding:4px 14px; border:2px solid var(--rust); color:var(--rust); font-family:'VT323', monospace; font-size:16px; letter-spacing:3px; transform:rotate(-3deg); border-radius:4px; opacity:0.85; }
+  .eyebrow{ font-family:'Quicksand', sans-serif; letter-spacing:6px; color:var(--amber); font-size:14px; text-transform:uppercase; margin-bottom:8px; opacity:0.85; }
+  h1{ font-family:'General Sans', sans-serif; font-weight:600; font-size:clamp(32px, 5vw, 56px); margin:0 0 10px; color:var(--ink); text-shadow: 2px 2px 0 var(--shadow), 0 0 18px rgba(232,163,61,0.15); letter-spacing:-0.5px; }
+  .subtitle{ font-family:'Quicksand', sans-serif; font-size:21px; color:var(--ink-dim); letter-spacing:1px; }
+  .stamp{ display:inline-block; margin-top:14px; padding:4px 14px; border:2px solid var(--rust); color:var(--rust); font-family:'Quicksand', sans-serif; font-size:16px; letter-spacing:3px; transform:rotate(-3deg); border-radius:4px; opacity:0.85; }
 
   .tabs{ display:flex; gap:10px; margin-bottom:20px; }
-  .tab{ flex:1; text-align:center; padding:12px 10px; font-family:'VT323', monospace; font-size:19px; letter-spacing:2px; border:2px solid var(--border); border-radius:5px; background:var(--panel); color:var(--ink-dim); cursor:pointer; transition:all .15s ease; }
+  .tab{ flex:1; text-align:center; padding:12px 10px; font-family:'Quicksand', sans-serif; font-size:19px; letter-spacing:2px; border:2px solid var(--border); border-radius:5px; background:var(--panel); color:var(--ink-dim); cursor:pointer; transition:all .15s ease; }
   .tab:hover{ color:var(--ink); border-color:var(--amber); }
   .tab.active{ background:linear-gradient(180deg, var(--amber), #8f5a1e); color:#241b12; border-color:#6b3f16; font-weight:bold; }
 
@@ -67,12 +68,12 @@
   #dropzone:hover, #dropzone.drag, #dropzoneSplit:hover, #dropzoneSplit.drag{ border-color:var(--amber); background:rgba(232,163,61,0.06); }
   .dz-icon{ font-size:44px; display:block; margin-bottom:10px; filter:sepia(1) saturate(2) hue-rotate(-10deg); }
   .dz-main{ font-size:18px; color:var(--ink); margin-bottom:6px; }
-  .dz-sub{ font-family:'VT323', monospace; font-size:16px; color:var(--ink-dim); }
+  .dz-sub{ font-family:'Quicksand', sans-serif; font-size:16px; color:var(--ink-dim); }
   input[type=file]{display:none;}
 
   /* view toggle */
   .view-toggle{ display:flex; gap:8px; margin-top:20px; margin-bottom:16px; }
-  .view-btn{ flex:0 0 auto; padding:9px 18px; font-family:'VT323', monospace; font-size:17px; letter-spacing:1px; border:2px solid var(--border); border-radius:5px; background:var(--panel); color:var(--ink-dim); cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .view-btn{ flex:0 0 auto; padding:9px 18px; font-family:'Quicksand', sans-serif; font-size:17px; letter-spacing:1px; border:2px solid var(--border); border-radius:5px; background:var(--panel); color:var(--ink-dim); cursor:pointer; display:flex; align-items:center; gap:8px; }
   .view-btn:hover{ color:var(--ink); border-color:var(--amber); }
   .view-btn.active{ background:linear-gradient(180deg, var(--amber), #8f5a1e); color:#241b12; border-color:#6b3f16; font-weight:bold; }
   .badge{ background:rgba(0,0,0,0.35); color:var(--amber-bright); border-radius:10px; padding:1px 9px; font-size:14px; }
@@ -84,24 +85,24 @@
     border:1px solid var(--border); background:#fff; border-radius:3px; overflow:hidden;
     box-shadow:0 4px 10px var(--shadow); margin-bottom:8px; cursor:grab; position:relative;
     aspect-ratio: 3/4; display:flex; align-items:center; justify-content:center; color:#333;
-    font-family:'VT323',monospace; font-size:13px;
+    font-family:'Quicksand', sans-serif; font-size:13px;
   }
   .file-card.dragging .thumb-wrap, .pg-card.dragging .thumb-wrap{ opacity:0.4; }
   .file-card img, .pg-card img{ width:100%; height:100%; object-fit:cover; display:block; }
   .badge-count{
     position:absolute; top:5px; right:5px; background:rgba(36,29,22,0.88); color:var(--amber-bright);
-    font-family:'VT323',monospace; font-size:12px; padding:1px 6px; border-radius:10px; border:1px solid var(--amber);
+    font-family:'Quicksand', sans-serif; font-size:12px; padding:1px 6px; border-radius:10px; border:1px solid var(--amber);
   }
   .remove-x{
     position:absolute; top:5px; left:5px; width:20px; height:20px; border-radius:50%; z-index:2;
-    background:rgba(181,80,44,0.92); color:#fff; border:none; cursor:pointer; font-family:'VT323',monospace; font-size:13px; line-height:20px;
+    background:rgba(181,80,44,0.92); color:#fff; border:none; cursor:pointer; font-family:'Quicksand', sans-serif; font-size:13px; line-height:20px;
   }
   .fname{
     width:100%; background:transparent; border:none; border-bottom:1px dashed var(--border);
-    color:var(--ink); font-family:'Special Elite',monospace; font-size:11px; text-align:center; padding:3px 0;
+    color:var(--ink); font-family:'Quicksand', sans-serif; font-size:11px; text-align:center; padding:3px 0;
   }
   .fname:focus{ outline:none; border-bottom-color:var(--amber); }
-  .fmeta, .pmeta{ font-family:'VT323',monospace; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+  .fmeta, .pmeta{ font-family:'Quicksand', sans-serif; font-size:12px; color:var(--ink-dim); margin-top:2px; }
 
   .insert-btn{
     flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:2px dashed var(--border);
@@ -110,22 +111,36 @@
   }
   .insert-btn:hover{ border-color:var(--amber); color:var(--amber-bright); border-style:solid; }
 
-  .empty-note{ font-family:'VT323', monospace; color:var(--ink-dim); font-size:16px; text-align:center; padding:14px 0 0; display:none; }
-  .loading-note{ font-family:'VT323', monospace; color:var(--amber); text-align:center; margin:10px 0 0; font-size:16px; display:none; }
+  .empty-note{ font-family:'Quicksand', sans-serif; color:var(--ink-dim); font-size:16px; text-align:center; padding:14px 0 0; display:none; }
+  .loading-note{ font-family:'Quicksand', sans-serif; color:var(--amber); text-align:center; margin:10px 0 0; font-size:16px; display:none; }
 
   .row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; align-items:flex-end; }
   .field{ flex:1; min-width:180px; }
-  .field label{ display:block; font-family:'VT323', monospace; font-size:15px; color:var(--ink-dim); margin-bottom:6px; letter-spacing:1px; }
+  .field label{ display:block; font-family:'Quicksand', sans-serif; font-size:15px; color:var(--ink-dim); margin-bottom:6px; letter-spacing:1px; }
   .field input[type=text], .field select{
     width:100%; padding:10px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:4px;
-    color:var(--ink); font-family:'Special Elite', monospace; font-size:14px;
+    color:var(--ink); font-family:'Quicksand', sans-serif; font-size:14px;
   }
-  .field select{ font-family:'VT323', monospace; font-size:16px; cursor:pointer; }
-  .field-note{ font-family:'VT323', monospace; font-size:13px; color:var(--ink-dim); margin-top:5px; line-height:1.4; }
+  .field select{ font-family:'Quicksand', sans-serif; font-size:16px; cursor:pointer; }
+  .field-note{ font-family:'Quicksand', sans-serif; font-size:13px; color:var(--ink-dim); margin-top:5px; line-height:1.4; }
+  .orig-size{ font-family:'Quicksand', sans-serif; color:var(--amber); font-size:14px; letter-spacing:0; margin-left:6px; }
+
+  .compress-options{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .compress-opt{
+    position:relative; display:block; border:2px solid var(--border); border-radius:5px;
+    background:rgba(0,0,0,0.25); padding:12px 10px; cursor:pointer; transition:all .15s ease;
+  }
+  .compress-opt:hover{ border-color:var(--amber); }
+  .compress-opt.selected{ border-color:var(--amber); background:rgba(232,163,61,0.1); box-shadow:0 0 0 1px var(--amber) inset; }
+  .compress-opt input[type=radio]{ position:absolute; top:10px; right:10px; accent-color:var(--amber); cursor:pointer; }
+  .compress-opt .opt-title{ font-family:'Quicksand', sans-serif; font-weight:700; font-size:15px; color:var(--ink); margin-bottom:4px; }
+  .compress-opt .opt-sub{ font-family:'Quicksand', sans-serif; font-size:13px; color:var(--ink-dim); line-height:1.3; margin-bottom:10px; min-height:32px; }
+  .compress-opt .opt-size{ font-family:'Quicksand', sans-serif; font-size:19px; color:var(--amber-bright); letter-spacing:1px; }
+  @media (max-width: 640px){ .compress-options{ grid-template-columns:repeat(2, 1fr); } }
 
   .actions{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
   button.btn{
-    font-family:'Special Elite', monospace; font-size:15px; letter-spacing:1px;
+    font-family:'Quicksand', sans-serif; font-size:15px; letter-spacing:1px;
     padding:13px 22px; border-radius:4px; border:2px solid var(--border);
     background:linear-gradient(180deg, #3a2f22, #241b12); color:var(--ink);
     cursor:pointer; transition:all 0.15s ease; flex:1; min-width:150px;
@@ -136,7 +151,7 @@
   button.btn.primary:hover:not(:disabled){ color:#1a1209; box-shadow:0 4px 16px rgba(232,163,61,0.3); }
   button.btn.ghost{ background:transparent; }
 
-  #status, #statusSplit{ margin-top:18px; font-family:'VT323', monospace; font-size:17px; color:var(--green); text-align:center; min-height:22px; }
+  #status, #statusSplit{ margin-top:18px; font-family:'Quicksand', sans-serif; font-size:17px; color:var(--green); text-align:center; min-height:22px; }
   #status.error, #statusSplit.error{ color:var(--rust); }
 
   .progress-track{ height:8px; background:rgba(0,0,0,0.4); border:1px solid var(--border); border-radius:4px; overflow:hidden; margin-top:10px; display:none; }
@@ -146,17 +161,17 @@
   .page-card{ border:1px solid var(--border); border-radius:5px; background:rgba(0,0,0,0.25); padding:10px; text-align:center; position:relative; }
   .page-card.selected{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset; }
   .page-card img{ width:100%; border:1px solid var(--border); background:#fff; margin-bottom:8px; border-radius:2px; box-shadow:0 3px 8px var(--shadow); }
-  .page-card .pnum{ font-family:'VT323', monospace; color:var(--amber); font-size:16px; margin-bottom:4px; }
-  .page-card input.plabel{ width:100%; background:transparent; border:none; border-bottom:1px dashed var(--border); color:var(--ink); font-family:'Special Elite', monospace; font-size:12px; text-align:center; padding:3px 0; margin-bottom:8px; }
+  .page-card .pnum{ font-family:'Quicksand', sans-serif; color:var(--amber); font-size:16px; margin-bottom:4px; }
+  .page-card input.plabel{ width:100%; background:transparent; border:none; border-bottom:1px dashed var(--border); color:var(--ink); font-family:'Quicksand', sans-serif; font-size:12px; text-align:center; padding:3px 0; margin-bottom:8px; }
   .page-card input.plabel:focus{ outline:none; border-bottom-color:var(--amber); }
   .page-card .card-actions{ display:flex; gap:6px; justify-content:center; }
   .page-card .chk{ position:absolute; top:8px; left:8px; width:16px; height:16px; accent-color:var(--amber); cursor:pointer; }
-  .mini-btn{ font-family:'VT323', monospace; font-size:13px; padding:5px 8px; border:1px solid var(--border); border-radius:3px; background:transparent; color:var(--ink-dim); cursor:pointer; }
+  .mini-btn{ font-family:'Quicksand', sans-serif; font-size:13px; padding:5px 8px; border:1px solid var(--border); border-radius:3px; background:transparent; color:var(--ink-dim); cursor:pointer; }
   .mini-btn:hover{ border-color:var(--amber); color:var(--amber-bright); }
 
   .divider{ text-align:center; color:var(--border); letter-spacing:8px; margin:8px 0 20px; font-size:12px; }
-  footer{ text-align:center; font-family:'VT323', monospace; color:var(--ink-dim); font-size:15px; letter-spacing:1px; }
-  .copyright{ text-align:center; font-family:'VT323', monospace; color:var(--ink-dim); font-size:14px; letter-spacing:1px; margin-top:14px; opacity:0.75; }
+  footer{ text-align:center; font-family:'Quicksand', sans-serif; color:var(--ink-dim); font-size:15px; letter-spacing:1px; }
+  .copyright{ text-align:center; font-family:'Quicksand', sans-serif; color:var(--ink-dim); font-size:14px; letter-spacing:1px; margin-top:14px; opacity:0.75; }
 
   @media (max-width: 700px){
     body{ padding:20px 14px 30px; }
@@ -183,12 +198,12 @@
   <div class="panel active" id="bindPanel">
     <div id="dropzone">
       <span class="dz-icon">🗂️</span>
-      <div class="dz-main">Drop your PDF leaves here, or click to browse</div>
+      <div class="dz-main">Drop your PDF leaves or images (JPG/PNG) here, or click to browse</div>
       <div class="dz-sub">— everything stays on your machine, nothing is mailed off —</div>
-      <input type="file" id="fileInput" accept="application/pdf" multiple>
+      <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png" multiple>
     </div>
 
-    <input type="file" id="insertFileInput" accept="application/pdf" multiple>
+    <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png" multiple>
 
     <div class="view-toggle">
       <button class="view-btn active" data-view="files">📁 Files</button>
@@ -207,19 +222,42 @@
     </div>
 
     <div class="row">
-      <div class="field">
+      <div class="field" style="max-width:340px;">
         <label>Output filename</label>
         <input type="text" id="outName" placeholder="merged-document">
       </div>
-      <div class="field">
-        <label>Compression</label>
-        <select id="compressLevel">
-          <option value="none" selected>None (lossless, keeps text selectable)</option>
-          <option value="light">Light (smaller, still crisp)</option>
-          <option value="medium">Medium (noticeably smaller)</option>
-          <option value="strong">Strong (smallest, image-only pages)</option>
-        </select>
-        <div class="field-note">Compression rasterises pages into images to shrink size — great for scanned/photo-heavy PDFs, but text stops being selectable. Leave on "None" for text documents.</div>
+    </div>
+
+    <div class="row">
+      <div class="field" style="flex:1 1 100%;">
+        <label>Compression <span id="originalSizeLabel" class="orig-size"></span></label>
+        <div class="compress-options" id="compressOptions">
+          <label class="compress-opt selected" data-level="none">
+            <input type="radio" name="compressLevel" value="none" checked>
+            <div class="opt-title">None</div>
+            <div class="opt-sub">lossless, text selectable</div>
+            <div class="opt-size" data-est="none">—</div>
+          </label>
+          <label class="compress-opt" data-level="light">
+            <input type="radio" name="compressLevel" value="light">
+            <div class="opt-title">Light</div>
+            <div class="opt-sub">smaller, still crisp</div>
+            <div class="opt-size" data-est="light">—</div>
+          </label>
+          <label class="compress-opt" data-level="medium">
+            <input type="radio" name="compressLevel" value="medium">
+            <div class="opt-title">Medium</div>
+            <div class="opt-sub">noticeably smaller</div>
+            <div class="opt-size" data-est="medium">—</div>
+          </label>
+          <label class="compress-opt" data-level="strong">
+            <input type="radio" name="compressLevel" value="strong">
+            <div class="opt-title">Strong</div>
+            <div class="opt-sub">smallest, image-only pages</div>
+            <div class="opt-size" data-est="strong">—</div>
+          </label>
+        </div>
+        <div class="field-note">Estimates are calculated live from your actual pages/images at each setting — the real result may vary slightly. Anything above "None" rasterises pages into images, so text stops being selectable.</div>
       </div>
     </div>
 
@@ -314,7 +352,8 @@ const mergeBtn = document.getElementById('mergeBtn');
 const clearBtn = document.getElementById('clearBtn');
 const addBlankBtn = document.getElementById('addBlankBtn');
 const outNameInput = document.getElementById('outName');
-const compressSelect = document.getElementById('compressLevel');
+const compressOptions = document.getElementById('compressOptions');
+const originalSizeLabel = document.getElementById('originalSizeLabel');
 const statusEl = document.getElementById('status');
 const progressTrack = document.getElementById('progressTrack');
 const progressFill = document.getElementById('progressFill');
@@ -371,16 +410,49 @@ function addBlankSourcePageRef(atIndex){
   else { order.splice(atIndex, 0, ref); }
 }
 
+/* ---- loading an image (JPG/PNG) into a source — treated as a single-page entry ---- */
+async function loadImageAsSource(file){
+  let bitmap;
+  try{
+    bitmap = await createImageBitmap(file);
+  }catch(err){
+    throw new Error(`could not read "${file.name}" — it may not be a valid image.`);
+  }
+  const id = uid();
+  const maxDim = 320;
+  const ratio = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+  canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const thumb = canvas.toDataURL('image/jpeg', 0.8);
+
+  sources[id] = {
+    id, type: 'image', file,
+    name: file.name.replace(/\.[a-zA-Z0-9]+$/, ''),
+    numPages: 1,
+    thumbs: [thumb],
+    mime: file.type,
+    _bitmap: bitmap,
+    _natural: { width: bitmap.width, height: bitmap.height }
+  };
+  return id;
+}
+
 async function addFilesAtIndex(fileList, atIndex){
-  const pdfs = Array.from(fileList).filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
-  if(pdfs.length === 0){ setStatus('only PDF files are accepted, friend.', true); return; }
+  const accepted = Array.from(fileList).filter(f =>
+    f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') || f.type.startsWith('image/')
+  );
+  if(accepted.length === 0){ setStatus('only PDF, JPG, or PNG files are accepted, friend.', true); return; }
 
   loadingNote.style.display = 'block';
   mergeBtn.disabled = true;
   try{
     let insertCursor = atIndex;
-    for(const file of pdfs){
-      const id = await loadFileAsSource(file);
+    for(const file of accepted){
+      const isImage = file.type.startsWith('image/');
+      const id = isImage ? await loadImageAsSource(file) : await loadFileAsSource(file);
       const src = sources[id];
       const refs = [];
       for(let p = 0; p < src.numPages; p++) refs.push({ uid: uid(), sourceId: id, pageIndex: p });
@@ -448,6 +520,7 @@ function renderAll(){
   clearBtn.disabled = total === 0;
   renderFilesView();
   renderPagesView();
+  updateCompressionEstimates();
 }
 
 function makeInsertButton(index){
@@ -594,6 +667,12 @@ const COMPRESSION_SETTINGS = {
   medium: { scale: 1.5, quality: 0.70 },
   strong: { scale: 1.0, quality: 0.50 },
 };
+const PX_TO_PT = 0.75; // treat images as 96dpi for page sizing
+
+function getCompressionLevel(){
+  const checked = document.querySelector('input[name="compressLevel"]:checked');
+  return checked ? checked.value : 'none';
+}
 
 async function getPdfJsDocFor(src){
   if(!src._pdfJsDoc){
@@ -624,13 +703,124 @@ async function renderSourcePageToJpeg(src, pageIndex, scale, quality){
   return { jpegBytes: dataURLToBytes(dataUrl), widthPt: baseViewport.width, heightPt: baseViewport.height };
 }
 
+async function getImageBitmapFor(src){
+  if(!src._bitmap) src._bitmap = await createImageBitmap(src.file);
+  return src._bitmap;
+}
+
+async function addImagePageToMerge(mergedPdf, src, level){
+  const { width, height } = src._natural;
+  const ptWidth = width * PX_TO_PT;
+  const ptHeight = height * PX_TO_PT;
+
+  if(level === 'none'){
+    const bytes = new Uint8Array(await src.file.arrayBuffer());
+    const embedded = src.mime === 'image/png' ? await mergedPdf.embedPng(bytes) : await mergedPdf.embedJpg(bytes);
+    const page = mergedPdf.addPage([ptWidth, ptHeight]);
+    page.drawImage(embedded, { x: 0, y: 0, width: ptWidth, height: ptHeight });
+  } else {
+    const settings = COMPRESSION_SETTINGS[level];
+    const targetW = Math.max(1, Math.min(width, Math.round(ptWidth * settings.scale)));
+    const targetH = Math.max(1, Math.round(targetW * (height / width)));
+    const bitmap = await getImageBitmapFor(src);
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW; canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+    const dataUrl = canvas.toDataURL('image/jpeg', settings.quality);
+    const jpegImage = await mergedPdf.embedJpg(dataURLToBytes(dataUrl));
+    const page = mergedPdf.addPage([ptWidth, ptHeight]);
+    page.drawImage(jpegImage, { x: 0, y: 0, width: ptWidth, height: ptHeight });
+  }
+}
+
+/* ---- live per-page size estimates for the compression cards ---- */
+async function computePerPageEstimate(src, level){
+  if(!src._estCache) src._estCache = {};
+  if(src._estCache[level] != null) return src._estCache[level];
+
+  let bytes;
+  try{
+    if(src.type === 'blank'){
+      bytes = 900;
+    } else if(src.type === 'image'){
+      if(level === 'none'){
+        bytes = src.file.size;
+      } else {
+        const settings = COMPRESSION_SETTINGS[level];
+        const { width, height } = src._natural;
+        const ptWidth = width * PX_TO_PT;
+        const targetW = Math.max(1, Math.min(width, Math.round(ptWidth * settings.scale)));
+        const targetH = Math.max(1, Math.round(targetW * (height / width)));
+        const bitmap = await getImageBitmapFor(src);
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW; canvas.height = targetH;
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, targetW, targetH);
+        bytes = dataURLToBytes(canvas.toDataURL('image/jpeg', settings.quality)).length;
+      }
+    } else { // pdf source
+      if(level === 'none'){
+        bytes = src.file.size / Math.max(1, src.numPages);
+      } else {
+        const settings = COMPRESSION_SETTINGS[level];
+        const { jpegBytes } = await renderSourcePageToJpeg(src, 0, settings.scale, settings.quality);
+        bytes = jpegBytes.length;
+      }
+    }
+  }catch(err){
+    bytes = 0;
+  }
+  src._estCache[level] = bytes;
+  return bytes;
+}
+
+let estimateRunToken = 0;
+async function updateCompressionEstimates(){
+  const myToken = ++estimateRunToken;
+  const counts = {};
+  order.forEach(ref => { counts[ref.sourceId] = (counts[ref.sourceId] || 0) + 1; });
+  const sourceIds = Object.keys(counts);
+
+  if(sourceIds.length === 0){
+    originalSizeLabel.textContent = '';
+    compressOptions.querySelectorAll('.opt-size').forEach(el => el.textContent = '—');
+    return;
+  }
+
+  const originalTotal = sourceIds.reduce((sum, id) => {
+    const src = sources[id];
+    if(src.type === 'blank') return sum;
+    return sum + src.file.size;
+  }, 0);
+  originalSizeLabel.textContent = `original ≈ ${formatSize(originalTotal)} · ${order.length} page${order.length===1?'':'s'}`;
+
+  const BASE_OVERHEAD = 40 * 1024;
+  for(const level of ['none','light','medium','strong']){
+    let total = BASE_OVERHEAD;
+    for(const id of sourceIds){
+      const perPage = await computePerPageEstimate(sources[id], level);
+      if(myToken !== estimateRunToken) return; // a newer update superseded this one
+      total += perPage * counts[id];
+    }
+    const el = compressOptions.querySelector(`.opt-size[data-est="${level}"]`);
+    if(el) el.textContent = `≈ ${formatSize(total)}`;
+  }
+}
+
+compressOptions.addEventListener('change', (e) => {
+  if(e.target.name !== 'compressLevel') return;
+  compressOptions.querySelectorAll('.compress-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset.level === e.target.value);
+  });
+});
+
 mergeBtn.addEventListener('click', async () => {
   if(order.length < 2) return;
   mergeBtn.disabled = true;
   clearBtn.disabled = true;
   progressTrack.style.display = 'block';
   progressFill.style.width = '0%';
-  const level = compressSelect.value;
+  const level = getCompressionLevel();
   setStatus(level === 'none' ? 'binding the folio…' : 'binding & compressing the folio…');
 
   try{
@@ -642,6 +832,8 @@ mergeBtn.addEventListener('click', async () => {
 
       if(src.type === 'blank'){
         mergedPdf.addPage([595.28, 841.89]); // A4
+      } else if(src.type === 'image'){
+        await addImagePageToMerge(mergedPdf, src, level);
       } else if(level === 'none'){
         let srcDoc;
         try{ srcDoc = await getPdfLibDocFor(src); }
