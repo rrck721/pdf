@@ -182,6 +182,31 @@
   .field-note{ font-family:'Quicksand', sans-serif; font-size:13px; color:var(--ink-dim); margin-top:5px; line-height:1.4; }
   .check-label{ display:flex; align-items:center; gap:8px; font-family:'Quicksand', sans-serif; font-size:15px; color:var(--ink); margin-bottom:8px; cursor:pointer; }
   .check-label input[type=checkbox]{ accent-color:var(--amber); width:16px; height:16px; cursor:pointer; }
+
+  .wm-type-toggle{ display:flex; gap:8px; margin-bottom:10px; }
+  .wm-type-btn{
+    flex:0 0 auto; padding:7px 16px; font-family:'Quicksand', sans-serif; font-size:13px; font-weight:600;
+    border:1px solid var(--border); border-radius:5px; background:rgba(0,0,0,0.25); color:var(--ink-dim); cursor:pointer;
+  }
+  .wm-type-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .wm-type-btn.active{ background:linear-gradient(180deg, var(--amber), #8f5a1e); color:#241b12; border-color:#6b3f16; }
+  .wm-slider-row{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .wm-slider-row label{ font-family:'Quicksand', sans-serif; font-size:14px; color:var(--ink-dim); min-width:48px; }
+  .wm-slider-row input[type=range]{ flex:1; accent-color:var(--amber); }
+  .wm-slider-row input[type=number]{
+    width:56px; padding:5px 6px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:4px;
+    color:var(--amber-bright); font-family:'Quicksand', sans-serif; font-size:14px; text-align:center;
+  }
+  .wm-slider-row input[type=number]:disabled{ opacity:0.4; }
+  .wm-slider-row span{ font-family:'Quicksand', sans-serif; font-size:14px; color:var(--ink-dim); }
+  .wm-image-info{ display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .wm-image-info img{ width:36px; height:36px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:4px; padding:2px; }
+  .wm-image-info .field-note{ margin-top:0; }
+  .wm-preview-wrap{ display:flex; justify-content:center; }
+  #wmPreviewCanvas{
+    width:100%; max-width:170px; aspect-ratio:420/594; border:1px solid var(--border); border-radius:4px;
+    background:#fff; box-shadow:0 6px 16px var(--shadow);
+  }
   .orig-size{ font-family:'Quicksand', sans-serif; color:var(--amber); font-size:14px; letter-spacing:0; margin-left:6px; }
 
   .compress-options{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
@@ -329,10 +354,47 @@
     </div>
 
     <div class="row">
-      <div class="field">
-        <label class="check-label"><input type="checkbox" id="wmEnable"> Add watermark text</label>
+      <div class="field" style="flex:1 1 320px;">
+        <label class="check-label"><input type="checkbox" id="wmEnable"> Add watermark (tiled across the page)</label>
+
+        <div class="wm-type-toggle" id="wmTypeToggle">
+          <button type="button" class="wm-type-btn active" data-wtype="text" disabled>Text</button>
+          <button type="button" class="wm-type-btn" data-wtype="image" disabled>Image / Logo</button>
+        </div>
+
         <input type="text" id="wmText" placeholder="e.g. Raja Rani Coaching" disabled>
+
+        <input type="file" id="wmImageInput" accept="image/png,image/jpeg" style="display:none;">
+        <button type="button" class="btn ghost" id="wmImagePickBtn" style="display:none; min-width:auto; padding:9px 16px; font-size:14px;">Choose logo image…</button>
+        <div class="wm-image-info" id="wmImageInfo" style="display:none;">
+          <img id="wmImageThumb" alt="watermark logo preview">
+          <span class="field-note" id="wmImageName"></span>
+        </div>
+
+        <div class="wm-slider-row" id="wmSizeRow">
+          <label for="wmSize">Size</label>
+          <input type="range" id="wmSize" min="20" max="300" value="100" disabled>
+          <input type="number" id="wmSizeNum" min="20" max="300" value="100" disabled>
+          <span>%</span>
+        </div>
+
+        <div class="wm-slider-row" id="wmOpacityRow">
+          <label for="wmOpacity">Opacity</label>
+          <input type="range" id="wmOpacity" min="5" max="80" value="18" disabled>
+          <input type="number" id="wmOpacityNum" min="5" max="80" value="18" disabled>
+          <span>%</span>
+        </div>
       </div>
+
+      <div class="field" style="flex:0 0 180px;">
+        <label>Live preview</label>
+        <div class="wm-preview-wrap">
+          <canvas id="wmPreviewCanvas" width="420" height="594"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
       <div class="field">
         <label class="check-label"><input type="checkbox" id="pnEnable"> Add page numbers</label>
         <div class="field-note">Shown as "1 / 12" at the bottom of every page.</div>
@@ -404,6 +466,31 @@ const BLANK_THUMB = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#ffffff" stroke="#cccccc"/><text x="150" y="205" font-family="monospace" font-size="18" fill="#999" text-anchor="middle">blank</text></svg>`
 );
 
+/* ---- watermark tiling math (shared by the PDF-lib merge output and the canvas live preview) ---- */
+const WATERMARK_TILT_DEG = 28;
+function centeredRotatedOrigin(cx, cy, w, h, rad){
+  return {
+    x: cx - (w / 2) * Math.cos(rad) + (h / 2) * Math.sin(rad),
+    y: cy - (w / 2) * Math.sin(rad) - (h / 2) * Math.cos(rad)
+  };
+}
+function computeWatermarkTilePositions(pageWidth, pageHeight, tileW, tileH){
+  const stepX = tileW * 2.1;
+  const stepY = tileH * 3.0;
+  const rowStagger = stepX / 2;
+  const margin = Math.max(pageWidth, pageHeight) * 0.35;
+  const positions = [];
+  let rowIndex = 0;
+  for(let y = -margin; y < pageHeight + margin; y += stepY){
+    const xOffset = (rowIndex % 2 === 0) ? 0 : rowStagger;
+    for(let x = -margin + xOffset; x < pageWidth + margin; x += stepX){
+      positions.push({ x, y });
+    }
+    rowIndex++;
+  }
+  return positions;
+}
+
 /* ---------- tabs (Bind vs Unbind) ---------- */
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -432,8 +519,157 @@ const addBlankBtn = document.getElementById('addBlankBtn');
 const outNameInput = document.getElementById('outName');
 const wmEnable = document.getElementById('wmEnable');
 const wmText = document.getElementById('wmText');
+const wmTypeToggle = document.getElementById('wmTypeToggle');
+const wmImageInput = document.getElementById('wmImageInput');
+const wmImagePickBtn = document.getElementById('wmImagePickBtn');
+const wmImageInfo = document.getElementById('wmImageInfo');
+const wmImageThumb = document.getElementById('wmImageThumb');
+const wmImageName = document.getElementById('wmImageName');
+const wmSize = document.getElementById('wmSize');
+const wmSizeNum = document.getElementById('wmSizeNum');
+const wmOpacity = document.getElementById('wmOpacity');
+const wmOpacityNum = document.getElementById('wmOpacityNum');
 const pnEnable = document.getElementById('pnEnable');
-wmEnable.addEventListener('change', () => { wmText.disabled = !wmEnable.checked; });
+
+let watermarkType = 'text';
+let watermarkImageFile = null;
+let wmTextSizePct = 100;
+let wmImageSizePct = 100;
+
+function currentSizePct(){ return watermarkType === 'image' ? wmImageSizePct : wmTextSizePct; }
+function setCurrentSizePct(val){
+  if(watermarkType === 'image') wmImageSizePct = val; else wmTextSizePct = val;
+}
+function syncSizeControlsFromState(){
+  const v = currentSizePct();
+  wmSize.value = v;
+  wmSizeNum.value = v;
+}
+
+function setWatermarkControlsEnabled(on){
+  wmTypeToggle.querySelectorAll('.wm-type-btn').forEach(b => b.disabled = !on);
+  wmOpacity.disabled = !on;
+  wmOpacityNum.disabled = !on;
+  wmSize.disabled = !on;
+  wmSizeNum.disabled = !on;
+  wmText.disabled = !on || watermarkType !== 'text';
+  wmImagePickBtn.style.display = (on && watermarkType === 'image') ? 'inline-block' : 'none';
+  wmText.style.display = (watermarkType === 'text') ? 'block' : 'none';
+  wmImageInfo.style.display = (on && watermarkType === 'image' && watermarkImageFile) ? 'flex' : 'none';
+  syncSizeControlsFromState();
+}
+
+wmEnable.addEventListener('change', () => { setWatermarkControlsEnabled(wmEnable.checked); updateWatermarkPreview(); });
+
+wmTypeToggle.querySelectorAll('.wm-type-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    watermarkType = btn.dataset.wtype;
+    wmTypeToggle.querySelectorAll('.wm-type-btn').forEach(b => b.classList.toggle('active', b === btn));
+    setWatermarkControlsEnabled(wmEnable.checked);
+    updateWatermarkPreview();
+  });
+});
+
+wmImagePickBtn.addEventListener('click', () => wmImageInput.click());
+wmImageInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  watermarkImageFile = file;
+  wmImageName.textContent = file.name;
+  wmImageThumb.src = URL.createObjectURL(file);
+  setWatermarkControlsEnabled(wmEnable.checked);
+  updateWatermarkPreview();
+});
+
+wmText.addEventListener('input', updateWatermarkPreview);
+
+function clampAndSync(rangeEl, numEl, min, max){
+  let v = Math.round(Number(numEl.value || rangeEl.value));
+  if(isNaN(v)) v = Number(rangeEl.value);
+  v = Math.max(min, Math.min(max, v));
+  rangeEl.value = v;
+  numEl.value = v;
+  return v;
+}
+
+wmSize.addEventListener('input', () => {
+  wmSizeNum.value = wmSize.value;
+  setCurrentSizePct(Number(wmSize.value));
+  updateWatermarkPreview();
+});
+wmSizeNum.addEventListener('input', () => {
+  const v = clampAndSync(wmSize, wmSizeNum, 20, 300);
+  setCurrentSizePct(v);
+  updateWatermarkPreview();
+});
+
+wmOpacity.addEventListener('input', () => { wmOpacityNum.value = wmOpacity.value; updateWatermarkPreview(); });
+wmOpacityNum.addEventListener('input', () => { clampAndSync(wmOpacity, wmOpacityNum, 5, 80); updateWatermarkPreview(); });
+
+const wmPreviewCanvas = document.getElementById('wmPreviewCanvas');
+let wmPreviewImgEl = null;
+
+function loadImageEl(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function updateWatermarkPreview(){
+  const ctx = wmPreviewCanvas.getContext('2d');
+  const w = wmPreviewCanvas.width, h = wmPreviewCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+
+  if(!wmEnable.checked) return;
+  const opacity = Math.max(0.05, Math.min(0.8, Number(wmOpacity.value) / 100));
+  const rad = WATERMARK_TILT_DEG * Math.PI / 180;
+
+  if(watermarkType === 'text'){
+    const text = wmText.value.trim() || 'Sample Watermark';
+    const fontSize = (Math.min(w, h) / 16) * (wmTextSizePct / 100);
+    ctx.font = `600 ${fontSize}px Quicksand, sans-serif`;
+    const textWidth = ctx.measureText(text).width;
+    const positions = computeWatermarkTilePositions(w, h, textWidth, fontSize);
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = 'rgb(26,102,89)';
+    for(const pos of positions){
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate(-rad);
+      ctx.fillText(text, -textWidth / 2, fontSize / 2);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  } else if(watermarkType === 'image' && watermarkImageFile){
+    if(!wmPreviewImgEl || wmPreviewImgEl._srcFile !== watermarkImageFile){
+      try{
+        wmPreviewImgEl = await loadImageEl(watermarkImageFile);
+        wmPreviewImgEl._srcFile = watermarkImageFile;
+      }catch(err){ return; }
+    }
+    const img = wmPreviewImgEl;
+    const targetW = (w / 7) * (wmImageSizePct / 100);
+    const targetH = img.height * (targetW / img.width);
+    const positions = computeWatermarkTilePositions(w, h, targetW, targetH);
+    ctx.globalAlpha = opacity;
+    for(const pos of positions){
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate(-rad);
+      ctx.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+setWatermarkControlsEnabled(false);
+updateWatermarkPreview();
 const compressOptions = document.getElementById('compressOptions');
 const originalSizeLabel = document.getElementById('originalSizeLabel');
 const statusEl = document.getElementById('status');
@@ -1073,20 +1309,45 @@ compressOptions.addEventListener('change', (e) => {
   });
 });
 
-function stampPage(page, font, watermarkStr, pageNumberStr){
+function drawTiledTextWatermark(page, font, text, opacityFraction, sizePct){
   const { width, height } = page.getSize();
-  if(watermarkStr){
-    const fontSize = Math.min(width, height) / 7;
-    const textWidth = font.widthOfTextAtSize(watermarkStr, fontSize);
-    const theta = Math.PI / 4; // 45°
-    const x = width / 2 - (textWidth / 2) * Math.cos(theta) + (fontSize / 2) * Math.sin(theta);
-    const y = height / 2 - (textWidth / 2) * Math.sin(theta) - (fontSize / 2) * Math.cos(theta);
-    page.drawText(watermarkStr, {
-      x, y, size: fontSize, font,
-      color: rgb(0.55, 0.5, 0.4), opacity: 0.25, rotate: degrees(45)
+  const fontSize = (Math.min(width, height) / 16) * (sizePct / 100);
+  const textWidth = font.widthOfTextAtSize(text, fontSize);
+  const rad = WATERMARK_TILT_DEG * Math.PI / 180;
+  const positions = computeWatermarkTilePositions(width, height, textWidth, fontSize);
+  for(const pos of positions){
+    const origin = centeredRotatedOrigin(pos.x, pos.y, textWidth, fontSize, rad);
+    page.drawText(text, {
+      x: origin.x, y: origin.y, size: fontSize, font,
+      color: rgb(0.1, 0.4, 0.35), opacity: opacityFraction, rotate: degrees(WATERMARK_TILT_DEG)
     });
   }
+}
+
+function drawTiledImageWatermark(page, embeddedImg, opacityFraction, sizePct){
+  const { width, height } = page.getSize();
+  const natural = embeddedImg.scale(1);
+  const targetW = (width / 7) * (sizePct / 100);
+  const targetH = natural.height * (targetW / natural.width);
+  const rad = WATERMARK_TILT_DEG * Math.PI / 180;
+  const positions = computeWatermarkTilePositions(width, height, targetW, targetH);
+  for(const pos of positions){
+    const origin = centeredRotatedOrigin(pos.x, pos.y, targetW, targetH, rad);
+    page.drawImage(embeddedImg, {
+      x: origin.x, y: origin.y, width: targetW, height: targetH,
+      opacity: opacityFraction, rotate: degrees(WATERMARK_TILT_DEG)
+    });
+  }
+}
+
+function stampPage(page, { font, watermarkText, watermarkImage, watermarkOpacity, watermarkSizePct, pageNumberStr }){
+  if(watermarkText){
+    drawTiledTextWatermark(page, font, watermarkText, watermarkOpacity, watermarkSizePct);
+  } else if(watermarkImage){
+    drawTiledImageWatermark(page, watermarkImage, watermarkOpacity, watermarkSizePct);
+  }
   if(pageNumberStr){
+    const { width } = page.getSize();
     const fontSize = 10;
     const textWidth = font.widthOfTextAtSize(pageNumberStr, fontSize);
     page.drawText(pageNumberStr, {
@@ -1102,14 +1363,26 @@ mergeBtn.addEventListener('click', async () => {
   progressTrack.style.display = 'block';
   progressFill.style.width = '0%';
   const level = getCompressionLevel();
-  const watermarkStr = (wmEnable.checked && wmText.value.trim()) ? wmText.value.trim() : null;
+  const wmOn = wmEnable.checked;
+  const watermarkText = (wmOn && watermarkType === 'text' && wmText.value.trim()) ? wmText.value.trim() : null;
+  const wantsWatermarkImage = wmOn && watermarkType === 'image' && watermarkImageFile;
+  const watermarkOpacity = Math.max(0.05, Math.min(0.8, Number(wmOpacity.value) / 100));
+  const watermarkSizePct = Math.max(20, Math.min(300, Number(currentSizePct())));
   const numberPages = pnEnable.checked;
   setStatus(level === 'none' ? 'binding the folio…' : 'binding & compressing the folio…');
 
   try{
     const mergedPdf = await PDFDocument.create();
     let anyEncryptedFallback = false;
-    const stampFont = (watermarkStr || numberPages) ? await mergedPdf.embedFont(StandardFonts.Helvetica) : null;
+    const needsFont = watermarkText || numberPages;
+    const stampFont = needsFont ? await mergedPdf.embedFont(StandardFonts.Helvetica) : null;
+    let watermarkImageEmbedded = null;
+    if(wantsWatermarkImage){
+      const bytes = new Uint8Array(await watermarkImageFile.arrayBuffer());
+      watermarkImageEmbedded = watermarkImageFile.type === 'image/png'
+        ? await mergedPdf.embedPng(bytes)
+        : await mergedPdf.embedJpg(bytes);
+    }
 
     for(let i = 0; i < order.length; i++){
       const ref = order[i];
@@ -1141,8 +1414,15 @@ mergeBtn.addEventListener('click', async () => {
         page.drawImage(jpegImage, { x: 0, y: 0, width: widthPt, height: heightPt });
       }
 
-      if(stampFont){
-        stampPage(page, stampFont, watermarkStr, numberPages ? `${i + 1} / ${order.length}` : null);
+      if(stampFont && (watermarkText || watermarkImageEmbedded || numberPages)){
+        stampPage(page, {
+          font: stampFont,
+          watermarkText,
+          watermarkImage: watermarkImageEmbedded,
+          watermarkOpacity,
+          watermarkSizePct,
+          pageNumberStr: numberPages ? `${i + 1} / ${order.length}` : null
+        });
       }
 
       progressFill.style.width = `${Math.round(((i+1)/order.length)*100)}%`;
@@ -1231,7 +1511,13 @@ function buildDraftSnapshot(){
     savedAt: Date.now(),
     outName: outNameInput.value,
     compressionLevel: getCompressionLevel(),
-    watermark: wmEnable.checked ? wmText.value : '',
+    wmEnabled: wmEnable.checked,
+    watermarkType,
+    watermarkText: wmText.value,
+    watermarkImageFile: (watermarkType === 'image') ? watermarkImageFile : null,
+    watermarkOpacity: wmOpacity.value,
+    watermarkTextSizePct: wmTextSizePct,
+    watermarkImageSizePct: wmImageSizePct,
     pageNumbers: pnEnable.checked,
     sourcesMeta,
     order: cloneOrder()
@@ -1265,7 +1551,24 @@ async function restoreDraftRecord(draft){
     }
     order = (draft.order || []).map(r => ({ uid: uid(), sourceId: r.sourceId, pageIndex: r.pageIndex, rotation: r.rotation || 0 }));
     outNameInput.value = draft.outName || '';
-    if(draft.watermark){ wmEnable.checked = true; wmText.value = draft.watermark; wmText.disabled = false; }
+    if(draft.wmEnabled){
+      wmEnable.checked = true;
+      watermarkType = draft.watermarkType || 'text';
+      wmTypeToggle.querySelectorAll('.wm-type-btn').forEach(b => b.classList.toggle('active', b.dataset.wtype === watermarkType));
+      wmText.value = draft.watermarkText || '';
+      if(draft.watermarkImageFile){
+        watermarkImageFile = draft.watermarkImageFile;
+        wmImageName.textContent = watermarkImageFile.name;
+        wmImageThumb.src = URL.createObjectURL(watermarkImageFile);
+      }
+      if(draft.watermarkOpacity){
+        wmOpacity.value = draft.watermarkOpacity;
+        wmOpacityNum.value = draft.watermarkOpacity;
+      }
+      wmTextSizePct = draft.watermarkTextSizePct || 100;
+      wmImageSizePct = draft.watermarkImageSizePct || 100;
+      setWatermarkControlsEnabled(true);
+    }
     if(draft.pageNumbers){ pnEnable.checked = true; }
     const radio = document.querySelector(`input[name="compressLevel"][value="${draft.compressionLevel}"]`);
     if(radio){
@@ -1273,6 +1576,7 @@ async function restoreDraftRecord(draft){
       compressOptions.querySelectorAll('.compress-opt').forEach(el => el.classList.toggle('selected', el.dataset.level === draft.compressionLevel));
     }
     setStatus('✓ previous folio restored.');
+    updateWatermarkPreview();
   }catch(err){
     console.error(err);
     setStatus('could not fully restore the previous folio — some files may have failed to reload.', true);
@@ -1306,8 +1610,9 @@ recoverDiscardBtn.addEventListener('click', () => {
   deleteDraftRecord();
 });
 
-[outNameInput, wmText].forEach(el => el.addEventListener('input', scheduleDraftSave));
-[wmEnable, pnEnable].forEach(el => el.addEventListener('change', scheduleDraftSave));
+[outNameInput, wmText, wmOpacity, wmOpacityNum, wmSize, wmSizeNum].forEach(el => el.addEventListener('input', scheduleDraftSave));
+[wmEnable, pnEnable, wmImageInput].forEach(el => el.addEventListener('change', scheduleDraftSave));
+wmTypeToggle.querySelectorAll('.wm-type-btn').forEach(b => b.addEventListener('click', scheduleDraftSave));
 compressOptions.addEventListener('change', scheduleDraftSave);
 
 renderAll();
