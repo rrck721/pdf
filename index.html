@@ -193,21 +193,23 @@
   /* ============ Page & file cards ============ */
   .cards-row{ display:flex; flex-wrap:wrap; align-items:flex-start; row-gap:22px; min-height:20px; }
   .file-card, .pg-card{ width:var(--card-w); position:relative; }
+  /* each card is a fixed 3:4 stage; the sheet inside takes the real output page shape */
   .file-card .thumb-wrap, .pg-card .thumb-wrap{
-    position:relative; aspect-ratio:3/4; overflow:hidden; cursor:grab;
+    position:relative; aspect-ratio:3/4;
     display:flex; align-items:center; justify-content:center;
-    background:#fff; border:1px solid var(--line); border-radius:var(--r-sm);
-    box-shadow:var(--paper-shadow);
   }
+  .sheet{
+    position:relative; isolation:isolate; width:100%; height:100%; cursor:grab;
+    background:#fff; border-radius:3px;
+    box-shadow:0 0 0 1px var(--line), var(--paper-shadow);
+  }
+  .sheet canvas{ display:block; width:100%; height:100%; border-radius:inherit; }
   /* a file with several pages reads as a stack */
-  .file-card{ isolation:isolate; }
-  .file-card.multi::before{
-    content:""; position:absolute; z-index:-1; top:5px; left:5px;
-    width:100%; aspect-ratio:3/4;
-    background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r-sm);
+  .file-card.multi .sheet::before{
+    content:""; position:absolute; inset:0; z-index:-1; transform:translate(5px, 5px);
+    background:var(--surface); border-radius:inherit; box-shadow:0 0 0 1px var(--line-strong);
   }
-  .file-card.dragging .thumb-wrap, .pg-card.dragging .thumb-wrap{ opacity:.35; }
-  .file-card img, .pg-card img{ width:100%; height:100%; object-fit:contain; display:block; transition:transform .2s ease; }
+  .file-card.dragging .sheet, .pg-card.dragging .sheet{ opacity:.35; }
 
   .badge-count{
     position:absolute; top:6px; right:6px; z-index:1;
@@ -793,6 +795,11 @@ const ICONS = {
   plus:     svgIcon('<path d="M8 3.5v9M3.5 8h9"/>')
 };
 
+/* live preview state (drawing code lives next to the page-size helpers) */
+let previewEntries = { files: [], pages: [] };
+let previewDirty = { files: true, pages: true };
+let previewFrame = null;
+
 /* ---- watermark tiling math (shared by the PDF-lib merge output and the canvas live preview) ---- */
 const WATERMARK_TILT_DEG = 28;
 function centeredRotatedOrigin(cx, cy, w, h, rad){
@@ -937,6 +944,7 @@ wmOpacityNum.addEventListener('input', () => { clampAndSync(wmOpacity, wmOpacity
 const wmPreviewCanvas = document.getElementById('wmPreviewCanvas');
 
 async function updateWatermarkPreview(){
+  if(typeof schedulePreviewRefresh === 'function') schedulePreviewRefresh();
   const ctx = wmPreviewCanvas.getContext('2d');
   const w = wmPreviewCanvas.width, h = wmPreviewCanvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -1065,9 +1073,11 @@ async function buildFileSource(file, forcedId){
 
   const id = forcedId || uid();
   const thumbs = [];
+  const pageDims = []; // visual size in points, including the page's own rotation
   for(let p = 1; p <= pdfJsDoc.numPages; p++){
     const page = await pdfJsDoc.getPage(p);
     const viewport = page.getViewport({ scale: 0.3 });
+    pageDims.push([viewport.width / 0.3, viewport.height / 0.3]);
     const canvas = document.createElement('canvas');
     canvas.width = viewport.width;
     canvas.height = viewport.height;
@@ -1079,7 +1089,7 @@ async function buildFileSource(file, forcedId){
     id, type: 'file', file, arrayBuffer, password,
     name: file.name.replace(/\.pdf$/i, ''),
     numPages: pdfJsDoc.numPages,
-    thumbs
+    thumbs, pageDims
   };
   return id;
 }
@@ -1253,14 +1263,10 @@ function renderAll(){
   updateMergeFormatUI();
   renderFilesView();
   renderPagesView();
+  previewDirty = { files: true, pages: true };
+  refreshPreviews();
   updateCompressionEstimates();
   if(typeof scheduleDraftSave === 'function') scheduleDraftSave();
-}
-
-// sideways thumbnails shrink so the whole page stays visible inside the 3:4 frame
-function thumbTransform(rotation){
-  const r = (((rotation || 0) % 360) + 360) % 360;
-  return `rotate(${r}deg)` + (r === 90 || r === 270 ? ' scale(0.75)' : '');
 }
 
 function makeInsertButton(index){
@@ -1279,6 +1285,7 @@ function makeInsertButton(index){
 
 function renderFilesView(){
   filesViewEl.innerHTML = '';
+  previewEntries.files = [];
   const groups = computeGroups();
 
   filesViewEl.appendChild(makeInsertButton(0));
@@ -1290,13 +1297,14 @@ function renderFilesView(){
     card.draggable = true;
     card.dataset.groupIndex = gi;
 
-    const groupRotation = order[g.start].rotation || 0;
     card.innerHTML = `
       <div class="thumb-wrap">
-        <img src="${src.thumbs[0]}" alt="${src.name}" style="transform:${thumbTransform(groupRotation)};">
-        <span class="badge-count">${g.count} ${g.count === 1 ? 'page' : 'pages'}</span>
-        <button class="remove-x" type="button" title="Remove" aria-label="Remove">${ICONS.close}</button>
-        <button class="rotate-btn" type="button" title="Rotate 90°" aria-label="Rotate 90°">${ICONS.rotate}</button>
+        <div class="sheet">
+          <canvas role="img" aria-label="${src.name.replace(/"/g,'&quot;')} preview"></canvas>
+          <span class="badge-count">${g.count} ${g.count === 1 ? 'page' : 'pages'}</span>
+          <button class="remove-x" type="button" title="Remove" aria-label="Remove">${ICONS.close}</button>
+          <button class="rotate-btn" type="button" title="Rotate 90°" aria-label="Rotate 90°">${ICONS.rotate}</button>
+        </div>
       </div>
       <div class="move-controls">
         <button class="move-btn move-left" type="button" title="Move earlier" aria-label="Move earlier" ${gi === 0 ? 'disabled' : ''}>${ICONS.left}</button>
@@ -1351,6 +1359,7 @@ function renderFilesView(){
       renderAll();
     });
 
+    previewEntries.files.push({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: g.start });
     filesViewEl.appendChild(card);
     filesViewEl.appendChild(makeInsertButton(g.start + g.count));
   });
@@ -1358,6 +1367,7 @@ function renderFilesView(){
 
 function renderPagesView(){
   pagesViewEl.innerHTML = '';
+  previewEntries.pages = [];
   pagesViewEl.appendChild(makeInsertButton(0));
 
   order.forEach((ref, i) => {
@@ -1369,10 +1379,12 @@ function renderPagesView(){
 
     card.innerHTML = `
       <div class="thumb-wrap">
-        <img src="${src.thumbs[ref.pageIndex]}" alt="page" style="transform:${thumbTransform(ref.rotation)};">
-        <span class="badge-count">${i + 1}</span>
-        <button class="remove-x" type="button" title="Remove" aria-label="Remove">${ICONS.close}</button>
-        <button class="rotate-btn" type="button" title="Rotate 90°" aria-label="Rotate 90°">${ICONS.rotate}</button>
+        <div class="sheet">
+          <canvas role="img" aria-label="Page ${i + 1} preview"></canvas>
+          <span class="badge-count">${i + 1}</span>
+          <button class="remove-x" type="button" title="Remove" aria-label="Remove">${ICONS.close}</button>
+          <button class="rotate-btn" type="button" title="Rotate 90°" aria-label="Rotate 90°">${ICONS.rotate}</button>
+        </div>
       </div>
       <div class="move-controls">
         <button class="move-btn move-left" type="button" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICONS.left}</button>
@@ -1422,6 +1434,7 @@ function renderPagesView(){
       renderAll();
     });
 
+    previewEntries.pages.push({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: i });
     pagesViewEl.appendChild(card);
     pagesViewEl.appendChild(makeInsertButton(i + 1));
   });
@@ -1435,6 +1448,7 @@ viewButtons.forEach(btn => {
     currentView = btn.dataset.view;
     filesViewEl.style.display = currentView === 'files' ? 'flex' : 'none';
     pagesViewEl.style.display = currentView === 'pages' ? 'flex' : 'none';
+    refreshPreviews();
   });
 });
 
@@ -1509,21 +1523,21 @@ function updatePageSizeUI(){
 }
 pageSizeOptions.addEventListener('change', updatePageSizeUI);
 updatePageSizeUI();
+[pageSizeOptions, pageSizeExtra].forEach(el => el.addEventListener('change', () => schedulePreviewRefresh()));
+pnEnable.addEventListener('change', () => schedulePreviewRefresh());
+window.addEventListener('resize', () => schedulePreviewRefresh());
 
 // visual size (in points) of a page as it will appear, including rotation
-async function getRefVisualSize(ref){
+function refVisualSize(ref){
   const src = sources[ref.sourceId];
   let w, h;
-  if(src.type === 'blank'){ [w, h] = PAGE_SIZES.a4; }
-  else if(src.type === 'image'){ w = src._natural.width * PX_TO_PT; h = src._natural.height * PX_TO_PT; }
-  else {
-    const doc = await getPdfJsDocFor(src);
-    const vp = (await doc.getPage(ref.pageIndex + 1)).getViewport({ scale: 1 });
-    w = vp.width; h = vp.height;
-  }
+  if(src.type === 'image'){ w = src._natural.width * PX_TO_PT; h = src._natural.height * PX_TO_PT; }
+  else if(src.type === 'file' && src.pageDims && src.pageDims[ref.pageIndex]){ [w, h] = src.pageDims[ref.pageIndex]; }
+  else { [w, h] = PAGE_SIZES.a4; }
   const r = normDeg(ref.rotation);
   return (r === 90 || r === 270) ? [h, w] : [w, h];
 }
+async function getRefVisualSize(ref){ return refVisualSize(ref); }
 
 async function makePageLayout(refs){
   const size = getRadio('pageSize', 'original');
@@ -1538,6 +1552,150 @@ function targetPageSize(layout, visW, visH){
   const [a, b] = PAGE_SIZES[layout.size];
   const landscape = layout.orient === 'landscape' || (layout.orient === 'auto' && visW > visH);
   return landscape ? [b, a] : [a, b];
+}
+
+/* ---- live page previews: each card draws its page exactly as it will be saved ---- */
+
+function previewSettings(){
+  const size = getRadio('pageSize', 'original');
+  let layout = null;
+  if(size !== 'original'){
+    layout = { size, orient: getRadio('pageOrient', 'auto'), margin: PAGE_MARGINS[getRadio('pageMargin', 'none')] || 0 };
+    if(size === 'first') layout.firstSize = order.length ? refVisualSize(order[0]) : PAGE_SIZES.a4;
+  }
+  let wm = null;
+  if(wmEnable.checked){
+    const opacity = Math.max(0.05, Math.min(0.8, Number(wmOpacity.value) / 100));
+    if(watermarkType === 'text' && wmText.value.trim()){
+      wm = { type: 'text', text: wmText.value.trim(), pct: wmTextSizePct, opacity };
+    } else if(watermarkType === 'image' && watermarkImageFile && wmImageThumb.complete && wmImageThumb.naturalWidth){
+      wm = { type: 'image', img: wmImageThumb, pct: wmImageSizePct, opacity };
+    }
+  }
+  const stageW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-w')) || 132;
+  return { layout, wm, numbers: pnEnable.checked, total: order.length, stageW, stageH: stageW * 4 / 3, dpr: Math.min(2, window.devicePixelRatio || 1) };
+}
+
+function thumbImageFor(src, pageIndex){
+  if(!src._thumbImgs) src._thumbImgs = [];
+  let img = src._thumbImgs[pageIndex];
+  if(!img){
+    img = new Image();
+    img.src = src.thumbs[pageIndex];
+    src._thumbImgs[pageIndex] = img;
+  }
+  return img;
+}
+
+function drawPreview(entry, st){
+  const ref = order[entry.index];
+  if(!ref) return;
+  const src = sources[ref.sourceId];
+  const [cw, ch] = refVisualSize(ref);
+  const [pw, ph] = st.layout ? targetPageSize(st.layout, cw, ch) : [cw, ch];
+  const fit = Math.min(st.stageW / pw, st.stageH / ph);
+  const W = Math.max(8, Math.round(pw * fit));
+  const H = Math.max(8, Math.round(ph * fit));
+  entry.sheet.style.width = W + 'px';
+  entry.sheet.style.height = H + 'px';
+  const canvas = entry.canvas;
+  if(canvas.width !== Math.round(W * st.dpr)) canvas.width = Math.round(W * st.dpr);
+  if(canvas.height !== Math.round(H * st.dpr)) canvas.height = Math.round(H * st.dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  const k = W / pw; // pixels per PDF point
+
+  if(src.type === 'blank'){
+    ctx.fillStyle = '#B4B8C2';
+    ctx.font = '11px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Blank page', W / 2, H / 2);
+  } else {
+    const img = thumbImageFor(src, ref.pageIndex);
+    if(!img.complete || !img.naturalWidth){
+      img.addEventListener('load', () => { previewDirty = { files: true, pages: true }; schedulePreviewRefresh(); }, { once: true });
+    } else {
+      const m = st.layout ? Math.min(st.layout.margin, pw / 4, ph / 4) : 0;
+      const s = Math.min((pw - 2 * m) / cw, (ph - 2 * m) / ch);
+      const dw = cw * s * k, dh = ch * s * k;
+      const r = normDeg(ref.rotation);
+      const sideways = r === 90 || r === 270;
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(r * Math.PI / 180);
+      ctx.drawImage(img, -(sideways ? dh : dw) / 2, -(sideways ? dw : dh) / 2, sideways ? dh : dw, sideways ? dw : dh);
+      ctx.restore();
+    }
+  }
+
+  if(st.wm){
+    // pages with the same shape share one pre-drawn watermark layer
+    const key = `${W}x${H}x${Math.round(pw)}x${Math.round(ph)}`;
+    let layer = st.wmLayers.get(key);
+    if(!layer){
+      layer = document.createElement('canvas');
+      layer.width = canvas.width; layer.height = canvas.height;
+      const lctx = layer.getContext('2d');
+      lctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+      drawWatermarkLayer(lctx, W, H, pw, ph, k, st.wm);
+      st.wmLayers.set(key, layer);
+    }
+    ctx.drawImage(layer, 0, 0, W, H);
+  }
+
+  if(st.numbers){
+    ctx.fillStyle = 'rgb(89,82,71)';
+    ctx.font = `${Math.max(10 * k, 4)}px Helvetica, Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`${entry.index + 1} / ${st.total}`, W / 2, H - 18 * k);
+  }
+}
+
+function drawWatermarkLayer(ctx, W, H, pw, ph, k, wm){
+  const rad = WATERMARK_TILT_DEG * Math.PI / 180;
+  ctx.globalAlpha = wm.opacity;
+  if(wm.type === 'text'){
+    const fs = (Math.min(pw, ph) / 16) * (wm.pct / 100) * k;
+    ctx.font = `${fs}px Helvetica, Arial, sans-serif`;
+    ctx.fillStyle = 'rgb(26,102,89)';
+    const tw = ctx.measureText(wm.text).width;
+    for(const pos of computeWatermarkTilePositions(W, H, tw, fs)){
+      ctx.save();
+      ctx.translate(pos.x, H - pos.y);
+      ctx.rotate(-rad);
+      ctx.fillText(wm.text, -tw / 2, fs / 2);
+      ctx.restore();
+    }
+  } else {
+    const tw = (pw / 7) * (wm.pct / 100) * k;
+    const th = wm.img.naturalHeight * (tw / wm.img.naturalWidth);
+    for(const pos of computeWatermarkTilePositions(W, H, tw, th)){
+      ctx.save();
+      ctx.translate(pos.x, H - pos.y);
+      ctx.rotate(-rad);
+      ctx.drawImage(wm.img, -tw / 2, -th / 2, tw, th);
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// redraws the visible view now; the hidden one is redrawn when it is shown
+function refreshPreviews(){
+  if(!previewDirty[currentView]) return;
+  const st = previewSettings();
+  st.wmLayers = new Map();
+  previewEntries[currentView].forEach(entry => drawPreview(entry, st));
+  previewDirty[currentView] = false;
+}
+function schedulePreviewRefresh(){
+  previewDirty = { files: true, pages: true };
+  if(previewFrame) return;
+  previewFrame = requestAnimationFrame(() => { previewFrame = null; refreshPreviews(); });
 }
 
 async function imageToJpegBytes(src, maxW, quality){
