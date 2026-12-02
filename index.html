@@ -3,438 +3,758 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Page Binder — PDF Merger</title>
+<title>The Page Binder: merge, split and watermark PDFs</title>
+<meta name="description" content="Merge, split, compress and watermark PDFs in your browser. Files never leave your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='8' y='3' width='15' height='19' rx='2.5' fill='%23C9CDD5'/%3E%3Crect x='4' y='6' width='15' height='19' rx='2.5' fill='%232E4BF5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://api.fontshare.com/v2/css?f[]=general-sans@600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-  /* ---- Design tokens: neutral grayscale + a single teal accent ---- */
+  /* ============ Tokens ============
+     Cool paper-on-a-desk neutrals, one cobalt accent reserved for
+     the primary action and the current selection. */
   :root{
-    --bg:#121316;
-    --surface:#1B1D21;
-    --surface-2:#202226;
-    --border:#2B2E33;
-    --border-strong:#3A3E45;
-    --text:#EDEEF0;
-    --text-muted:#8A8F98;
-    --text-faint:#5C6169;
-    --accent:#1FAE86;
-    --accent-hover:#29C79A;
-    --accent-soft:rgba(31,174,134,0.14);
-    --accent-text:#08120F;
-    --danger:#E5484D;
-    --danger-soft:rgba(229,72,77,0.14);
-    --shadow:rgba(0,0,0,0.35);
-    --radius-sm:6px;
-    --radius-md:10px;
-    --radius-lg:14px;
+    --bg:#F2F3F5;
+    --surface:#FFFFFF;
+    --surface-2:#F6F7F9;
+    --line:#E2E4E9;
+    --line-strong:#C9CDD5;
+    --ink:#161A26;
+    --ink-2:#454B5A;
+    --muted:#737987;
+    --accent:#2E4BF5;
+    --accent-hover:#1F38D6;
+    --accent-soft:#ECEFFE;
+    --accent-ink:#FFFFFF;
+    --danger:#D13A3A;
+    --paper-shadow:0 1px 2px rgba(22,26,38,.06), 0 8px 18px -8px rgba(22,26,38,.16);
+    --pop-shadow:0 18px 48px -12px rgba(22,26,38,.28);
+    --r-lg:16px;
+    --r-md:10px;
+    --r-sm:6px;
+    --card-w:132px;
+    color-scheme:light;
   }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0E1016;
+      --surface:#161921;
+      --surface-2:#1C2029;
+      --line:#262A35;
+      --line-strong:#363B49;
+      --ink:#ECEEF3;
+      --ink-2:#B8BDCA;
+      --muted:#8A90A0;
+      --accent:#7186FF;
+      --accent-hover:#8B9CFF;
+      --accent-soft:rgba(113,134,255,.14);
+      --accent-ink:#0E1016;
+      --danger:#FF6B6B;
+      --paper-shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 18px -8px rgba(0,0,0,.6);
+      --pop-shadow:0 18px 48px -12px rgba(0,0,0,.7);
+      color-scheme:dark;
+    }
+  }
+
+  /* ============ Base ============ */
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
   body{
     min-height:100vh;
     background:var(--bg);
-    color:var(--text);
-    font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding:48px 40px 60px;
+    color:var(--ink);
+    font-family:'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
   }
-  .wrap{ max-width:1100px; margin:0 auto; }
+  button, input, select{ font:inherit; color:inherit; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  input[type=file]{ display:none; }
+  .ico{ width:15px; height:15px; flex:none; display:block; }
 
-  header{ margin-bottom:32px; }
-  h1{ font-family:'General Sans', 'Inter', sans-serif; font-weight:600; font-size:clamp(28px, 4vw, 38px); margin:0 0 8px; color:var(--text); letter-spacing:-0.5px; }
-  .subtitle{ font-size:15px; color:var(--text-muted); line-height:1.5; max-width:520px; }
-  .eyebrow{ font-size:13px; color:var(--text-faint); margin-top:10px; }
-  .stamp{ display:none; }
+  .app{ max-width:1240px; margin:0 auto; padding:28px 32px 40px; }
 
-  .tabs{ display:inline-flex; gap:2px; margin-bottom:24px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:3px; }
-  .tab{ padding:9px 20px; font-size:14px; font-weight:500; border-radius:999px; background:transparent; color:var(--text-muted); cursor:pointer; transition:all .15s ease; border:none; }
-  .tab:hover{ color:var(--text); }
-  .tab.active{ background:var(--accent); color:var(--accent-text); font-weight:600; }
+  /* ============ Top bar ============ */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:24px; }
+  .brand{ display:flex; align-items:center; gap:14px; min-width:0; }
+  .brand-mark{ width:38px; height:38px; flex:none; }
+  h1{ margin:0; font-size:20px; font-weight:600; letter-spacing:-0.02em; line-height:1.2; }
+  .subtitle{ margin:2px 0 0; color:var(--muted); font-size:13.5px; }
 
-  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:32px; margin-bottom:24px; display:none; }
+  .tabs{ display:inline-flex; gap:2px; padding:3px; background:var(--surface); border:1px solid var(--line); border-radius:999px; }
+  .tab{
+    border:0; background:transparent; cursor:pointer;
+    padding:7px 20px; border-radius:999px;
+    font-weight:500; color:var(--muted);
+    transition:background .15s ease, color .15s ease;
+  }
+  .tab:hover{ color:var(--ink); }
+  .tab.active{ background:var(--ink); color:var(--surface); }
+
+  /* ============ Panels & layout ============ */
+  .panel{ display:none; }
   .panel.active{ display:block; }
+  .bind-layout{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; }
+  .workspace{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+    padding:20px; min-height:560px;
+  }
+  .sidebar{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+    position:sticky; top:20px; max-height:calc(100vh - 40px); overflow:auto;
+  }
+  .side-section{ padding:18px 20px; border-bottom:1px solid var(--line); }
+  .side-title{ display:block; margin:0 0 10px; font-size:13.5px; font-weight:600; color:var(--ink); }
+  .side-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .side-head .side-title{ margin:0; }
+  .orig-size{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; }
+  .side-actions{
+    position:sticky; bottom:0; z-index:2;
+    padding:16px 20px 18px; display:flex; flex-direction:column; gap:8px;
+    background:var(--surface); border-radius:0 0 var(--r-lg) var(--r-lg);
+    box-shadow:0 -1px 0 var(--line);
+  }
+  .sidebar .side-section:last-of-type{ border-bottom:0; }
 
-  #dropzone, #dropzoneSplit{ border:1px dashed var(--border-strong); border-radius:var(--radius-md); padding:40px 20px; text-align:center; cursor:pointer; transition:all 0.15s ease; background:transparent; }
-  #dropzone:hover, #dropzone.drag, #dropzoneSplit:hover, #dropzoneSplit.drag{ border-color:var(--accent); background:var(--accent-soft); }
-  .dz-icon{ font-size:32px; display:block; margin-bottom:10px; opacity:0.7; }
-  .dz-main{ font-size:15px; color:var(--text); margin-bottom:4px; font-weight:500; }
-  .dz-sub{ font-size:13px; color:var(--text-muted); }
-  input[type=file]{display:none;}
+  /* ============ Dropzone: a small stack of paper that fans out ============ */
+  .dropzone{
+    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:22px; padding:64px 24px; text-align:center; cursor:pointer;
+    border:1.5px dashed var(--line-strong); border-radius:var(--r-md);
+    transition:border-color .15s ease, background .15s ease, padding .2s ease;
+  }
+  .dropzone:hover, .dropzone.drag{ border-color:var(--accent); background:var(--accent-soft); }
+  .dz-main{ font-size:17px; font-weight:600; letter-spacing:-0.01em; }
+  .dz-sub{ margin-top:3px; font-size:13px; color:var(--muted); }
+  .dz-sub b{ color:var(--accent); font-weight:500; }
 
-  /* view toggle */
-  .view-toggle{ display:inline-flex; gap:2px; margin-top:24px; margin-bottom:18px; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px; }
-  .view-btn{ flex:0 0 auto; padding:8px 16px; font-size:13px; font-weight:500; border-radius:999px; background:transparent; border:none; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; gap:6px; }
-  .view-btn:hover{ color:var(--text); }
-  .view-btn.active{ background:var(--accent); color:var(--accent-text); font-weight:600; }
-  .badge{ background:rgba(0,0,0,0.25); color:var(--text-muted); border-radius:10px; padding:1px 8px; font-size:12px; }
-  .view-btn.active .badge{ background:rgba(0,0,0,0.15); color:var(--accent-text); }
+  .dz-stack{ position:relative; width:66px; height:84px; flex:none; }
+  .dz-stack span{
+    position:absolute; inset:0; background:#fff; border:1px solid #D5D8DF; border-radius:5px;
+    box-shadow:var(--paper-shadow);
+    transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .dz-stack span:nth-child(1){ transform:rotate(-7deg) translateX(-5px); }
+  .dz-stack span:nth-child(2){ transform:rotate(5deg) translateX(5px); }
+  .dz-stack span:nth-child(3)::before{
+    content:""; position:absolute; left:12px; right:12px; top:16px; height:3px; border-radius:2px;
+    background:#DADDE4; box-shadow:0 9px 0 #DADDE4, 0 18px 0 #DADDE4, 0 27px 0 #E8EAEE;
+  }
+  .dz-stack::after{
+    content:""; position:absolute; right:-11px; bottom:-9px; width:26px; height:26px; border-radius:50%;
+    background:var(--accent) no-repeat center / 12px 12px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.5v9M1.5 6h9' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    box-shadow:0 0 0 3px var(--surface);
+    transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .dropzone:hover .dz-stack::after, .dropzone.drag .dz-stack::after{ box-shadow:0 0 0 3px var(--accent-soft); }
+  .dropzone.drag .dz-stack span:nth-child(1), .dropzone:hover .dz-stack span:nth-child(1){ transform:rotate(-15deg) translate(-16px, 3px); }
+  .dropzone.drag .dz-stack span:nth-child(2), .dropzone:hover .dz-stack span:nth-child(2){ transform:rotate(12deg) translate(15px, 2px); }
+  .dropzone.drag .dz-stack span:nth-child(3), .dropzone:hover .dz-stack span:nth-child(3){ transform:translateY(-6px); }
+  .dropzone.drag .dz-stack::after{ transform:scale(1.15); }
 
-  .cards-row{ display:flex; flex-wrap:wrap; gap:16px 14px; align-items:flex-start; min-height:20px; }
-  .file-card, .pg-card{ width:130px; text-align:center; position:relative; }
+  /* once pages exist, the dropzone steps aside into a single slim row */
+  .dropzone.compact{ flex-direction:row; justify-content:flex-start; text-align:left; gap:16px; padding:14px 18px; }
+  .dropzone.compact .dz-stack{ width:28px; height:36px; }
+  .dropzone.compact .dz-stack span:nth-child(3)::before{ left:6px; right:6px; top:8px; height:2px; box-shadow:0 5px 0 #DADDE4, 0 10px 0 #DADDE4; }
+  .dropzone.compact .dz-stack::after{ width:16px; height:16px; right:-7px; bottom:-6px; background-size:8px 8px; box-shadow:0 0 0 2px var(--surface); }
+  .dropzone.compact .dz-main{ font-size:14px; }
+  .dropzone.compact .dz-sub{ margin-top:0; font-size:12.5px; }
+  .dropzone.compact:hover .dz-stack span:nth-child(1){ transform:rotate(-14deg) translate(-6px, 1px); }
+  .dropzone.compact:hover .dz-stack span:nth-child(2){ transform:rotate(11deg) translate(6px, 1px); }
+  .dropzone.compact:hover .dz-stack span:nth-child(3){ transform:translateY(-2px); }
+
+  /* ============ Workspace toolbar ============ */
+  .ws-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:18px 0 18px; }
+  .view-toggle{ display:inline-flex; gap:2px; padding:3px; background:var(--surface-2); border:1px solid var(--line); border-radius:999px; }
+  .view-btn{
+    border:0; background:transparent; cursor:pointer;
+    display:inline-flex; align-items:center; gap:7px;
+    padding:5px 14px; border-radius:999px; font-size:13px; font-weight:500; color:var(--muted);
+  }
+  .view-btn:hover{ color:var(--ink); }
+  .view-btn.active{ background:var(--surface); color:var(--ink); box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(22,26,38,.06); }
+  .badge{ font-size:11.5px; line-height:18px; padding:0 7px; border-radius:999px; background:var(--line); color:var(--muted); font-variant-numeric:tabular-nums; }
+  .view-btn.active .badge{ background:var(--accent-soft); color:var(--accent); }
+
+  .loading-note{ display:none; margin:4px 0 14px; color:var(--ink-2); font-size:13px; }
+  .loading-note::before{
+    content:""; display:inline-block; vertical-align:-2px; width:12px; height:12px; margin-right:8px;
+    border:2px solid var(--line-strong); border-top-color:var(--accent); border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .empty-note{ display:none; padding:40px 0 16px; text-align:center; color:var(--muted); font-size:13px; }
+
+  /* ============ Page & file cards ============ */
+  .cards-row{ display:flex; flex-wrap:wrap; align-items:flex-start; row-gap:22px; min-height:20px; }
+  .file-card, .pg-card{ width:var(--card-w); position:relative; }
   .file-card .thumb-wrap, .pg-card .thumb-wrap{
-    border:1px solid var(--border); background:#fff; border-radius:var(--radius-sm); overflow:hidden;
-    margin-bottom:8px; cursor:grab; position:relative;
-    aspect-ratio: 3/4; display:flex; align-items:center; justify-content:center; color:#333;
-    font-size:13px;
+    position:relative; aspect-ratio:3/4; overflow:hidden; cursor:grab;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff; border:1px solid var(--line); border-radius:var(--r-sm);
+    box-shadow:var(--paper-shadow);
   }
-  .file-card.dragging .thumb-wrap, .pg-card.dragging .thumb-wrap{ opacity:0.4; }
-  .file-card img, .pg-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+  /* a file with several pages reads as a stack */
+  .file-card{ isolation:isolate; }
+  .file-card.multi::before{
+    content:""; position:absolute; z-index:-1; top:5px; left:5px;
+    width:100%; aspect-ratio:3/4;
+    background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r-sm);
+  }
+  .file-card.dragging .thumb-wrap, .pg-card.dragging .thumb-wrap{ opacity:.35; }
+  .file-card img, .pg-card img{ width:100%; height:100%; object-fit:contain; display:block; transition:transform .2s ease; }
+
   .badge-count{
-    position:absolute; top:5px; right:5px; background:rgba(18,19,22,0.85); color:var(--text);
-    font-size:11px; padding:1px 6px; border-radius:10px; border:1px solid rgba(255,255,255,0.15);
+    position:absolute; top:6px; right:6px; z-index:1;
+    padding:1px 7px; border-radius:999px;
+    background:rgba(22,26,38,.78); color:#fff; font-size:11px; font-weight:500; font-variant-numeric:tabular-nums;
   }
-  .remove-x{
-    position:absolute; top:5px; left:5px; width:20px; height:20px; border-radius:50%; z-index:2;
-    background:var(--danger); color:#fff; border:none; cursor:pointer; font-size:12px; line-height:20px;
+  .remove-x, .rotate-btn{
+    position:absolute; z-index:2; width:26px; height:26px; padding:0; border:0; border-radius:8px; cursor:pointer;
+    display:grid; place-items:center;
+    background:rgba(22,26,38,.8); color:#fff;
+    opacity:0; transition:opacity .12s ease, background .12s ease;
   }
-  .rotate-btn{
-    position:absolute; bottom:5px; right:5px; width:22px; height:22px; border-radius:50%; z-index:2;
-    background:rgba(18,19,22,0.85); color:var(--text); border:1px solid rgba(255,255,255,0.15); cursor:pointer; font-size:13px; line-height:20px;
-  }
-  .rotate-btn:hover{ background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
-  .fname{
-    width:100%; background:transparent; border:none; border-bottom:1px solid transparent;
-    color:var(--text); font-size:12px; text-align:center; padding:3px 0;
-  }
-  .fname:focus{ outline:none; border-bottom-color:var(--accent); }
-  .fname:hover{ border-bottom-color:var(--border-strong); }
-  .fmeta, .pmeta{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .remove-x .ico, .rotate-btn .ico{ width:14px; height:14px; }
+  .remove-x{ top:6px; left:6px; }
+  .rotate-btn{ bottom:6px; right:6px; }
+  .remove-x:hover{ background:var(--danger); }
+  .rotate-btn:hover{ background:var(--accent); }
+  .file-card:hover .remove-x, .file-card:hover .rotate-btn, .file-card:focus-within .remove-x, .file-card:focus-within .rotate-btn,
+  .pg-card:hover .remove-x, .pg-card:hover .rotate-btn, .pg-card:focus-within .remove-x, .pg-card:focus-within .rotate-btn{ opacity:1; }
+  @media (hover:none){ .remove-x, .rotate-btn{ opacity:1; } }
 
-  .move-controls{ display:flex; gap:6px; justify-content:center; margin-bottom:6px; }
+  .move-controls{ display:flex; justify-content:center; gap:2px; margin:9px 0 3px; }
   .move-btn{
-    width:24px; height:22px; border-radius:var(--radius-sm); border:1px solid var(--border);
-    background:transparent; color:var(--text-muted); cursor:pointer; font-size:11px; line-height:1;
-    display:flex; align-items:center; justify-content:center; transition:all .15s ease;
+    width:30px; height:24px; padding:0; border:0; border-radius:6px; cursor:pointer;
+    display:grid; place-items:center; background:transparent; color:var(--muted);
   }
-  .move-btn:hover:not(:disabled){ border-color:var(--accent); color:var(--accent); }
-  .move-btn:disabled{ opacity:0.3; cursor:not-allowed; }
-  .move-btn.dl-btn{ color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
-  .move-btn.dl-btn:hover{ background:var(--accent); color:#0b0b0c; border-color:var(--accent); }
+  .move-btn .ico{ width:14px; height:14px; }
+  .move-btn:hover:not(:disabled){ background:var(--surface-2); color:var(--ink); }
+  .move-btn:disabled{ opacity:.3; cursor:default; }
+  .move-btn.dl-btn{ color:var(--accent); }
+  .move-btn.dl-btn:hover{ background:var(--accent-soft); color:var(--accent); }
 
-  .pw-modal-overlay{
-    position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100;
-    display:flex; align-items:center; justify-content:center; padding:20px;
+  .fname{
+    width:100%; padding:3px 6px; text-align:center; text-overflow:ellipsis;
+    background:transparent; border:1px solid transparent; border-radius:6px;
+    font-size:12.5px; font-weight:500; color:var(--ink);
   }
-  .pw-modal{
-    width:100%; max-width:360px; background:var(--surface);
-    border:1px solid var(--border); border-radius:var(--radius-lg); padding:26px; box-shadow:0 20px 50px var(--shadow);
-  }
-  .pw-modal-title{ font-size:17px; font-weight:600; color:var(--text); margin-bottom:8px; }
-  .pw-modal-sub{ font-size:14px; color:var(--text-muted); margin-bottom:14px; line-height:1.4; }
-  .pw-modal-error{ font-size:13px; color:var(--danger); margin-bottom:10px; }
-  .pw-modal-input{
-    width:100%; padding:11px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
-    color:var(--text); font-size:14px; margin-bottom:16px; font-family:inherit;
-  }
-  .pw-modal-input:focus{ outline:none; border-color:var(--accent); }
-  .pw-modal-actions{ display:flex; gap:10px; }
-  .pw-modal-actions .btn{ min-width:auto; padding:10px 14px; font-size:13px; }
-
-  .undo-toast{
-    position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:90;
-    display:flex; align-items:center; gap:14px;
-    background:var(--surface); border:1px solid var(--border-strong);
-    border-radius:var(--radius-md); padding:12px 16px; box-shadow:0 10px 30px var(--shadow);
-    font-size:13px; color:var(--text);
-    animation:undo-in .2s ease;
-  }
-  @keyframes undo-in{ from{ opacity:0; transform:translate(-50%, 10px); } to{ opacity:1; transform:translate(-50%, 0); } }
-  .undo-btn{
-    background:none; border:1px solid var(--accent); color:var(--accent); border-radius:var(--radius-sm);
-    padding:6px 12px; font-weight:600; font-size:13px; cursor:pointer;
-  }
-  .undo-btn:hover{ background:var(--accent); color:var(--accent-text); }
-
-  .recover-banner{
-    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
-    background:var(--accent-soft); border:1px solid var(--accent); border-radius:var(--radius-md);
-    padding:14px 18px; margin-bottom:20px;
-  }
-  .recover-banner span{ font-size:13px; color:var(--text); }
-  .recover-actions{ display:flex; gap:10px; }
-  .recover-actions .btn{ padding:9px 16px; font-size:13px; }
+  .fname:hover{ border-color:var(--line); }
+  .fname:focus{ outline:none; border-color:var(--accent); background:var(--surface); }
+  .fmeta, .pmeta{ font-size:11.5px; color:var(--muted); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   .insert-btn{
-    flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1px dashed var(--border-strong);
-    background:transparent; color:var(--text-faint); cursor:pointer; font-size:16px; line-height:1;
-    display:flex; align-items:center; justify-content:center; align-self:center;
+    flex:none; align-self:flex-start; width:24px; height:24px; padding:0; margin:calc(var(--card-w) * 2 / 3 - 12px) 5px 0;
+    display:grid; place-items:center; border:0; border-radius:50%; cursor:pointer;
+    background:transparent; color:transparent; transition:color .12s ease, background .12s ease;
   }
-  .insert-btn:hover{ border-color:var(--accent); color:var(--accent); border-style:solid; }
+  .insert-btn .ico{ width:13px; height:13px; }
+  .cards-row:hover .insert-btn, .insert-btn:focus-visible{ color:var(--line-strong); }
+  .insert-btn:hover{ background:var(--accent); color:var(--accent-ink) !important; }
+  @media (hover:none){ .insert-btn{ color:var(--line-strong); } }
 
-  .empty-note{ color:var(--text-muted); font-size:14px; text-align:center; padding:14px 0 0; display:none; }
-  .loading-note{ color:var(--accent); text-align:center; margin:10px 0 0; font-size:14px; display:none; }
+  /* ============ Form controls ============ */
+  .input-suffix{
+    display:flex; align-items:center;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md);
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .input-suffix:focus-within{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:var(--surface); }
+  .input-suffix input{ flex:1; min-width:0; padding:9px 12px; border:0; background:transparent; outline:none; }
+  .input-suffix span{ padding-right:12px; color:var(--muted); }
+  .text-input{
+    width:100%; padding:9px 12px;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .text-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:var(--surface); }
+  ::placeholder{ color:var(--muted); opacity:.8; }
+  .field-note{ margin:10px 0 0; font-size:12px; line-height:1.45; color:var(--muted); }
 
-  .row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; align-items:flex-end; }
-  .field{ flex:1; min-width:180px; }
-  .field label{ display:block; font-size:13px; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
-  .field input[type=text], .field select{
-    width:100%; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
-    color:var(--text); font-size:14px; font-family:inherit;
-  }
-  .field input[type=text]:focus, .field select:focus{ outline:none; border-color:var(--accent); }
-  .field select{ font-size:14px; cursor:pointer; }
-  .field-note{ font-size:12px; color:var(--text-muted); margin-top:5px; line-height:1.4; }
-  .check-label{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text); margin-bottom:8px; cursor:pointer; font-weight:500; }
-  .check-label input[type=checkbox]{ accent-color:var(--accent); width:16px; height:16px; cursor:pointer; }
-
-  .wm-type-toggle{ display:flex; gap:6px; margin-bottom:12px; }
-  .wm-type-btn{
-    flex:0 0 auto; padding:7px 14px; font-size:13px; font-weight:500;
-    border:1px solid var(--border); border-radius:var(--radius-sm); background:transparent; color:var(--text-muted); cursor:pointer;
-  }
-  .wm-type-btn:disabled{ opacity:0.4; cursor:not-allowed; }
-  .wm-type-btn.active{ background:var(--accent); color:var(--accent-text); border-color:var(--accent); font-weight:600; }
-  .wm-slider-row{ display:flex; align-items:center; gap:10px; margin-top:10px; }
-  .wm-slider-row label{ font-size:13px; color:var(--text-muted); min-width:48px; }
-  .wm-slider-row input[type=range]{ flex:1; accent-color:var(--accent); }
-  .wm-slider-row input[type=number]{
-    width:56px; padding:5px 6px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
-    color:var(--text); font-size:13px; text-align:center; font-family:inherit;
-  }
-  .wm-slider-row input[type=number]:disabled{ opacity:0.4; }
-  .wm-slider-row span{ font-size:13px; color:var(--text-muted); }
-  .wm-image-info{ display:flex; align-items:center; gap:10px; margin-top:8px; }
-  .wm-image-info img{ width:36px; height:36px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:var(--radius-sm); padding:2px; }
-  .wm-image-info .field-note{ margin-top:0; }
-  .wm-preview-wrap{ display:flex; justify-content:center; }
-  #wmPreviewCanvas{
-    width:100%; max-width:170px; aspect-ratio:420/594; border:1px solid var(--border); border-radius:var(--radius-sm);
-    background:#fff;
-  }
-  .orig-size{ color:var(--text-muted); font-size:13px; font-weight:400; margin-left:6px; }
-
-  .compress-options{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .compress-options{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .compress-opt{
-    position:relative; display:block; border:1px solid var(--border); border-radius:var(--radius-md);
-    background:var(--surface-2); padding:12px 10px; cursor:pointer; transition:all .15s ease;
+    position:relative; display:block; padding:10px 12px; cursor:pointer;
+    border:1px solid var(--line); border-radius:var(--r-md);
+    transition:border-color .15s ease, background .15s ease;
   }
-  .compress-opt:hover{ border-color:var(--border-strong); }
-  .compress-opt.selected{ border-color:var(--accent); background:var(--accent-soft); }
-  .compress-opt input[type=radio]{ position:absolute; top:10px; right:10px; accent-color:var(--accent); cursor:pointer; }
-  .compress-opt .opt-title{ font-weight:600; font-size:14px; color:var(--text); margin-bottom:4px; }
-  .compress-opt .opt-sub{ font-size:12px; color:var(--text-muted); line-height:1.3; margin-bottom:10px; min-height:30px; }
-  .compress-opt .opt-size{ font-size:17px; font-weight:600; color:var(--text); letter-spacing:-0.2px; }
+  .compress-opt:hover{ border-color:var(--line-strong); }
+  .compress-opt.selected{ border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
+  .compress-opt input[type=radio]{ position:absolute; opacity:0; pointer-events:none; }
+  .compress-opt:has(input:focus-visible){ outline:2px solid var(--accent); outline-offset:2px; }
+  .opt-title{ font-size:13px; font-weight:600; }
+  .opt-sub{ margin-top:1px; min-height:31px; font-size:11.5px; line-height:1.35; color:var(--muted); }
+  .opt-size{ margin-top:6px; font-size:15px; font-weight:600; letter-spacing:-0.01em; font-variant-numeric:tabular-nums; }
   .compress-opt.selected .opt-size{ color:var(--accent); }
-  @media (max-width: 640px){ .compress-options{ grid-template-columns:repeat(2, 1fr); } }
 
-  .actions{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
-  button.btn{
-    font-size:14px; font-weight:600; font-family:inherit;
-    padding:12px 20px; border-radius:var(--radius-sm); border:1px solid var(--border);
-    background:var(--surface-2); color:var(--text);
-    cursor:pointer; transition:all 0.15s ease; flex:1; min-width:150px;
+  /* toggle switch built from a plain checkbox */
+  .check-label{ display:flex; align-items:center; justify-content:space-between; gap:14px; cursor:pointer; font-size:13.5px; font-weight:600; }
+  .check-label small{ display:block; margin-top:1px; font-size:12px; font-weight:400; color:var(--muted); }
+  .check-label input[type=checkbox]{
+    -webkit-appearance:none; appearance:none; flex:none; margin:0; cursor:pointer;
+    position:relative; width:34px; height:20px; border-radius:999px; background:var(--line-strong);
+    transition:background .18s ease;
   }
-  button.btn:hover:not(:disabled){ border-color:var(--border-strong); }
-  button.btn:disabled{ opacity:0.35; cursor:not-allowed; }
-  button.btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
-  button.btn.primary:hover:not(:disabled){ background:var(--accent-hover); border-color:var(--accent-hover); }
-  button.btn.ghost{ background:transparent; }
+  .check-label input[type=checkbox]::before{
+    content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:transform .18s ease;
+  }
+  .check-label input[type=checkbox]:checked{ background:var(--accent); }
+  .check-label input[type=checkbox]:checked::before{ transform:translateX(14px); }
 
-  #status, #statusSplit{ margin-top:18px; font-size:14px; color:var(--accent); text-align:center; min-height:22px; }
+  .wm-body{ margin-top:14px; }
+  .wm-body[hidden]{ display:none; }
+  .wm-top{ display:grid; grid-template-columns:minmax(0,1fr) 84px; gap:14px; align-items:start; }
+  .wm-type-toggle{ display:flex; gap:2px; padding:2px; margin-bottom:10px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; }
+  .wm-type-btn{
+    flex:1; padding:5px 8px; border:0; border-radius:6px; cursor:pointer;
+    background:transparent; font-size:12.5px; font-weight:500; color:var(--muted);
+  }
+  .wm-type-btn:hover:not(:disabled){ color:var(--ink); }
+  .wm-type-btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .wm-type-btn.active{ background:var(--surface); color:var(--ink); box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(22,26,38,.06); }
+  #wmPreviewCanvas{
+    display:block; width:84px; height:auto; aspect-ratio:420/594;
+    background:#fff; border:1px solid var(--line); border-radius:4px; box-shadow:var(--paper-shadow);
+  }
+  .wm-image-info{ display:flex; align-items:center; gap:10px; margin-top:8px; min-width:0; }
+  .wm-image-info img{ width:32px; height:32px; object-fit:contain; padding:2px; background:#fff; border:1px solid var(--line); border-radius:6px; flex:none; }
+  .wm-image-info .field-note{ margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .wm-slider-row{ display:grid; grid-template-columns:54px minmax(0,1fr) 58px; align-items:center; gap:10px; margin-top:12px; }
+  .wm-slider-row label{ font-size:12.5px; color:var(--ink-2); }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:4px; margin:0;
+    border-radius:999px; background:var(--line); cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--surface); border:1.5px solid var(--accent); box-shadow:0 1px 3px rgba(22,26,38,.18);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%;
+    background:var(--surface); border:1.5px solid var(--accent); box-shadow:0 1px 3px rgba(22,26,38,.18);
+  }
+  input[type=range]:disabled{ opacity:.45; cursor:not-allowed; }
+  .num{ display:flex; align-items:center; padding-right:7px; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; }
+  .num:focus-within{ border-color:var(--accent); }
+  .num input{
+    width:100%; min-width:0; padding:4px 2px 4px 6px; border:0; background:transparent; outline:none;
+    text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; -moz-appearance:textfield;
+  }
+  .num input::-webkit-inner-spin-button, .num input::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+  .num span{ font-size:12px; color:var(--muted); }
+
+  /* page-size chips and small segmented pickers (plain radios underneath) */
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ position:relative; cursor:pointer; }
+  .chip input, .seg input{ position:absolute; opacity:0; pointer-events:none; }
+  .chip span{
+    display:inline-block; padding:5px 11px; border-radius:999px;
+    border:1px solid var(--line); font-size:12.5px; font-weight:500; color:var(--ink-2);
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .chip:hover span{ border-color:var(--line-strong); color:var(--ink); }
+  .chip input:checked + span{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .chip input:focus-visible + span, .seg input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .seg{ display:inline-flex; gap:2px; padding:2px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; }
+  .seg label{ flex:1; position:relative; cursor:pointer; }
+  .seg span{
+    display:block; padding:4px 10px; border-radius:6px; text-align:center; white-space:nowrap;
+    font-size:12.5px; font-weight:500; color:var(--muted);
+  }
+  .seg label:hover span{ color:var(--ink); }
+  .seg input:checked + span{ background:var(--surface); color:var(--ink); box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(22,26,38,.06); }
+  .seg-full{ display:flex; margin-top:10px; }
+  .seg-full span{ padding:6px 10px; }
+
+  .opt-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .opt-label{ font-size:12.5px; color:var(--ink-2); white-space:nowrap; }
+  #pageOrientRow[hidden], #pageSizeExtra[hidden], #mergeFormatNote[hidden]{ display:none; }
+
+  .split-format{ display:flex; align-items:center; gap:10px; margin-left:auto; }
+
+  /* ============ Buttons ============ */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:10px 16px; border-radius:var(--r-md); cursor:pointer;
+    background:var(--surface); border:1px solid var(--line); color:var(--ink);
+    font-size:14px; font-weight:500;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn:hover:not(:disabled){ background:var(--surface-2); border-color:var(--line-strong); }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn.primary{ padding:12px 16px; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .btn.primary:hover:not(:disabled){ background:var(--accent-hover); border-color:var(--accent-hover); }
+  .btn.ghost{ background:transparent; border-color:transparent; color:var(--ink-2); }
+  .btn.ghost:hover:not(:disabled){ background:var(--surface-2); border-color:transparent; color:var(--ink); }
+  .btn.sm{ padding:6px 12px; font-size:13px; border-radius:8px; }
+
+  #status, #statusSplit{ min-height:20px; font-size:13px; line-height:1.45; color:var(--ink-2); }
+  #status:empty, #statusSplit:empty{ display:none; }
   #status.error, #statusSplit.error{ color:var(--danger); }
+  .progress-track{ display:none; height:4px; overflow:hidden; background:var(--line); border-radius:999px; }
+  .progress-fill{ height:100%; width:0%; background:var(--accent); transition:width .2s ease; }
 
-  .progress-track{ height:6px; background:var(--surface-2); border-radius:99px; overflow:hidden; margin-top:10px; display:none; }
-  .progress-fill{ height:100%; width:0%; background:var(--accent); transition:width 0.2s ease; }
+  /* ============ Split ============ */
+  .split-wrap{ min-height:560px; }
+  .split-wrap .ws-toolbar{ justify-content:flex-start; gap:4px; }
+  .page-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:18px 14px; }
+  .page-card{
+    position:relative; padding:8px 8px 6px; border-radius:var(--r-md);
+    border:1px solid transparent; transition:background .15s ease, border-color .15s ease;
+  }
+  .page-card.selected{ background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 30%, transparent); }
+  .page-card img{ display:block; width:100%; background:#fff; border:1px solid var(--line); border-radius:4px; box-shadow:var(--paper-shadow); transition:opacity .15s ease; }
+  .page-card:not(.selected) img{ opacity:.5; }
+  .page-card .chk{ position:absolute; top:16px; left:16px; z-index:1; width:18px; height:18px; margin:0; accent-color:var(--accent); cursor:pointer; }
+  .pc-row{ display:flex; align-items:center; justify-content:space-between; gap:6px; margin:8px 2px 2px; }
+  .page-card .pnum{ font-size:12.5px; font-weight:600; }
+  .mini-btn{
+    width:28px; height:24px; padding:0; border:0; border-radius:6px; cursor:pointer;
+    display:grid; place-items:center; background:transparent; color:var(--accent);
+  }
+  .mini-btn .ico{ width:14px; height:14px; }
+  .mini-btn:hover{ background:var(--surface); }
+  .page-card input.plabel{
+    width:100%; padding:3px 6px; background:transparent; border:1px solid transparent; border-radius:6px;
+    font-size:12px; color:var(--muted); text-overflow:ellipsis;
+  }
+  .page-card input.plabel:hover{ border-color:var(--line); }
+  .page-card input.plabel:focus{ outline:none; border-color:var(--accent); background:var(--surface); color:var(--ink); }
+  .split-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+  .split-wrap .progress-track{ margin-top:14px; }
+  .split-wrap #statusSplit{ margin-top:12px; text-align:right; }
 
-  .page-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:14px; margin-top:20px; }
-  .page-card{ border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); padding:10px; text-align:center; position:relative; }
-  .page-card.selected{ border-color:var(--accent); }
-  .page-card img{ width:100%; border:1px solid var(--border); background:#fff; margin-bottom:8px; border-radius:var(--radius-sm); }
-  .page-card .pnum{ color:var(--text-muted); font-size:13px; margin-bottom:4px; }
-  .page-card input.plabel{ width:100%; background:transparent; border:none; border-bottom:1px solid transparent; color:var(--text); font-size:12px; text-align:center; padding:3px 0; margin-bottom:8px; }
-  .page-card input.plabel:hover{ border-bottom-color:var(--border-strong); }
-  .page-card input.plabel:focus{ outline:none; border-bottom-color:var(--accent); }
-  .page-card .card-actions{ display:flex; gap:6px; justify-content:center; }
-  .page-card .chk{ position:absolute; top:8px; left:8px; width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
-  .mini-btn{ font-size:12px; padding:5px 8px; border:1px solid var(--border); border-radius:var(--radius-sm); background:transparent; color:var(--text-muted); cursor:pointer; }
-  .mini-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  /* ============ Overlays ============ */
+  .recover-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    margin-bottom:16px; padding:10px 10px 10px 16px;
+    background:var(--accent-soft); border-radius:var(--r-md);
+  }
+  .recover-banner span{ font-size:13px; color:var(--ink); }
+  .recover-actions{ display:flex; gap:6px; }
 
-  .divider{ display:none; }
-  footer{ text-align:left; color:var(--text-faint); font-size:13px; margin-top:8px; }
-  .copyright{ text-align:left; color:var(--text-faint); font-size:12px; margin-top:6px; }
+  .pw-modal-overlay{
+    position:fixed; inset:0; z-index:100; padding:20px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(14,16,22,.45); backdrop-filter:blur(3px);
+  }
+  .pw-modal{
+    width:100%; max-width:380px; padding:24px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--pop-shadow);
+    animation:pop-in .18s ease;
+  }
+  @keyframes pop-in{ from{ opacity:0; transform:translateY(6px) scale(.98); } to{ opacity:1; transform:none; } }
+  .pw-modal-title{ margin-bottom:6px; font-size:16px; font-weight:600; }
+  .pw-modal-sub{ margin-bottom:16px; font-size:13.5px; line-height:1.45; color:var(--ink-2); word-break:break-word; }
+  .pw-modal-error{ margin-bottom:10px; font-size:13px; color:var(--danger); }
+  .pw-modal-input{
+    width:100%; margin-bottom:16px; padding:10px 12px;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md);
+  }
+  .pw-modal-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .pw-modal-actions{ display:flex; gap:8px; }
+  .pw-modal-actions .btn{ flex:1; }
 
-  @media (max-width: 700px){
-    body{ padding:24px 16px 36px; }
-    .panel{ padding:20px; }
+  .undo-toast{
+    position:fixed; left:50%; bottom:24px; z-index:90; transform:translateX(-50%);
+    display:flex; align-items:center; gap:16px; max-width:calc(100vw - 32px);
+    padding:10px 10px 10px 16px; border-radius:12px;
+    background:var(--ink); color:var(--surface); box-shadow:var(--pop-shadow);
+    font-size:13px;
+    animation:undo-in .2s ease;
+  }
+  .undo-toast span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @keyframes undo-in{ from{ opacity:0; transform:translate(-50%, 8px); } to{ opacity:1; transform:translate(-50%, 0); } }
+  .undo-btn{
+    flex:none; padding:6px 12px; border:0; border-radius:8px; cursor:pointer;
+    background:color-mix(in srgb, var(--surface) 14%, transparent); color:inherit; font-weight:600; font-size:13px;
+  }
+  .undo-btn:hover{ background:color-mix(in srgb, var(--surface) 24%, transparent); }
+
+  /* ============ Footer ============ */
+  .footer{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:24px; font-size:12px; color:var(--muted); }
+  .footer .private{ display:inline-flex; align-items:center; gap:6px; }
+  .footer .private .ico{ width:13px; height:13px; }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 980px){
+    .bind-layout{ grid-template-columns:1fr; }
+    .sidebar{ position:static; max-height:none; overflow:visible; }
+    .workspace{ min-height:0; }
+  }
+  @media (max-width: 600px){
+    :root{ --card-w:112px; }
+    .app{ padding:18px 14px 28px; }
+    .topbar{ gap:16px; }
+    .tabs{ width:100%; }
+    .tab{ flex:1; }
+    .workspace{ padding:14px; }
+    .dropzone{ padding:44px 18px; }
+    .side-section, .side-actions{ padding-left:16px; padding-right:16px; }
+    .split-actions .btn{ flex:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ transition:none !important; animation:none !important; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 
-  <header>
-    <h1>The Page Binder</h1>
-    <div class="subtitle">Merge, split, and stamp PDFs entirely in your browser — nothing is uploaded.</div>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true">
+        <rect x="12" y="5" width="19" height="25" rx="3" fill="var(--line-strong)"/>
+        <rect x="7" y="9" width="19" height="25" rx="3" fill="var(--accent)"/>
+        <path d="M12 17h9M12 21h9M12 25h5" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>The Page Binder</h1>
+        <p class="subtitle">Merge, split and watermark PDFs right in your browser.</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Tool">
+      <button type="button" class="tab active" data-tab="bind" role="tab">Merge</button>
+      <button type="button" class="tab" data-tab="split" role="tab">Split</button>
+    </nav>
   </header>
 
-  <div class="tabs">
-    <div class="tab active" data-tab="bind">Merge</div>
-    <div class="tab" data-tab="split">Split</div>
-  </div>
+  <!-- MERGE PANEL -->
+  <section class="panel active" id="bindPanel">
+    <div class="bind-layout">
 
-  <!-- BIND / MERGE PANEL -->
-  <div class="panel active" id="bindPanel">
-    <div class="recover-banner" id="recoverBanner" style="display:none;">
-      <span id="recoverText">A previous unsaved folio was found.</span>
-      <div class="recover-actions">
-        <button class="btn ghost" id="recoverDiscardBtn" type="button" style="flex:0 0 auto; min-width:auto;">Discard</button>
-        <button class="btn primary" id="recoverRestoreBtn" type="button" style="flex:0 0 auto; min-width:auto;">Restore</button>
+      <div class="workspace">
+        <div class="recover-banner" id="recoverBanner" style="display:none;">
+          <span id="recoverText">You have unsaved work from a previous session.</span>
+          <div class="recover-actions">
+            <button class="btn ghost sm" id="recoverDiscardBtn" type="button">Discard</button>
+            <button class="btn primary sm" id="recoverRestoreBtn" type="button">Restore</button>
+          </div>
+        </div>
+
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Add PDF or image files">
+          <div class="dz-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <div class="dz-main">Drop PDFs or images here</div>
+            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG and PNG all work.</div>
+          </div>
+          <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png" multiple>
+        </div>
+
+        <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png" multiple>
+
+        <div class="ws-toolbar">
+          <div class="view-toggle" role="group" aria-label="View">
+            <button type="button" class="view-btn active" data-view="files">Files</button>
+            <button type="button" class="view-btn" data-view="pages">Pages <span class="badge" id="pageCountBadge">0</span></button>
+          </div>
+          <button type="button" class="btn ghost sm" id="addBlankBtn">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            Blank page
+          </button>
+        </div>
+
+        <div class="loading-note" id="loadingNote">Reading pages…</div>
+
+        <div class="cards-row" id="filesView"></div>
+        <div class="cards-row" id="pagesView" style="display:none;"></div>
+
+        <div class="empty-note" id="emptyNote">Pages you add will line up here. Drag to reorder them.</div>
       </div>
-    </div>
 
-    <div id="dropzone">
-      <span class="dz-icon">＋</span>
-      <div class="dz-main">Drop PDF or image files here, or click to browse</div>
-      <div class="dz-sub">Files stay on your device — nothing is uploaded.</div>
-      <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png" multiple>
-    </div>
+      <aside class="sidebar" aria-label="Output settings">
+        <div class="side-section">
+          <span class="side-title" id="pageSizeTitle">Page size</span>
+          <div class="chips" id="pageSizeOptions" role="radiogroup" aria-labelledby="pageSizeTitle">
+            <label class="chip"><input type="radio" name="pageSize" value="original" checked><span>Original</span></label>
+            <label class="chip"><input type="radio" name="pageSize" value="first"><span>Same as first page</span></label>
+            <label class="chip"><input type="radio" name="pageSize" value="a4"><span>A4</span></label>
+            <label class="chip"><input type="radio" name="pageSize" value="letter"><span>Letter</span></label>
+            <label class="chip"><input type="radio" name="pageSize" value="a3"><span>A3</span></label>
+            <label class="chip"><input type="radio" name="pageSize" value="a5"><span>A5</span></label>
+            <label class="chip"><input type="radio" name="pageSize" value="legal"><span>Legal</span></label>
+          </div>
 
-    <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png" multiple>
+          <div id="pageSizeExtra" hidden>
+            <div class="opt-row" id="pageOrientRow">
+              <span class="opt-label">Orientation</span>
+              <div class="seg" role="radiogroup" aria-label="Orientation">
+                <label><input type="radio" name="pageOrient" value="auto" checked><span>Auto</span></label>
+                <label><input type="radio" name="pageOrient" value="portrait"><span>Portrait</span></label>
+                <label><input type="radio" name="pageOrient" value="landscape"><span>Landscape</span></label>
+              </div>
+            </div>
+            <div class="opt-row">
+              <span class="opt-label">Margin</span>
+              <div class="seg" role="radiogroup" aria-label="Margin">
+                <label><input type="radio" name="pageMargin" value="none" checked><span>None</span></label>
+                <label><input type="radio" name="pageMargin" value="small"><span>Small</span></label>
+                <label><input type="radio" name="pageMargin" value="large"><span>Large</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="field-note" id="pageSizeNote">Each page keeps the size of its image or PDF.</p>
+        </div>
 
-    <div class="view-toggle">
-      <button class="view-btn active" data-view="files">Files</button>
-      <button class="view-btn" data-view="pages">Pages <span class="badge" id="pageCountBadge">0</span></button>
-    </div>
+        <div class="side-section">
+          <div class="side-head">
+            <span class="side-title">Compression</span>
+            <span id="originalSizeLabel" class="orig-size"></span>
+          </div>
+          <div class="compress-options" id="compressOptions">
+            <label class="compress-opt selected" data-level="none">
+              <input type="radio" name="compressLevel" value="none" checked>
+              <div class="opt-title">None</div>
+              <div class="opt-sub">Original quality, text stays selectable</div>
+              <div class="opt-size" data-est="none">—</div>
+            </label>
+            <label class="compress-opt" data-level="light">
+              <input type="radio" name="compressLevel" value="light">
+              <div class="opt-title">Light</div>
+              <div class="opt-sub">Smaller, still crisp</div>
+              <div class="opt-size" data-est="light">—</div>
+            </label>
+            <label class="compress-opt" data-level="medium">
+              <input type="radio" name="compressLevel" value="medium">
+              <div class="opt-title">Medium</div>
+              <div class="opt-sub">Good for sharing</div>
+              <div class="opt-size" data-est="medium">—</div>
+            </label>
+            <label class="compress-opt" data-level="strong">
+              <input type="radio" name="compressLevel" value="strong">
+              <div class="opt-title">Strong</div>
+              <div class="opt-sub">Smallest file</div>
+              <div class="opt-size" data-est="strong">—</div>
+            </label>
+          </div>
+          <p class="field-note">Sizes are estimated from your actual pages. Any level above None turns pages into images, so text can't be selected afterwards.</p>
+        </div>
 
-    <div class="loading-note" id="loadingNote">reading pages, one moment…</div>
-
-    <div class="cards-row" id="filesView"></div>
-    <div class="cards-row" id="pagesView" style="display:none;"></div>
-
-    <div class="empty-note" id="emptyNote">the folio is empty. add some pages above.</div>
-
-    <div class="row">
-      <button class="btn ghost" id="addBlankBtn" style="flex:0 0 auto; min-width:auto;">＋ Add Blank Page</button>
-    </div>
-
-    <div class="row">
-      <div class="field" style="max-width:340px;">
-        <label>Output filename</label>
-        <input type="text" id="outName" placeholder="merged-document">
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="field" style="flex:1 1 100%;">
-        <label>Compression <span id="originalSizeLabel" class="orig-size"></span></label>
-        <div class="compress-options" id="compressOptions">
-          <label class="compress-opt selected" data-level="none">
-            <input type="radio" name="compressLevel" value="none" checked>
-            <div class="opt-title">None</div>
-            <div class="opt-sub">lossless, text selectable</div>
-            <div class="opt-size" data-est="none">—</div>
+        <div class="side-section">
+          <label class="check-label">
+            <span>Watermark<small>Repeated diagonally across every page</small></span>
+            <input type="checkbox" id="wmEnable">
           </label>
-          <label class="compress-opt" data-level="light">
-            <input type="radio" name="compressLevel" value="light">
-            <div class="opt-title">Light</div>
-            <div class="opt-sub">smaller, still crisp</div>
-            <div class="opt-size" data-est="light">—</div>
+
+          <div class="wm-body" id="wmBody" hidden>
+            <div class="wm-top">
+              <div>
+                <div class="wm-type-toggle" id="wmTypeToggle">
+                  <button type="button" class="wm-type-btn active" data-wtype="text" disabled>Text</button>
+                  <button type="button" class="wm-type-btn" data-wtype="image" disabled>Logo</button>
+                </div>
+
+                <input type="text" class="text-input" id="wmText" placeholder="e.g. Raja Rani Coaching" aria-label="Watermark text" disabled>
+
+                <input type="file" id="wmImageInput" accept="image/png,image/jpeg" style="display:none;">
+                <button type="button" class="btn sm" id="wmImagePickBtn" style="display:none;">Choose image…</button>
+                <div class="wm-image-info" id="wmImageInfo" style="display:none;">
+                  <img id="wmImageThumb" alt="Watermark logo">
+                  <span class="field-note" id="wmImageName"></span>
+                </div>
+              </div>
+              <canvas id="wmPreviewCanvas" width="420" height="594" aria-label="Watermark preview"></canvas>
+            </div>
+
+            <div class="wm-slider-row" id="wmSizeRow">
+              <label for="wmSize">Size</label>
+              <input type="range" id="wmSize" min="20" max="300" value="100" disabled>
+              <div class="num"><input type="number" id="wmSizeNum" min="20" max="300" value="100" aria-label="Size percent" disabled><span>%</span></div>
+            </div>
+
+            <div class="wm-slider-row" id="wmOpacityRow">
+              <label for="wmOpacity">Opacity</label>
+              <input type="range" id="wmOpacity" min="5" max="80" value="18" disabled>
+              <div class="num"><input type="number" id="wmOpacityNum" min="5" max="80" value="18" aria-label="Opacity percent" disabled><span>%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <label class="check-label">
+            <span>Page numbers<small>Adds "1 / 12" at the bottom of each page</small></span>
+            <input type="checkbox" id="pnEnable">
           </label>
-          <label class="compress-opt" data-level="medium">
-            <input type="radio" name="compressLevel" value="medium">
-            <div class="opt-title">Medium</div>
-            <div class="opt-sub">noticeably smaller</div>
-            <div class="opt-size" data-est="medium">—</div>
-          </label>
-          <label class="compress-opt" data-level="strong">
-            <input type="radio" name="compressLevel" value="strong">
-            <div class="opt-title">Strong</div>
-            <div class="opt-sub">smallest, image-only pages</div>
-            <div class="opt-size" data-est="strong">—</div>
-          </label>
         </div>
-        <div class="field-note">Estimates are calculated live from your actual pages/images at each setting — the real result may vary slightly. Anything above "None" rasterises pages into images, so text stops being selectable.</div>
-      </div>
+
+        <div class="side-section">
+          <label class="side-title" for="outName">Save as</label>
+          <div class="input-suffix">
+            <input type="text" id="outName" placeholder="merged-document" spellcheck="false">
+            <span id="outNameExt">.pdf</span>
+          </div>
+          <div class="seg seg-full" id="mergeFormatOptions" role="radiogroup" aria-label="File type">
+            <label><input type="radio" name="mergeFormat" value="pdf" checked><span>PDF</span></label>
+            <label><input type="radio" name="mergeFormat" value="jpg"><span>JPG</span></label>
+            <label><input type="radio" name="mergeFormat" value="png"><span>PNG</span></label>
+          </div>
+          <p class="field-note" id="mergeFormatNote" hidden>Each page is saved as its own image. More than one page downloads as a zip.</p>
+        </div>
+
+        <div class="side-actions">
+          <button type="button" class="btn primary" id="mergeBtn" disabled>Merge and download</button>
+          <button type="button" class="btn ghost" id="clearBtn" disabled>Clear all</button>
+          <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+          <div id="status" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+
     </div>
-
-    <div class="row">
-      <div class="field" style="flex:1 1 320px;">
-        <label class="check-label"><input type="checkbox" id="wmEnable"> Add watermark (tiled across the page)</label>
-
-        <div class="wm-type-toggle" id="wmTypeToggle">
-          <button type="button" class="wm-type-btn active" data-wtype="text" disabled>Text</button>
-          <button type="button" class="wm-type-btn" data-wtype="image" disabled>Image / Logo</button>
-        </div>
-
-        <input type="text" id="wmText" placeholder="e.g. Raja Rani Coaching" disabled>
-
-        <input type="file" id="wmImageInput" accept="image/png,image/jpeg" style="display:none;">
-        <button type="button" class="btn ghost" id="wmImagePickBtn" style="display:none; min-width:auto; padding:9px 16px; font-size:14px;">Choose logo image…</button>
-        <div class="wm-image-info" id="wmImageInfo" style="display:none;">
-          <img id="wmImageThumb" alt="watermark logo preview">
-          <span class="field-note" id="wmImageName"></span>
-        </div>
-
-        <div class="wm-slider-row" id="wmSizeRow">
-          <label for="wmSize">Size</label>
-          <input type="range" id="wmSize" min="20" max="300" value="100" disabled>
-          <input type="number" id="wmSizeNum" min="20" max="300" value="100" disabled>
-          <span>%</span>
-        </div>
-
-        <div class="wm-slider-row" id="wmOpacityRow">
-          <label for="wmOpacity">Opacity</label>
-          <input type="range" id="wmOpacity" min="5" max="80" value="18" disabled>
-          <input type="number" id="wmOpacityNum" min="5" max="80" value="18" disabled>
-          <span>%</span>
-        </div>
-      </div>
-
-      <div class="field" style="flex:0 0 180px;">
-        <label>Live preview</label>
-        <div class="wm-preview-wrap">
-          <canvas id="wmPreviewCanvas" width="420" height="594"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="field">
-        <label class="check-label"><input type="checkbox" id="pnEnable"> Add page numbers</label>
-        <div class="field-note">Shown as "1 / 12" at the bottom of every page.</div>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="btn" id="clearBtn" disabled>Clear Folio</button>
-      <button class="btn primary" id="mergeBtn" disabled>Bind &amp; Download PDF</button>
-    </div>
-
-    <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
-    <div id="status"></div>
-  </div>
+  </section>
 
   <!-- SPLIT PANEL -->
-  <div class="panel" id="splitPanel">
-    <div id="dropzoneSplit">
-      <span class="dz-icon">📄</span>
-      <div class="dz-main">Drop a single PDF here to unbind its pages</div>
-      <div class="dz-sub">— each page becomes its own file, ready to rename and export —</div>
-      <input type="file" id="fileInputSplit" accept="application/pdf">
+  <section class="panel" id="splitPanel">
+    <div class="workspace split-wrap">
+      <div id="dropzoneSplit" class="dropzone" role="button" tabindex="0" aria-label="Choose a PDF to split">
+        <div class="dz-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <div class="dz-main">Drop one PDF to split it into pages</div>
+          <div class="dz-sub">or <b>browse your files</b>. Save each page as a PDF, JPG or PNG.</div>
+        </div>
+        <input type="file" id="fileInputSplit" accept="application/pdf">
+      </div>
+
+      <div class="ws-toolbar" id="splitToolbar" style="display:none;">
+        <button type="button" class="btn ghost sm" id="selectAllBtn">Select all</button>
+        <button type="button" class="btn ghost sm" id="selectNoneBtn">Select none</button>
+        <div class="split-format">
+          <span class="opt-label" id="splitFormatLabel">Save pages as</span>
+          <div class="seg" id="splitFormatOptions" role="radiogroup" aria-labelledby="splitFormatLabel">
+            <label><input type="radio" name="splitFormat" value="pdf" checked><span>PDF</span></label>
+            <label><input type="radio" name="splitFormat" value="jpg"><span>JPG</span></label>
+            <label><input type="radio" name="splitFormat" value="png"><span>PNG</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-note" id="emptyNoteSplit" style="display:block;">Pages will appear here once you add a PDF.</div>
+      <div class="page-grid" id="pageGrid"></div>
+
+      <div class="split-actions" id="splitActions" style="display:none;">
+        <button type="button" class="btn ghost" id="clearSplitBtn">Start over</button>
+        <button type="button" class="btn primary" id="downloadZipBtn" disabled>Download selected as zip</button>
+      </div>
+
+      <div class="progress-track" id="progressTrackSplit"><div class="progress-fill" id="progressFillSplit"></div></div>
+      <div id="statusSplit" role="status" aria-live="polite"></div>
     </div>
+  </section>
 
-    <div class="row" id="splitToolbar" style="display:none;">
-      <button class="btn ghost" id="selectAllBtn" style="flex:0 0 auto; min-width:auto;">Select All</button>
-      <button class="btn ghost" id="selectNoneBtn" style="flex:0 0 auto; min-width:auto;">Select None</button>
-    </div>
-
-    <div class="empty-note" id="emptyNoteSplit" style="display:block;">no PDF loaded yet — drop one above to see its pages.</div>
-    <div class="page-grid" id="pageGrid"></div>
-
-    <div class="actions" id="splitActions" style="display:none;">
-      <button class="btn" id="clearSplitBtn">Clear</button>
-      <button class="btn primary" id="downloadZipBtn" disabled>Download Selected (.zip)</button>
-    </div>
-
-    <div class="progress-track" id="progressTrackSplit"><div class="progress-fill" id="progressFillSplit"></div></div>
-    <div id="statusSplit"></div>
-  </div>
-
-  <div class="divider">§ § §</div>
-  <div class="copyright">©HK721 2026. All rights reserved.</div>
+  <footer class="footer">
+    <span class="private">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+      Your files are processed on this device and never uploaded.
+    </span>
+    <span class="copyright">© HK721 2026. All rights reserved.</span>
+  </footer>
 </div>
 
 <script>
@@ -459,8 +779,19 @@ function sanitizeFilename(name){
   return (name || 'file').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'file';
 }
 const BLANK_THUMB = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#ffffff" stroke="#cccccc"/><text x="150" y="205" font-family="monospace" font-size="18" fill="#999" text-anchor="middle">blank</text></svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#ffffff"/><text x="150" y="206" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#B4B8C2" text-anchor="middle">Blank page</text></svg>`
 );
+
+/* ---- inline icons (stroke, currentColor) ---- */
+const svgIcon = (d) => `<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  close:    svgIcon('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'),
+  rotate:   svgIcon('<path d="M13 8a5 5 0 1 1-1.46-3.54"/><path d="M13 2.5v3h-3"/>'),
+  left:     svgIcon('<path d="M10 3.5 5.5 8 10 12.5"/>'),
+  right:    svgIcon('<path d="M6 3.5 10.5 8 6 12.5"/>'),
+  download: svgIcon('<path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/>'),
+  plus:     svgIcon('<path d="M8 3.5v9M3.5 8h9"/>')
+};
 
 /* ---- watermark tiling math (shared by the PDF-lib merge output and the canvas live preview) ---- */
 const WATERMARK_TILT_DEG = 28;
@@ -552,6 +883,7 @@ function setWatermarkControlsEnabled(on){
   wmImagePickBtn.style.display = (on && watermarkType === 'image') ? 'inline-block' : 'none';
   wmText.style.display = (watermarkType === 'text') ? 'block' : 'none';
   wmImageInfo.style.display = (on && watermarkType === 'image' && watermarkImageFile) ? 'flex' : 'none';
+  document.getElementById('wmBody').hidden = !on;
   syncSizeControlsFromState();
 }
 
@@ -618,7 +950,7 @@ async function updateWatermarkPreview(){
   if(watermarkType === 'text'){
     const text = wmText.value.trim() || 'Sample Watermark';
     const fontSize = (Math.min(w, h) / 16) * (wmTextSizePct / 100);
-    ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+    ctx.font = `${fontSize}px Helvetica, Arial, sans-serif`;
     const textWidth = ctx.measureText(text).width;
     const positions = computeWatermarkTilePositions(w, h, textWidth, fontSize);
     ctx.globalAlpha = opacity;
@@ -680,8 +1012,8 @@ function showPasswordModal(fileName, errorMsg){
     overlay.className = 'pw-modal-overlay';
     overlay.innerHTML = `
       <div class="pw-modal">
-        <div class="pw-modal-title">🔒 Password needed</div>
-        <div class="pw-modal-sub">"${fileName.replace(/"/g,'&quot;')}" is locked. Enter its password to continue.</div>
+        <div class="pw-modal-title">Password required</div>
+        <div class="pw-modal-sub">"${fileName.replace(/"/g,'&quot;')}" is locked. Enter its password to add it.</div>
         ${errorMsg ? `<div class="pw-modal-error">${errorMsg}</div>` : ''}
         <input type="password" class="pw-modal-input" placeholder="Password" autocomplete="off">
         <div class="pw-modal-actions">
@@ -719,15 +1051,15 @@ async function buildFileSource(file, forcedId){
       break;
     }catch(err){
       if(err && err.name === 'PasswordException'){
-        pwErrorMsg = (err.code === 2) ? 'incorrect password — try again.' : null;
+        pwErrorMsg = (err.code === 2) ? 'That password didn\'t work. Try again.' : null;
         const entered = await showPasswordModal(file.name, pwErrorMsg);
         if(entered === null || entered === ''){
-          throw new Error(`skipped "${file.name}" — it's password-protected.`);
+          throw new Error(`Skipped "${file.name}" because it's password-protected.`);
         }
         password = entered;
         continue;
       }
-      throw new Error(`could not read "${file.name}" — it may be corrupted.`);
+      throw new Error(`Couldn't open "${file.name}". The file may be damaged.`);
     }
   }
 
@@ -772,7 +1104,7 @@ async function buildImageSource(file, forcedId){
   try{
     bitmap = await createImageBitmap(file);
   }catch(err){
-    throw new Error(`could not read "${file.name}" — it may not be a valid image.`);
+    throw new Error(`Couldn't open "${file.name}". It may not be a valid image.`);
   }
   const id = forcedId || uid();
   const maxDim = 320;
@@ -801,7 +1133,7 @@ async function addFilesAtIndex(fileList, atIndex){
   const accepted = Array.from(fileList).filter(f =>
     f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') || f.type.startsWith('image/')
   );
-  if(accepted.length === 0){ setStatus('only PDF, JPG, or PNG files are accepted, friend.', true); return; }
+  if(accepted.length === 0){ setStatus('Only PDF, JPG and PNG files can be added.', true); return; }
 
   loadingNote.style.display = 'block';
   mergeBtn.disabled = true;
@@ -917,18 +1249,27 @@ function renderAll(){
   pageCountBadge.textContent = total;
   mergeBtn.disabled = total < 1;
   clearBtn.disabled = total === 0;
+  dropzone.classList.toggle('compact', total > 0);
+  updateMergeFormatUI();
   renderFilesView();
   renderPagesView();
   updateCompressionEstimates();
   if(typeof scheduleDraftSave === 'function') scheduleDraftSave();
 }
 
+// sideways thumbnails shrink so the whole page stays visible inside the 3:4 frame
+function thumbTransform(rotation){
+  const r = (((rotation || 0) % 360) + 360) % 360;
+  return `rotate(${r}deg)` + (r === 90 || r === 270 ? ' scale(0.75)' : '');
+}
+
 function makeInsertButton(index){
   const btn = document.createElement('button');
   btn.className = 'insert-btn';
   btn.type = 'button';
-  btn.title = 'insert PDF here';
-  btn.textContent = '+';
+  btn.title = 'Insert files here';
+  btn.setAttribute('aria-label', 'Insert files here');
+  btn.innerHTML = ICONS.plus;
   btn.addEventListener('click', () => {
     insertAtIndex = index;
     insertFileInput.click();
@@ -945,25 +1286,25 @@ function renderFilesView(){
   groups.forEach((g, gi) => {
     const src = sources[g.sourceId];
     const card = document.createElement('div');
-    card.className = 'file-card';
+    card.className = 'file-card' + (g.count > 1 ? ' multi' : '');
     card.draggable = true;
     card.dataset.groupIndex = gi;
 
     const groupRotation = order[g.start].rotation || 0;
     card.innerHTML = `
       <div class="thumb-wrap">
-        <img src="${src.thumbs[0]}" alt="${src.name}" style="transform:rotate(${groupRotation}deg);">
-        <span class="badge-count">${g.count}p</span>
-        <button class="remove-x" title="remove">✕</button>
-        <button class="rotate-btn" type="button" title="rotate 90°">⟳</button>
+        <img src="${src.thumbs[0]}" alt="${src.name}" style="transform:${thumbTransform(groupRotation)};">
+        <span class="badge-count">${g.count} ${g.count === 1 ? 'page' : 'pages'}</span>
+        <button class="remove-x" type="button" title="Remove" aria-label="Remove">${ICONS.close}</button>
+        <button class="rotate-btn" type="button" title="Rotate 90°" aria-label="Rotate 90°">${ICONS.rotate}</button>
       </div>
       <div class="move-controls">
-        <button class="move-btn move-left" type="button" title="move earlier" ${gi === 0 ? 'disabled' : ''}>◀</button>
-        <button class="move-btn dl-btn" type="button" title="download this file">⤓</button>
-        <button class="move-btn move-right" type="button" title="move later" ${gi === groups.length - 1 ? 'disabled' : ''}>▶</button>
+        <button class="move-btn move-left" type="button" title="Move earlier" aria-label="Move earlier" ${gi === 0 ? 'disabled' : ''}>${ICONS.left}</button>
+        <button class="move-btn dl-btn" type="button" title="Download this file" aria-label="Download this file">${ICONS.download}</button>
+        <button class="move-btn move-right" type="button" title="Move later" aria-label="Move later" ${gi === groups.length - 1 ? 'disabled' : ''}>${ICONS.right}</button>
       </div>
-      <input class="fname" type="text" value="${src.name.replace(/"/g,'&quot;')}" spellcheck="false">
-      <div class="fmeta">${src.type === 'blank' ? 'blank' : formatSize(src.file.size)}</div>
+      <input class="fname" type="text" value="${src.name.replace(/"/g,'&quot;')}" spellcheck="false" aria-label="File name">
+      <div class="fmeta">${src.type === 'blank' ? 'Blank' : formatSize(src.file.size)}</div>
     `;
 
     card.querySelector('.dl-btn').addEventListener('click', (e) => {
@@ -1028,16 +1369,17 @@ function renderPagesView(){
 
     card.innerHTML = `
       <div class="thumb-wrap">
-        <img src="${src.thumbs[ref.pageIndex]}" alt="page" style="transform:rotate(${ref.rotation || 0}deg);">
-        <button class="remove-x" title="remove">✕</button>
-        <button class="rotate-btn" type="button" title="rotate 90°">⟳</button>
+        <img src="${src.thumbs[ref.pageIndex]}" alt="page" style="transform:${thumbTransform(ref.rotation)};">
+        <span class="badge-count">${i + 1}</span>
+        <button class="remove-x" type="button" title="Remove" aria-label="Remove">${ICONS.close}</button>
+        <button class="rotate-btn" type="button" title="Rotate 90°" aria-label="Rotate 90°">${ICONS.rotate}</button>
       </div>
       <div class="move-controls">
-        <button class="move-btn move-left" type="button" title="move earlier" ${i === 0 ? 'disabled' : ''}>◀</button>
-        <button class="move-btn dl-btn" type="button" title="download this page">⤓</button>
-        <button class="move-btn move-right" type="button" title="move later" ${i === order.length - 1 ? 'disabled' : ''}>▶</button>
+        <button class="move-btn move-left" type="button" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICONS.left}</button>
+        <button class="move-btn dl-btn" type="button" title="Download this page" aria-label="Download this page">${ICONS.download}</button>
+        <button class="move-btn move-right" type="button" title="Move later" aria-label="Move later" ${i === order.length - 1 ? 'disabled' : ''}>${ICONS.right}</button>
       </div>
-      <div class="pmeta">${src.name} · pg ${ref.pageIndex + 1}</div>
+      <div class="pmeta" title="${src.name.replace(/"/g,'&quot;')}, page ${ref.pageIndex + 1}">${src.name}, p. ${ref.pageIndex + 1}</div>
     `;
 
     card.querySelector('.dl-btn').addEventListener('click', (e) => {
@@ -1098,6 +1440,7 @@ viewButtons.forEach(btn => {
 
 /* ---- dropzone / add / blank / clear ---- */
 dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
 fileInput.addEventListener('change', (e) => { addFilesAtIndex(e.target.files, null); fileInput.value = ''; });
 ['dragenter','dragover'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('drag'); }));
 ['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('drag'); }));
@@ -1118,7 +1461,7 @@ clearBtn.addEventListener('click', () => {
   order = [];
   renderAll();
   setStatus('');
-  showUndoToast(`Cleared folio (${count} page${count===1?'':'s'})`, snapshot);
+  showUndoToast(`Cleared ${count} page${count===1?'':'s'}`, snapshot);
 });
 
 /* ---- merge ---- */
@@ -1133,6 +1476,214 @@ function getCompressionLevel(){
   const checked = document.querySelector('input[name="compressLevel"]:checked');
   return checked ? checked.value : 'none';
 }
+function getRadio(name, fallback){
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  return checked ? checked.value : fallback;
+}
+function setRadio(name, value){
+  const el = value && document.querySelector(`input[name="${name}"][value="${value}"]`);
+  if(el) el.checked = true;
+}
+
+/* ---- page size: 'original' keeps every page's own size, anything else fits pages onto one size ---- */
+const PAGE_SIZES = { // portrait, in PDF points
+  a4: [595.28, 841.89], a3: [841.89, 1190.55], a5: [419.53, 595.28],
+  letter: [612, 792], legal: [612, 1008]
+};
+const PAGE_SIZE_NAMES = { a4: 'A4', a3: 'A3', a5: 'A5', letter: 'Letter', legal: 'Legal' };
+const PAGE_MARGINS = { none: 0, small: 18, large: 36 };
+const normDeg = (d) => (((d || 0) % 360) + 360) % 360;
+
+const pageSizeOptions = document.getElementById('pageSizeOptions');
+const pageSizeExtra = document.getElementById('pageSizeExtra');
+const pageOrientRow = document.getElementById('pageOrientRow');
+const pageSizeNote = document.getElementById('pageSizeNote');
+
+function updatePageSizeUI(){
+  const size = getRadio('pageSize', 'original');
+  pageSizeExtra.hidden = size === 'original';
+  pageOrientRow.hidden = size === 'first';
+  if(size === 'original') pageSizeNote.textContent = 'Each page keeps the size of its image or PDF.';
+  else if(size === 'first') pageSizeNote.textContent = 'Every page is scaled to fit the size of the first page, without cropping.';
+  else pageSizeNote.textContent = `Every page is scaled to fit ${PAGE_SIZE_NAMES[size]}, centred, without cropping.`;
+}
+pageSizeOptions.addEventListener('change', updatePageSizeUI);
+updatePageSizeUI();
+
+// visual size (in points) of a page as it will appear, including rotation
+async function getRefVisualSize(ref){
+  const src = sources[ref.sourceId];
+  let w, h;
+  if(src.type === 'blank'){ [w, h] = PAGE_SIZES.a4; }
+  else if(src.type === 'image'){ w = src._natural.width * PX_TO_PT; h = src._natural.height * PX_TO_PT; }
+  else {
+    const doc = await getPdfJsDocFor(src);
+    const vp = (await doc.getPage(ref.pageIndex + 1)).getViewport({ scale: 1 });
+    w = vp.width; h = vp.height;
+  }
+  const r = normDeg(ref.rotation);
+  return (r === 90 || r === 270) ? [h, w] : [w, h];
+}
+
+async function makePageLayout(refs){
+  const size = getRadio('pageSize', 'original');
+  if(size === 'original') return null;
+  const layout = { size, orient: getRadio('pageOrient', 'auto'), margin: PAGE_MARGINS[getRadio('pageMargin', 'none')] || 0 };
+  if(size === 'first' && refs.length) layout.firstSize = await getRefVisualSize(refs[0]);
+  return layout;
+}
+
+function targetPageSize(layout, visW, visH){
+  if(layout.size === 'first') return layout.firstSize;
+  const [a, b] = PAGE_SIZES[layout.size];
+  const landscape = layout.orient === 'landscape' || (layout.orient === 'auto' && visW > visH);
+  return landscape ? [b, a] : [a, b];
+}
+
+async function imageToJpegBytes(src, maxW, quality){
+  const bitmap = await getImageBitmapFor(src);
+  const { width, height } = src._natural;
+  const w = Math.max(1, Math.min(width, Math.round(maxW)));
+  const h = Math.max(1, Math.round(w * (height / width)));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  return dataURLToBytes(canvas.toDataURL('image/jpeg', quality));
+}
+
+// Adds one page at the chosen page size, with its content scaled to fit (contain) and centred.
+async function addRefFitted(mergedPdf, ref, level, onEncryptedFallback, layout){
+  const src = sources[ref.sourceId];
+  const rotation = normDeg(ref.rotation);
+  let content = null; // { obj, kind:'image'|'page', w, h, rot } — w/h unrotated, rot clockwise
+
+  if(src.type === 'image'){
+    let embedded;
+    const { width, height } = src._natural;
+    if(level === 'none' && (src.mime === 'image/png' || src.mime === 'image/jpeg')){
+      const bytes = new Uint8Array(await src.file.arrayBuffer());
+      embedded = src.mime === 'image/png' ? await mergedPdf.embedPng(bytes) : await mergedPdf.embedJpg(bytes);
+    } else if(level === 'none'){
+      embedded = await mergedPdf.embedJpg(await imageToJpegBytes(src, width, 0.95));
+    } else {
+      const settings = COMPRESSION_SETTINGS[level];
+      embedded = await mergedPdf.embedJpg(await imageToJpegBytes(src, width * PX_TO_PT * settings.scale, settings.quality));
+    }
+    content = { obj: embedded, kind: 'image', w: width * PX_TO_PT, h: height * PX_TO_PT, rot: rotation };
+  } else if(src.type === 'file' && level === 'none' && !src.password){
+    let srcDoc;
+    try{ srcDoc = await getPdfLibDocFor(src); }
+    catch(err){ throw new Error(`Couldn't open "${src.name}". The file may be damaged.`); }
+    const [emb] = await mergedPdf.embedPdf(srcDoc, [ref.pageIndex]);
+    const intrinsic = srcDoc.getPage(ref.pageIndex).getRotation().angle || 0;
+    content = { obj: emb, kind: 'page', w: emb.width, h: emb.height, rot: normDeg(intrinsic + rotation) };
+  } else if(src.type === 'file'){
+    if(level === 'none' && src.password && onEncryptedFallback) onEncryptedFallback();
+    const settings = (level === 'none') ? ENCRYPTED_FALLBACK_SETTINGS : COMPRESSION_SETTINGS[level];
+    const { jpegBytes, widthPt, heightPt } = await renderSourcePageToJpeg(src, ref.pageIndex, settings.scale, settings.quality, rotation);
+    content = { obj: await mergedPdf.embedJpg(jpegBytes), kind: 'image', w: widthPt, h: heightPt, rot: 0 };
+  }
+
+  // blank pages simply take the target size
+  const [visW, visH] = content
+    ? ((content.rot === 90 || content.rot === 270) ? [content.h, content.w] : [content.w, content.h])
+    : ((rotation === 90 || rotation === 270) ? [PAGE_SIZES.a4[1], PAGE_SIZES.a4[0]] : PAGE_SIZES.a4);
+  const [pw, ph] = targetPageSize(layout, visW, visH);
+  const page = mergedPdf.addPage([pw, ph]);
+  if(!content) return page;
+
+  const m = Math.min(layout.margin, pw / 4, ph / 4);
+  const scale = Math.min((pw - 2 * m) / visW, (ph - 2 * m) / visH);
+  const bx = (pw - visW * scale) / 2;
+  const by = (ph - visH * scale) / 2;
+  const w = content.w * scale, h = content.h * scale;
+  // pdf-lib rotates counter-clockwise around (x, y); shift the origin so the rotated box lands at (bx, by)
+  let x = bx, y = by;
+  if(content.rot === 90){ y = by + w; }
+  else if(content.rot === 180){ x = bx + w; y = by + h; }
+  else if(content.rot === 270){ x = bx + h; }
+  const opts = { x, y, width: w, height: h, rotate: degrees(-content.rot) };
+  if(content.kind === 'page') page.drawPage(content.obj, opts);
+  else page.drawImage(content.obj, opts);
+  return page;
+}
+
+/* ---- output format: PDF, or every page rendered to JPG / PNG ---- */
+const FORMAT_MIME = { jpg: 'image/jpeg', png: 'image/png' };
+const IMAGE_EXPORT_SCALE = 2;      // 144 dpi
+const IMAGE_EXPORT_MAX_PX = 6000;  // keeps very large pages from exhausting memory
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function renderPdfJsPageToBlob(page, format){
+  const base = page.getViewport({ scale: 1 });
+  const scale = Math.min(IMAGE_EXPORT_SCALE, IMAGE_EXPORT_MAX_PX / Math.max(base.width, base.height));
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(viewport.width));
+  canvas.height = Math.max(1, Math.round(viewport.height));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, FORMAT_MIME[format], 0.92));
+  canvas.width = canvas.height = 0;
+  if(!blob) throw new Error('This page is too large to save as an image.');
+  return blob;
+}
+
+async function pdfBytesToImageBlobs(pdfBytes, format, onProgress){
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(pdfBytes) }).promise;
+  const blobs = [];
+  for(let p = 1; p <= doc.numPages; p++){
+    blobs.push(await renderPdfJsPageToBlob(await doc.getPage(p), format));
+    if(onProgress) onProgress(p, doc.numPages);
+  }
+  doc.destroy();
+  return blobs;
+}
+
+// Saves finished PDF bytes in the chosen format. Returns a short description of what was saved.
+async function deliverPdfBytes(pdfBytes, baseName, format, onProgress){
+  if(format === 'pdf'){
+    downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), baseName + '.pdf');
+    return { files: 1, size: pdfBytes.length };
+  }
+  const blobs = await pdfBytesToImageBlobs(pdfBytes, format, onProgress);
+  if(blobs.length === 1){
+    downloadBlob(blobs[0], `${baseName}.${format}`);
+    return { files: 1, size: blobs[0].size };
+  }
+  const zip = new JSZip();
+  const pad = String(blobs.length).length;
+  blobs.forEach((b, i) => zip.file(`${baseName}-${String(i + 1).padStart(pad, '0')}.${format}`, b));
+  const zipBlob = await zip.generateAsync({ type: 'blob' });
+  downloadBlob(zipBlob, `${baseName}.zip`);
+  return { files: blobs.length, size: zipBlob.size, zipped: true };
+}
+
+const mergeFormatOptions = document.getElementById('mergeFormatOptions');
+const mergeFormatNote = document.getElementById('mergeFormatNote');
+const outNameExt = document.getElementById('outNameExt');
+function updateMergeFormatUI(){
+  const format = getRadio('mergeFormat', 'pdf');
+  mergeFormatNote.hidden = format === 'pdf';
+  outNameExt.textContent = format === 'pdf' ? '.pdf' : (order.length > 1 ? '.zip' : `.${format}`);
+  mergeBtn.textContent = format === 'pdf' ? 'Merge and download' : `Download as ${format.toUpperCase()}`;
+}
+mergeFormatOptions.addEventListener('change', updateMergeFormatUI);
 
 async function getPdfJsDocFor(src){
   if(!src._pdfJsDoc){
@@ -1198,7 +1749,7 @@ async function addImagePageToMerge(mergedPdf, src, level, rotation = 0){
   const ptWidth = swap ? basePtHeight : basePtWidth;
   const ptHeight = swap ? basePtWidth : basePtHeight;
 
-  if(level === 'none' && rotation === 0){
+  if(level === 'none' && rotation === 0 && (src.mime === 'image/png' || src.mime === 'image/jpeg')){
     const bytes = new Uint8Array(await src.file.arrayBuffer());
     const embedded = src.mime === 'image/png' ? await mergedPdf.embedPng(bytes) : await mergedPdf.embedJpg(bytes);
     const page = mergedPdf.addPage([ptWidth, ptHeight]);
@@ -1282,7 +1833,7 @@ async function updateCompressionEstimates(){
     if(src.type === 'blank') return sum;
     return sum + src.file.size;
   }, 0);
-  originalSizeLabel.textContent = `original ≈ ${formatSize(originalTotal)} · ${order.length} page${order.length===1?'':'s'}`;
+  originalSizeLabel.textContent = `Now ${formatSize(originalTotal)}, ${order.length} page${order.length===1?'':'s'}`;
 
   const BASE_OVERHEAD = 40 * 1024;
   for(const level of ['none','light','medium','strong']){
@@ -1351,7 +1902,8 @@ function stampPage(page, { font, watermarkText, watermarkImage, watermarkOpacity
   }
 }
 
-async function addRefToPdf(mergedPdf, ref, level, onEncryptedFallback){
+async function addRefToPdf(mergedPdf, ref, level, onEncryptedFallback, layout){
+  if(layout) return addRefFitted(mergedPdf, ref, level, onEncryptedFallback, layout);
   const src = sources[ref.sourceId];
   const rotation = ref.rotation || 0;
   let page;
@@ -1364,7 +1916,7 @@ async function addRefToPdf(mergedPdf, ref, level, onEncryptedFallback){
   } else if(level === 'none' && !src.password){
     let srcDoc;
     try{ srcDoc = await getPdfLibDocFor(src); }
-    catch(err){ throw new Error(`could not read "${src.name}" — it may be corrupted.`); }
+    catch(err){ throw new Error(`Couldn't open "${src.name}". The file may be damaged.`); }
     const [copied] = await mergedPdf.copyPages(srcDoc, [ref.pageIndex]);
     page = mergedPdf.addPage(copied);
     if(rotation){
@@ -1386,23 +1938,16 @@ async function downloadRefsAsPdf(refs, filenameBase){
   if(!refs.length) return;
   try{
     const level = getCompressionLevel();
+    const layout = await makePageLayout(refs);
     const pdf = await PDFDocument.create();
     for(const ref of refs){
-      await addRefToPdf(pdf, ref, level, null);
+      await addRefToPdf(pdf, ref, level, null, layout);
     }
     const bytes = await pdf.save();
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = sanitizeFilename(filenameBase) + '.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    await deliverPdfBytes(bytes, sanitizeFilename(filenameBase), getRadio('mergeFormat', 'pdf'));
   }catch(err){
     console.error(err);
-    setStatus(err.message || 'could not download that page.', true);
+    setStatus(err.message || 'Couldn\'t download that file. Try again.', true);
   }
 }
 
@@ -1419,9 +1964,11 @@ mergeBtn.addEventListener('click', async () => {
   const watermarkOpacity = Math.max(0.05, Math.min(0.8, Number(wmOpacity.value) / 100));
   const watermarkSizePct = Math.max(20, Math.min(300, Number(currentSizePct())));
   const numberPages = pnEnable.checked;
-  setStatus(level === 'none' ? 'binding the folio…' : 'binding & compressing the folio…');
+  const format = getRadio('mergeFormat', 'pdf');
+  setStatus(level === 'none' ? 'Merging pages…' : 'Merging and compressing pages…');
 
   try{
+    const layout = await makePageLayout(order);
     const mergedPdf = await PDFDocument.create();
     let anyEncryptedFallback = false;
     const needsFont = watermarkText || numberPages;
@@ -1436,7 +1983,7 @@ mergeBtn.addEventListener('click', async () => {
 
     for(let i = 0; i < order.length; i++){
       const ref = order[i];
-      const page = await addRefToPdf(mergedPdf, ref, level, () => { anyEncryptedFallback = true; });
+      const page = await addRefToPdf(mergedPdf, ref, level, () => { anyEncryptedFallback = true; }, layout);
 
       if(watermarkText || watermarkImageEmbedded || numberPages){
         stampPage(page, {
@@ -1453,22 +2000,25 @@ mergeBtn.addEventListener('click', async () => {
     }
 
     const mergedBytes = await mergedPdf.save();
-    const blob = new Blob([mergedBytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const outName = sanitizeFilename(outNameInput.value.trim() || 'merged-document');
-    a.href = url;
-    a.download = outName.toLowerCase().endsWith('.pdf') ? outName : outName + '.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    const outBase = sanitizeFilename(outNameInput.value.trim() || 'merged-document').replace(/\.(pdf|jpe?g|png|zip)$/i, '') || 'merged-document';
+    const n = order.length;
+    const fallbackNote = anyEncryptedFallback ? ' Password-protected pages were saved as images, since they can\'t be copied as-is.' : '';
 
-    const fallbackNote = anyEncryptedFallback ? ' (password-protected pages were flattened to images since they can\'t be copied losslessly.)' : '';
-    setStatus(`✓ bound ${order.length} pages into one PDF (${formatSize(mergedBytes.length)}). filed to your downloads.${fallbackNote}`);
+    if(format === 'pdf'){
+      await deliverPdfBytes(mergedBytes, outBase, 'pdf');
+      setStatus(`Merged ${n} page${n===1?'':'s'} into one PDF (${formatSize(mergedBytes.length)}). Check your downloads.${fallbackNote}`);
+    } else {
+      setStatus(`Saving pages as ${format.toUpperCase()}…`);
+      progressFill.style.width = '0%';
+      const result = await deliverPdfBytes(mergedBytes, outBase, format, (done, total) => {
+        progressFill.style.width = `${Math.round((done / total) * 100)}%`;
+      });
+      const what = result.zipped ? `${result.files} ${format.toUpperCase()} images in a zip` : `1 ${format.toUpperCase()} image`;
+      setStatus(`Saved ${what} (${formatSize(result.size)}). Check your downloads.${fallbackNote}`);
+    }
   }catch(err){
     console.error(err);
-    setStatus(err.message || 'something jammed in the press. try again.', true);
+    setStatus(err.message || 'Couldn\'t create the PDF. Try again.', true);
   }finally{
     mergeBtn.disabled = order.length < 1;
     clearBtn.disabled = order.length === 0;
@@ -1535,6 +2085,10 @@ function buildDraftSnapshot(){
     savedAt: Date.now(),
     outName: outNameInput.value,
     compressionLevel: getCompressionLevel(),
+    pageSize: getRadio('pageSize', 'original'),
+    pageOrient: getRadio('pageOrient', 'auto'),
+    pageMargin: getRadio('pageMargin', 'none'),
+    mergeFormat: getRadio('mergeFormat', 'pdf'),
     wmEnabled: wmEnable.checked,
     watermarkType,
     watermarkText: wmText.value,
@@ -1594,16 +2148,21 @@ async function restoreDraftRecord(draft){
       setWatermarkControlsEnabled(true);
     }
     if(draft.pageNumbers){ pnEnable.checked = true; }
+    setRadio('pageSize', draft.pageSize);
+    setRadio('pageOrient', draft.pageOrient);
+    setRadio('pageMargin', draft.pageMargin);
+    setRadio('mergeFormat', draft.mergeFormat);
+    updatePageSizeUI();
     const radio = document.querySelector(`input[name="compressLevel"][value="${draft.compressionLevel}"]`);
     if(radio){
       radio.checked = true;
       compressOptions.querySelectorAll('.compress-opt').forEach(el => el.classList.toggle('selected', el.dataset.level === draft.compressionLevel));
     }
-    setStatus('✓ previous folio restored.');
+    setStatus('Restored your previous session.');
     updateWatermarkPreview();
   }catch(err){
     console.error(err);
-    setStatus('could not fully restore the previous folio — some files may have failed to reload.', true);
+    setStatus('Some files from your previous session couldn\'t be restored.', true);
   }finally{
     loadingNote.style.display = 'none';
     renderAll();
@@ -1619,7 +2178,7 @@ const recoverDiscardBtn = document.getElementById('recoverDiscardBtn');
   const draft = await loadDraftRecord();
   if(draft && draft.order && draft.order.length > 0){
     const when = new Date(draft.savedAt);
-    recoverText.textContent = `A previous unsaved folio (${draft.order.length} page${draft.order.length===1?'':'s'}) from ${when.toLocaleString()} was found.`;
+    recoverText.textContent = `You have unsaved work from ${when.toLocaleString()} (${draft.order.length} page${draft.order.length===1?'':'s'}).`;
     recoverBanner.style.display = 'flex';
   }
 })();
@@ -1638,6 +2197,7 @@ recoverDiscardBtn.addEventListener('click', () => {
 [wmEnable, pnEnable, wmImageInput].forEach(el => el.addEventListener('change', scheduleDraftSave));
 wmTypeToggle.querySelectorAll('.wm-type-btn').forEach(b => b.addEventListener('click', scheduleDraftSave));
 compressOptions.addEventListener('change', scheduleDraftSave);
+[pageSizeOptions, pageSizeExtra, mergeFormatOptions].forEach(el => el.addEventListener('change', scheduleDraftSave));
 
 renderAll();
 
@@ -1672,11 +2232,13 @@ function resetSplit(){
   splitToolbar.style.display = 'none';
   splitActions.style.display = 'none';
   downloadZipBtn.disabled = true;
+  dropzoneSplit.classList.remove('compact');
   setStatusSplit('');
 }
 
 async function loadSplitFile(file){
-  setStatusSplit('unbinding the pages…');
+  setStatusSplit('Reading pages…');
+  progressTrackSplit.style.display = 'block';
   pageGrid.innerHTML = '';
   try{
     const arrayBuffer = await file.arrayBuffer();
@@ -1696,15 +2258,16 @@ async function loadSplitFile(file){
       progressFillSplit.style.width = `${Math.round((p/pdfJsDoc.numPages)*100)}%`;
     }
 
-    splitSource = { baseName, arrayBuffer, pages };
+    splitSource = { baseName, arrayBuffer, pages, pdfJsDoc };
     emptyNoteSplit.style.display = 'none';
     splitToolbar.style.display = 'flex';
     splitActions.style.display = 'flex';
+    dropzoneSplit.classList.add('compact');
     renderPageGrid();
-    setStatusSplit(`✓ found ${pages.length} page${pages.length===1?'':'s'}. rename or deselect as needed, then export.`);
+    setStatusSplit(`Found ${pages.length} page${pages.length===1?'':'s'}. Rename or deselect any, then download.`);
   }catch(err){
     console.error(err);
-    setStatusSplit('could not read that PDF — it may be corrupted or password-protected.', true);
+    setStatusSplit('Couldn\'t open that PDF. It may be damaged or password-protected.', true);
   }finally{
     setTimeout(() => { progressTrackSplit.style.display = 'none'; progressFillSplit.style.width='0%'; }, 600);
   }
@@ -1716,11 +2279,13 @@ function renderPageGrid(){
     const card = document.createElement('div');
     card.className = 'page-card' + (pg.selected ? ' selected' : '');
     card.innerHTML = `
-      <input type="checkbox" class="chk" ${pg.selected ? 'checked' : ''}>
-      <div class="pnum">Page ${pg.index + 1}</div>
-      <img src="${pg.thumbUrl}" alt="page ${pg.index+1} preview">
-      <input class="plabel" type="text" value="${pg.label.replace(/"/g,'&quot;')}" spellcheck="false">
-      <div class="card-actions"><button class="mini-btn dl-one">Download</button></div>
+      <input type="checkbox" class="chk" ${pg.selected ? 'checked' : ''} aria-label="Include page ${pg.index + 1}">
+      <img src="${pg.thumbUrl}" alt="Page ${pg.index+1} preview">
+      <div class="pc-row">
+        <span class="pnum">Page ${pg.index + 1}</span>
+        <button class="mini-btn dl-one" type="button" title="Download this page" aria-label="Download page ${pg.index + 1}">${ICONS.download}</button>
+      </div>
+      <input class="plabel" type="text" value="${pg.label.replace(/"/g,'&quot;')}" spellcheck="false" aria-label="File name for page ${pg.index + 1}">
     `;
     card.querySelector('.chk').addEventListener('change', (e) => {
       pg.selected = e.target.checked;
@@ -1735,8 +2300,11 @@ function renderPageGrid(){
 }
 
 function updateZipButtonState(){
-  const anySelected = splitSource && splitSource.pages.some(p => p.selected);
-  downloadZipBtn.disabled = !anySelected;
+  const count = splitSource ? splitSource.pages.filter(p => p.selected).length : 0;
+  const FMT = getRadio('splitFormat', 'pdf').toUpperCase();
+  downloadZipBtn.disabled = count === 0;
+  downloadZipBtn.textContent = count <= 1 ? `Download page as ${FMT}` : `Download ${count} pages as ${FMT} (zip)`;
+  pageGrid.querySelectorAll('.dl-one').forEach(b => b.title = `Download this page as ${FMT}`);
 }
 
 async function extractPageBytes(pageIndex){
@@ -1747,60 +2315,69 @@ async function extractPageBytes(pageIndex){
   return await newDoc.save();
 }
 
+const splitFormatOptions = document.getElementById('splitFormatOptions');
+const getSplitFormat = () => getRadio('splitFormat', 'pdf');
+
+// one page of the split PDF, as PDF bytes or a JPG/PNG blob
+async function splitPageAsFile(pg, format){
+  const name = `${sanitizeFilename(pg.label)}.${format}`;
+  if(format === 'pdf') return { name, data: await extractPageBytes(pg.index) };
+  const page = await splitSource.pdfJsDoc.getPage(pg.index + 1);
+  return { name, data: await renderPdfJsPageToBlob(page, format) };
+}
+
 async function downloadSinglePage(pg){
   try{
-    const bytes = await extractPageBytes(pg.index);
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = sanitizeFilename(pg.label) + '.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    const format = getSplitFormat();
+    const { name, data } = await splitPageAsFile(pg, format);
+    downloadBlob(data instanceof Blob ? data : new Blob([data], { type: 'application/pdf' }), name);
   }catch(err){
     console.error(err);
-    setStatusSplit('could not export that page.', true);
+    setStatusSplit('Couldn\'t download that page. Try again.', true);
   }
 }
 
 selectAllBtn.addEventListener('click', () => { if(splitSource){ splitSource.pages.forEach(p => p.selected = true); renderPageGrid(); } });
 selectNoneBtn.addEventListener('click', () => { if(splitSource){ splitSource.pages.forEach(p => p.selected = false); renderPageGrid(); } });
+splitFormatOptions.addEventListener('change', updateZipButtonState);
 
 downloadZipBtn.addEventListener('click', async () => {
   if(!splitSource) return;
   const selected = splitSource.pages.filter(p => p.selected);
   if(selected.length === 0) return;
+  const format = getSplitFormat();
+  const FMT = format.toUpperCase();
 
   downloadZipBtn.disabled = true;
   progressTrackSplit.style.display = 'block';
   progressFillSplit.style.width = '0%';
-  setStatusSplit('packing the parcel…');
+  setStatusSplit(selected.length === 1 ? `Saving page as ${FMT}…` : `Saving ${selected.length} pages as ${FMT}…`);
 
   try{
-    const zip = new JSZip();
-    for(let i = 0; i < selected.length; i++){
-      const pg = selected[i];
-      const bytes = await extractPageBytes(pg.index);
-      zip.file(sanitizeFilename(pg.label) + '.pdf', bytes);
-      progressFillSplit.style.width = `${Math.round(((i+1)/selected.length)*100)}%`;
+    if(selected.length === 1){
+      const { name, data } = await splitPageAsFile(selected[0], format);
+      downloadBlob(data instanceof Blob ? data : new Blob([data], { type: 'application/pdf' }), name);
+      progressFillSplit.style.width = '100%';
+      setStatusSplit(`Downloaded 1 page as ${FMT}.`);
+    } else {
+      const zip = new JSZip();
+      const used = new Set();
+      for(let i = 0; i < selected.length; i++){
+        let { name, data } = await splitPageAsFile(selected[i], format);
+        if(used.has(name)) name = name.replace(/(\.[a-z]+)$/i, `-${i + 1}$1`);
+        used.add(name);
+        zip.file(name, data);
+        progressFillSplit.style.width = `${Math.round(((i+1)/selected.length)*100)}%`;
+      }
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, `${splitSource.baseName}-pages.zip`);
+      setStatusSplit(`Downloaded ${selected.length} pages as ${FMT} in a zip (${formatSize(zipBlob.size)}).`);
     }
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(zipBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${splitSource.baseName}-pages.zip`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    setStatusSplit(`✓ exported ${selected.length} page${selected.length===1?'':'s'} as a zip.`);
   }catch(err){
     console.error(err);
-    setStatusSplit('the parcel came undone — try again.', true);
+    setStatusSplit(err.message && /too large/.test(err.message) ? err.message : 'Couldn\'t save those pages. Try again.', true);
   }finally{
-    downloadZipBtn.disabled = false;
+    updateZipButtonState();
     setTimeout(() => { progressTrackSplit.style.display = 'none'; }, 800);
   }
 });
@@ -1808,6 +2385,7 @@ downloadZipBtn.addEventListener('click', async () => {
 clearSplitBtn.addEventListener('click', resetSplit);
 
 dropzoneSplit.addEventListener('click', () => fileInputSplit.click());
+dropzoneSplit.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInputSplit.click(); } });
 fileInputSplit.addEventListener('change', (e) => { if(e.target.files && e.target.files[0]) loadSplitFile(e.target.files[0]); fileInputSplit.value = ''; });
 ['dragenter','dragover'].forEach(evt => dropzoneSplit.addEventListener(evt, (e) => { e.preventDefault(); dropzoneSplit.classList.add('drag'); }));
 ['dragleave','drop'].forEach(evt => dropzoneSplit.addEventListener(evt, (e) => { e.preventDefault(); dropzoneSplit.classList.remove('drag'); }));
