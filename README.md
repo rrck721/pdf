@@ -1,6 +1,6 @@
 # The Page Binder
 
-Merge, split, compress and watermark PDFs and images in the browser. Files never leave the device.
+Merge, split, convert and create PDFs and images in the browser. Files never leave the device. Light and dark themes.
 
 Live: https://rrck721.github.io/pdf/
 
@@ -21,5 +21,16 @@ Live: https://rrck721.github.io/pdf/
 ## Split
 - Save pages as PDF, JPG or PNG
 - Select page ranges such as `1-5, 8, 10-`, and save one file per page, per range or every N pages
+
+## Convert
+- Images to PDF, PDF to JPG or PNG (shortcuts into Merge and Split)
+- Text to PDF: title, page size, font, size, spacing, margins, page numbers; Gujarati and Hindi supported
+
+## Create
+- Certificates: built-in design or your own JPG/PNG/PDF template, names typed or imported from CSV/Excel, an optional second column, drag to place the name, one PDF, a PDF per student, or images
+- Catalog: product photos with code, name, price and details (fill from CSV/Excel), 1 to 6 per page, cover page, a WhatsApp order QR per product, and tappable WhatsApp links in the PDF
+- Invoice, estimate or receipt: business details remembered, items, discount, GST split into CGST/SGST, delivery, amount in words, and a UPI QR for the exact total
+- Price list with section headings, dotted leaders and an optional WhatsApp QR
+- QR codes for WhatsApp chats, UPI payments, links or text, as PNG, JPG, PDF or SVG
 
 Works offline after the first visit and can be installed as an app.

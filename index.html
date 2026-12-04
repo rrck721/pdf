@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Page Binder: merge, split and watermark PDFs</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2E4BF5">
+<meta name="theme-color" content="#6D4AFF">
+<script>(function(){try{var t=localStorage.getItem('pageBinder.theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="description" content="Merge, split, compress and watermark PDFs in your browser. Files never leave your device.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='8' y='3' width='15' height='19' rx='2.5' fill='%23C9CDD5'/%3E%3Crect x='4' y='6' width='15' height='19' rx='2.5' fill='%232E4BF5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='8' y='3' width='15' height='19' rx='2.5' fill='%23C9BEFF'/%3E%3Crect x='4' y='6' width='15' height='19' rx='2.5' fill='%236D4AFF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Great+Vibes&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -20,46 +21,57 @@
      Cool paper-on-a-desk neutrals, one cobalt accent reserved for
      the primary action and the current selection. */
   :root{
-    --bg:#F2F3F5;
-    --surface:#FFFFFF;
-    --surface-2:#F6F7F9;
-    --line:#E2E4E9;
-    --line-strong:#C9CDD5;
-    --ink:#161A26;
-    --ink-2:#454B5A;
-    --muted:#737987;
-    --accent:#2E4BF5;
-    --accent-hover:#1F38D6;
-    --accent-soft:#ECEFFE;
+    --bg:#F3F1FC;
+    --glow-1:rgba(139,108,255,.22);
+    --glow-2:rgba(236,132,255,.12);
+    --surface:rgba(255,255,255,.72);
+    --surface-solid:#FFFFFF;
+    --surface-2:rgba(109,74,255,.045);
+    --field:#FFFFFF;
+    --line:rgba(46,28,130,.10);
+    --line-strong:rgba(46,28,130,.20);
+    --ink:#1B1640;
+    --ink-2:#4A4570;
+    --muted:#7A7699;
+    --accent:#6D4AFF;
+    --accent-hover:#5A37F0;
+    --accent-soft:rgba(109,74,255,.11);
     --accent-ink:#FFFFFF;
-    --danger:#D13A3A;
-    --paper-shadow:0 1px 2px rgba(22,26,38,.06), 0 8px 18px -8px rgba(22,26,38,.16);
-    --pop-shadow:0 18px 48px -12px rgba(22,26,38,.28);
-    --r-lg:16px;
-    --r-md:10px;
-    --r-sm:6px;
-    --card-w:132px;
+    --grad:linear-gradient(135deg,#9479FF 0%,#6A47F5 100%);
+    --grad-glow:0 10px 28px -10px rgba(106,71,245,.65);
+    --danger:#D9365A;
+    --paper-shadow:0 1px 2px rgba(27,22,64,.06), 0 8px 18px -8px rgba(27,22,64,.18);
+    --pop-shadow:0 24px 60px -16px rgba(27,22,64,.35);
+    --glass-blur:blur(18px) saturate(140%);
+    --r-lg:18px;
+    --r-md:12px;
+    --r-sm:8px;
+    --card-w:150px;
     color-scheme:light;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0E1016;
-      --surface:#161921;
-      --surface-2:#1C2029;
-      --line:#262A35;
-      --line-strong:#363B49;
-      --ink:#ECEEF3;
-      --ink-2:#B8BDCA;
-      --muted:#8A90A0;
-      --accent:#7186FF;
-      --accent-hover:#8B9CFF;
-      --accent-soft:rgba(113,134,255,.14);
-      --accent-ink:#0E1016;
-      --danger:#FF6B6B;
-      --paper-shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 18px -8px rgba(0,0,0,.6);
-      --pop-shadow:0 18px 48px -12px rgba(0,0,0,.7);
-      color-scheme:dark;
-    }
+  :root[data-theme="dark"]{
+    --bg:#0B0A1C;
+    --glow-1:rgba(124,92,255,.34);
+    --glow-2:rgba(80,60,200,.22);
+    --surface:rgba(255,255,255,.045);
+    --surface-solid:#17142F;
+    --surface-2:rgba(255,255,255,.055);
+    --field:rgba(255,255,255,.05);
+    --line:rgba(255,255,255,.085);
+    --line-strong:rgba(255,255,255,.18);
+    --ink:#F3F1FF;
+    --ink-2:#C9C4EA;
+    --muted:#8F8AB8;
+    --accent:#9A80FF;
+    --accent-hover:#AE98FF;
+    --accent-soft:rgba(139,108,255,.18);
+    --accent-ink:#FFFFFF;
+    --grad:linear-gradient(135deg,#9B7FFF 0%,#6644F2 100%);
+    --grad-glow:0 12px 32px -10px rgba(110,80,255,.75);
+    --danger:#FF6B8A;
+    --paper-shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -10px rgba(0,0,0,.7);
+    --pop-shadow:0 24px 60px -16px rgba(0,0,0,.8);
+    color-scheme:dark;
   }
 
   /* ============ Base ============ */
@@ -96,7 +108,7 @@
     transition:background .15s ease, color .15s ease;
   }
   .tab:hover{ color:var(--ink); }
-  .tab.active{ background:var(--ink); color:var(--surface); }
+  .tab.active{ background:var(--accent-soft); color:var(--ink); }
 
   /* ============ Panels & layout ============ */
   .panel{ display:none; }
@@ -135,41 +147,10 @@
   .dz-sub{ margin-top:3px; font-size:13px; color:var(--muted); }
   .dz-sub b{ color:var(--accent); font-weight:500; }
 
-  .dz-stack{ position:relative; width:66px; height:84px; flex:none; }
-  .dz-stack span{
-    position:absolute; inset:0; background:#fff; border:1px solid #D5D8DF; border-radius:5px;
-    box-shadow:var(--paper-shadow);
-    transition:transform .4s cubic-bezier(.2,.8,.2,1);
-  }
-  .dz-stack span:nth-child(1){ transform:rotate(-7deg) translateX(-5px); }
-  .dz-stack span:nth-child(2){ transform:rotate(5deg) translateX(5px); }
-  .dz-stack span:nth-child(3)::before{
-    content:""; position:absolute; left:12px; right:12px; top:16px; height:3px; border-radius:2px;
-    background:#DADDE4; box-shadow:0 9px 0 #DADDE4, 0 18px 0 #DADDE4, 0 27px 0 #E8EAEE;
-  }
-  .dz-stack::after{
-    content:""; position:absolute; right:-11px; bottom:-9px; width:26px; height:26px; border-radius:50%;
-    background:var(--accent) no-repeat center / 12px 12px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.5v9M1.5 6h9' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-    box-shadow:0 0 0 3px var(--surface);
-    transition:transform .4s cubic-bezier(.2,.8,.2,1);
-  }
-  .dropzone:hover .dz-stack::after, .dropzone.drag .dz-stack::after{ box-shadow:0 0 0 3px var(--accent-soft); }
-  .dropzone.drag .dz-stack span:nth-child(1), .dropzone:hover .dz-stack span:nth-child(1){ transform:rotate(-15deg) translate(-16px, 3px); }
-  .dropzone.drag .dz-stack span:nth-child(2), .dropzone:hover .dz-stack span:nth-child(2){ transform:rotate(12deg) translate(15px, 2px); }
-  .dropzone.drag .dz-stack span:nth-child(3), .dropzone:hover .dz-stack span:nth-child(3){ transform:translateY(-6px); }
-  .dropzone.drag .dz-stack::after{ transform:scale(1.15); }
-
   /* once pages exist, the dropzone steps aside into a single slim row */
   .dropzone.compact{ flex-direction:row; justify-content:flex-start; text-align:left; gap:16px; padding:14px 18px; }
-  .dropzone.compact .dz-stack{ width:28px; height:36px; }
-  .dropzone.compact .dz-stack span:nth-child(3)::before{ left:6px; right:6px; top:8px; height:2px; box-shadow:0 5px 0 #DADDE4, 0 10px 0 #DADDE4; }
-  .dropzone.compact .dz-stack::after{ width:16px; height:16px; right:-7px; bottom:-6px; background-size:8px 8px; box-shadow:0 0 0 2px var(--surface); }
   .dropzone.compact .dz-main{ font-size:14px; }
   .dropzone.compact .dz-sub{ margin-top:0; font-size:12.5px; }
-  .dropzone.compact:hover .dz-stack span:nth-child(1){ transform:rotate(-14deg) translate(-6px, 1px); }
-  .dropzone.compact:hover .dz-stack span:nth-child(2){ transform:rotate(11deg) translate(6px, 1px); }
-  .dropzone.compact:hover .dz-stack span:nth-child(3){ transform:translateY(-2px); }
 
   /* ============ Workspace toolbar ============ */
   .ws-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:18px 0 18px; }
@@ -276,7 +257,7 @@
   .input-suffix span{ padding-right:12px; color:var(--muted); }
   .text-input{
     width:100%; padding:9px 12px;
-    background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md);
+    background:var(--field); border:1px solid var(--line); border-radius:var(--r-md);
     transition:border-color .15s ease, box-shadow .15s ease;
   }
   .text-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:var(--surface); }
@@ -340,11 +321,11 @@
   }
   input[type=range]::-webkit-slider-thumb{
     -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
-    background:var(--surface); border:1.5px solid var(--accent); box-shadow:0 1px 3px rgba(22,26,38,.18);
+    background:var(--surface-solid); border:1.5px solid var(--accent); box-shadow:0 1px 3px rgba(22,26,38,.18);
   }
   input[type=range]::-moz-range-thumb{
     width:14px; height:14px; border-radius:50%;
-    background:var(--surface); border:1.5px solid var(--accent); box-shadow:0 1px 3px rgba(22,26,38,.18);
+    background:var(--surface-solid); border:1.5px solid var(--accent); box-shadow:0 1px 3px rgba(22,26,38,.18);
   }
   input[type=range]:disabled{ opacity:.45; cursor:not-allowed; }
   .num{ display:flex; align-items:center; padding-right:7px; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; }
@@ -454,7 +435,7 @@
   }
   .pw-modal{
     width:100%; max-width:380px; padding:24px;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--pop-shadow);
+    background:var(--surface-solid); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--pop-shadow);
     animation:pop-in .18s ease;
   }
   @keyframes pop-in{ from{ opacity:0; transform:translateY(6px) scale(.98); } to{ opacity:1; transform:none; } }
@@ -473,7 +454,7 @@
     position:fixed; left:50%; bottom:24px; z-index:90; transform:translateX(-50%);
     display:flex; align-items:center; gap:16px; max-width:calc(100vw - 32px);
     padding:10px 10px 10px 16px; border-radius:12px;
-    background:var(--ink); color:var(--surface); box-shadow:var(--pop-shadow);
+    background:var(--surface-solid); color:var(--ink); border:1px solid var(--line-strong); box-shadow:var(--pop-shadow);
     font-size:13px;
     animation:undo-in .2s ease;
   }
@@ -481,9 +462,9 @@
   @keyframes undo-in{ from{ opacity:0; transform:translate(-50%, 8px); } to{ opacity:1; transform:translate(-50%, 0); } }
   .undo-btn{
     flex:none; padding:6px 12px; border:0; border-radius:8px; cursor:pointer;
-    background:color-mix(in srgb, var(--surface) 14%, transparent); color:inherit; font-weight:600; font-size:13px;
+    background:var(--accent-soft); color:inherit; font-weight:600; font-size:13px;
   }
-  .undo-btn:hover{ background:color-mix(in srgb, var(--surface) 24%, transparent); }
+  .undo-btn:hover{ background:var(--accent); }
 
   /* ============ Footer ============ */
   .footer{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:24px; font-size:12px; color:var(--muted); }
@@ -517,7 +498,7 @@
   .swatches label{ position:relative; cursor:pointer; display:block; }
   .swatches input[type=radio]{ position:absolute; opacity:0; pointer-events:none; }
   .swatches span{ display:block; width:22px; height:22px; border-radius:50%; background:var(--sw); box-shadow:inset 0 0 0 1px rgba(0,0,0,.18); }
-  .swatches input:checked + span{ box-shadow:inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+  .swatches input:checked + span{ box-shadow:inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 2px var(--surface-solid), 0 0 0 4px var(--accent); }
   .swatches input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:4px; }
   .sw-custom span{ background:conic-gradient(#f43f5e, #f59e0b, #22c55e, #3b82f6, #a855f7, #f43f5e); }
   .sw-custom input[type=color]{ position:absolute; inset:0; width:22px; height:22px; opacity:0; cursor:pointer; border:0; padding:0; }
@@ -575,7 +556,7 @@
   .modal[hidden]{ display:none; }
   .modal-card{
     width:100%; max-height:calc(100vh - 40px); display:flex; flex-direction:column;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--pop-shadow);
+    background:var(--surface-solid); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--pop-shadow);
     animation:pop-in .18s ease; overflow:hidden;
   }
   .modal-head{ display:flex; align-items:center; gap:12px; padding:12px 14px 12px 18px; border-bottom:1px solid var(--line); }
@@ -592,7 +573,7 @@
   #viewerCanvas{ display:block; max-width:100%; max-height:100%; background:#fff; box-shadow:var(--paper-shadow); }
   .viewer-nav{
     flex:none; width:40px; height:40px; border-radius:50%; cursor:pointer; display:grid; place-items:center;
-    background:var(--surface); border:1px solid var(--line); color:var(--ink);
+    background:var(--surface-solid); border:1px solid var(--line); color:var(--ink);
   }
   .viewer-nav:disabled{ opacity:.3; cursor:default; }
   .viewer-loading{ position:absolute; inset:0; display:grid; place-items:center; font-size:13px; color:var(--ink-2); background:color-mix(in srgb, var(--surface-2) 75%, transparent); }
@@ -656,6 +637,295 @@
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ transition:none !important; animation:none !important; }
   }
+
+  /* ============ Skin: violet glass, light and dark ============ */
+  body{
+    background:
+      radial-gradient(900px 520px at 8% -8%, var(--glow-1), transparent 60%),
+      radial-gradient(800px 600px at 105% 0%, var(--glow-2), transparent 60%),
+      radial-gradient(700px 500px at 60% 110%, var(--glow-2), transparent 65%),
+      var(--bg);
+    background-attachment:fixed;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  .app{ max-width:1400px; padding:22px 32px 40px; }
+  .glass, .workspace, details.side-section, .sidebar > .side-section, .side-actions{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+    -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  }
+  :root[data-theme="light"] .glass, :root[data-theme="light"] .workspace,
+  :root[data-theme="light"] details.side-section, :root[data-theme="light"] .sidebar > .side-section{ box-shadow:0 1px 2px rgba(27,22,64,.04), 0 12px 32px -18px rgba(60,40,160,.25); }
+
+  /* header */
+  .topbar{ margin-bottom:6px; flex-wrap:nowrap; }
+  .brand{ gap:14px; flex-wrap:wrap; row-gap:4px; }
+  .brand-mark{ width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--grad); box-shadow:var(--grad-glow); }
+  .brand-mark svg{ width:20px; height:20px; }
+  h1{ font-size:21px; font-weight:700; }
+  .brand-div{ width:1px; height:18px; background:var(--line-strong); }
+  .subtitle{ margin:0; font-size:13.5px; }
+  .top-actions{ display:flex; gap:10px; }
+  .round-btn{
+    width:40px; height:40px; padding:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+    background:var(--surface); border:1px solid var(--line); color:var(--ink-2);
+    -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+    transition:color .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .round-btn:hover{ color:var(--ink); border-color:var(--line-strong); transform:translateY(-1px); }
+  .round-btn svg{ width:20px; height:20px; }
+  :root[data-theme="dark"] .round-btn .moon, :root:not([data-theme="dark"]) .round-btn .sun{ display:none; }
+
+  /* main tool tabs */
+  .tabs{
+    display:flex; width:max-content; max-width:100%; margin:0 auto 22px; padding:5px; gap:4px;
+    background:var(--surface); border:1px solid var(--line); border-radius:999px; overflow-x:auto;
+    -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  }
+  .tab{ display:inline-flex; align-items:center; gap:9px; padding:10px 26px; font-size:15px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  .tab .ico{ width:18px; height:18px; }
+  .tab.active{
+    color:var(--ink); background:linear-gradient(135deg, rgba(160,135,255,.42), rgba(120,90,255,.22));
+    box-shadow:inset 0 0 0 1px rgba(160,135,255,.45), 0 8px 24px -12px rgba(110,80,255,.8);
+  }
+  :root[data-theme="light"] .tab.active{ background:linear-gradient(135deg, #EDE7FF, #DCD1FF); box-shadow:inset 0 0 0 1px rgba(109,74,255,.25), 0 8px 20px -12px rgba(109,74,255,.6); }
+
+  /* layout */
+  .bind-layout{ grid-template-columns:minmax(0,1fr) 390px; gap:24px; }
+  .ws-col{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .toolbar-card{ padding:12px 16px; }
+  .toolbar-card .ws-toolbar{ margin:0; }
+  .toolbar-card .bulk-bar{ margin:12px 0 0; }
+  .workspace{ padding:22px; min-height:520px; }
+  .view-toggle{ padding:4px; background:var(--surface-2); }
+  .view-btn{ padding:8px 18px; font-size:14px; }
+  .view-btn .ico{ width:16px; height:16px; }
+  .view-btn.active{ background:var(--accent-soft); color:var(--ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .ws-toolbar .btn.ghost.sm{ padding:8px 14px; font-size:14px; gap:8px; color:var(--ink-2); }
+  .ws-toolbar .btn .ico{ width:17px; height:17px; }
+  .select-wrap.with-ico{ display:inline-flex; align-items:center; gap:0; padding-left:12px; border-radius:var(--r-sm); color:var(--ink-2); }
+  .select-wrap.with-ico .ico{ width:17px; height:17px; }
+  .select-wrap.with-ico select{ font-size:14px; padding-left:8px; }
+  .select-wrap.with-ico:hover{ background:var(--surface-2); }
+  .select-wrap.with-ico select:hover:not(:disabled){ background-color:transparent; }
+  .select-wrap select option{ background:var(--surface-solid); color:var(--ink); }
+
+  /* dropzone */
+  .dropzone{
+    gap:14px; padding:40px 24px 34px; border:1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    border-radius:var(--r-lg); background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+  }
+  .dropzone:hover, .dropzone.drag{ background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 75%); border-color:var(--accent); }
+  .dz-art{ width:96px; height:76px; flex:none; transition:transform .3s cubic-bezier(.2,.8,.2,1); filter:drop-shadow(0 12px 18px rgba(100,64,240,.35)); }
+  .dz-art svg{ width:100%; height:100%; display:block; }
+  .dropzone:hover .dz-art, .dropzone.drag .dz-art{ transform:translateY(-4px) scale(1.04); }
+  .dz-main{ font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+  .dz-sub{ font-size:14px; }
+  .dz-sub b{ color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .dz-btn{ margin-top:6px; padding:11px 26px !important; border-radius:999px !important; }
+  .dropzone.compact{ padding:12px 18px; gap:14px; border-radius:var(--r-md); }
+  .dropzone.compact .dz-art{ width:40px; height:32px; }
+  .dropzone.compact .dz-main{ font-size:14.5px; }
+  .dropzone.compact .dz-btn{ display:none; }
+
+  /* buttons */
+  .btn{ border-radius:var(--r-md); background:var(--surface-2); }
+  .btn.primary{ background:var(--grad); border-color:transparent; box-shadow:var(--grad-glow), inset 0 1px 0 rgba(255,255,255,.25); color:#fff; }
+  .btn.primary:hover:not(:disabled){ background:var(--grad); border-color:transparent; filter:brightness(1.08); transform:translateY(-1px); }
+  .btn.primary:disabled{ box-shadow:none; }
+  .btn.ghost{ background:transparent; }
+  .btn{ transition:background .15s ease, border-color .15s ease, color .15s ease, filter .15s ease, transform .15s ease; }
+
+  /* file and page cards */
+  .cards-row{ row-gap:18px; }
+  .file-card, .pg-card{
+    width:calc(var(--card-w) + 36px); padding:14px 14px 8px; border-radius:var(--r-lg);
+    background:var(--surface-2); border:1px solid var(--line);
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .file-card:hover, .pg-card:hover{ border-color:var(--line-strong); }
+  .sheet{ border-radius:6px; }
+  .badge-count{ top:8px; right:8px; padding:2px 9px; background:rgba(20,16,44,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .fname{ margin-top:8px; font-size:13.5px; font-weight:600; }
+  .move-controls{ gap:0; margin:6px 0 2px; }
+  .move-controls .move-btn + .move-btn{ border-left:1px solid var(--line); border-radius:0; }
+  .move-btn{ width:40px; }
+  .insert-btn{ margin-top:calc(var(--card-w) * 2 / 3); }
+
+  /* sidebar as a stack of cards */
+  .sidebar{ background:none; border:0; border-radius:0; display:flex; flex-direction:column; gap:12px; overflow:visible; max-height:none; position:static; }
+  details.side-section, .sidebar > .side-section{ padding:16px 18px; border-bottom:1px solid var(--line); }
+  .sidebar .side-section:last-of-type{ border-bottom:1px solid var(--line); }
+  details.side-section > summary{ gap:12px; }
+  details.side-section > summary > .ico, .side-title.with-ico .ico{ width:19px; height:19px; color:var(--ink-2); }
+  .side-title{ font-size:15px; }
+  .side-title.with-ico{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .sum-value{ font-size:13px; }
+  .side-actions{ position:static; padding:4px 0 0; background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .side-actions #mergeBtn{ padding:17px 18px; font-size:17px; border-radius:16px; }
+  .side-actions #mergeBtn .ico{ width:20px; height:20px; }
+  .side-actions .btn:not(.primary){ background:var(--surface); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); }
+  .side-actions .btn.ghost{ border-color:var(--line); }
+  #status{ padding:0 4px; }
+  .chip span{ padding:7px 16px; font-size:13.5px; background:var(--field); }
+  .chip input:checked + span{ background:var(--accent-soft); border-color:var(--accent); color:var(--ink); box-shadow:0 0 0 1px var(--accent); }
+  .seg{ padding:3px; border-radius:10px; }
+  .seg span{ padding:5px 12px; font-size:13px; border-radius:8px; }
+  .seg input:checked + span{ background:var(--grad); color:#fff; box-shadow:0 6px 14px -8px rgba(106,71,245,.9); }
+  .opt-label{ font-size:13.5px; }
+  .compress-opt{ background:var(--field); }
+  .compress-opt.selected{ background:var(--accent-soft); }
+  .text-input, .input-suffix, .num{ background:var(--field); }
+  .input-suffix:focus-within, .text-input:focus{ background:var(--field); }
+  .check-label input[type=checkbox]{ width:40px; height:23px; background:var(--line-strong); }
+  .check-label input[type=checkbox]::before{ width:19px; height:19px; }
+  .check-label input[type=checkbox]:checked{ background:var(--grad); }
+  .check-label input[type=checkbox]:checked::before{ transform:translateX(17px); }
+  input[type=range]{ background:var(--line-strong); }
+
+  /* split */
+  .split-wrap .ws-toolbar{ padding:12px 14px; border-radius:var(--r-md); background:var(--surface-2); border:1px solid var(--line); }
+  .page-card{ background:var(--surface-2); border-color:var(--line); }
+  .page-card.selected{ background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 55%, transparent); }
+
+  /* modals */
+  .modal, .pw-modal-overlay{ background:rgba(8,6,24,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .viewer-body, .editor-stage{ background:var(--surface-2); }
+  .modal-card{ border-radius:20px; }
+  .icon-btn:hover{ background:var(--accent-soft); }
+  .help-list{ margin:0; padding:18px 22px 22px; display:grid; gap:14px; overflow:auto; }
+  .help-list div{ display:grid; grid-template-columns:96px 1fr; gap:12px; font-size:13.5px; color:var(--ink-2); }
+  .help-list b{ color:var(--ink); }
+
+  .footer{ margin-top:28px; }
+
+  @media (max-width: 1100px){ .bind-layout{ grid-template-columns:minmax(0,1fr) 340px; } }
+  @media (max-width: 980px){
+    .bind-layout{ grid-template-columns:1fr; }
+    .side-actions{ position:static; }
+  }
+  @media (max-width: 720px){
+    .subtitle, .brand-div{ display:none; }
+    .tab{ padding:9px 14px; font-size:14px; gap:7px; }
+    .tabs{ width:100%; justify-content:space-between; }
+  }
+  @media (max-width: 600px){
+    :root{ --card-w:112px; }
+    .app{ padding:16px 12px 28px; }
+    .tab span{ display:none; }
+    .tab{ flex:1; justify-content:center; }
+    .tab.active span{ display:inline; }
+    .file-card, .pg-card{ padding:10px 10px 6px; width:calc(var(--card-w) + 22px); }
+    .dz-main{ font-size:18px; }
+  }
+
+  /* ============ Convert and Create studios ============ */
+  .studio{ display:grid; grid-template-columns:minmax(0,1fr) 390px; gap:24px; align-items:start; }
+  .studio .workspace{ min-height:0; display:flex; flex-direction:column; gap:12px; }
+  .glass.pad{ padding:18px 20px; display:flex; flex-direction:column; gap:12px; }
+  .stack{ display:flex; flex-direction:column; gap:10px; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .row-between{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .center{ text-align:center; justify-content:center; }
+  .field-note.center{ margin:0; }
+  .mono{ font-family:ui-monospace, SFMono-Regular, Menlo, monospace; word-break:break-all; }
+  textarea.text-input{ resize:vertical; font:inherit; line-height:1.55; }
+  .big-area{ min-height:420px; }
+  .mid-area{ min-height:150px; }
+  .small-area{ min-height:64px; }
+  .title-input{ font-size:17px; font-weight:600; }
+  .fld{ display:flex; flex-direction:column; gap:4px; }
+  .fld > span{ font-size:12px; color:var(--muted); }
+  .btn.big{ padding:15px 18px; font-size:16px; border-radius:14px; }
+  .studio-status{ min-height:0; padding:0 4px; font-size:13px; line-height:1.45; color:var(--ink-2); }
+  .studio-status:empty{ display:none; }
+  .studio-status.error{ color:var(--danger); }
+  .side-actions .progress-track{ margin:2px 4px; }
+
+  .quick-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+  .quick-card{
+    display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:16px 18px; text-align:left; cursor:pointer;
+    color:var(--ink); font:inherit; transition:border-color .15s ease, transform .15s ease;
+  }
+  .quick-card:hover{ border-color:var(--line-strong); transform:translateY(-2px); }
+  .quick-card.active{ border-color:color-mix(in srgb, var(--accent) 60%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), var(--grad-glow); }
+  .quick-card b{ font-size:15px; }
+  .quick-card span:not(.qc-ico){ font-size:12.5px; line-height:1.45; color:var(--muted); }
+  .qc-ico{ width:38px; height:38px; display:grid; place-items:center; margin-bottom:4px; border-radius:11px; background:var(--accent-soft); color:var(--accent); }
+  .qc-ico svg{ width:22px; height:22px; }
+
+  .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
+  .sub-tab{
+    padding:8px 18px; border-radius:999px; cursor:pointer; font:inherit; font-size:14px; font-weight:600;
+    background:var(--surface); color:var(--muted); border:1px solid var(--line);
+    -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  }
+  .sub-tab:hover{ color:var(--ink); }
+  .sub-tab.active{ background:var(--grad); color:#fff; border-color:transparent; box-shadow:var(--grad-glow); }
+  .sub-panel{ display:none; }
+  .sub-panel.active{ display:block; }
+
+  .preview-card{ display:flex; flex-direction:column; gap:12px; }
+  .pv-head{ display:flex; align-items:center; justify-content:space-between; }
+  .pv-head .side-title{ margin:0; }
+  .pager{ display:flex; align-items:center; gap:4px; }
+  .pager .icon-btn{ width:30px; height:30px; font-size:20px; line-height:1; }
+  .pv-count{ min-width:52px; text-align:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .pv-canvas{ display:block; width:100%; height:auto; border-radius:6px; background:#fff; box-shadow:0 0 0 1px var(--line), var(--paper-shadow); }
+  .qr-canvas{ width:70%; margin:6px auto; }
+  .stage{ padding:18px; border-radius:var(--r-md); background:var(--surface-2); }
+  .stage .pv-canvas{ cursor:grab; touch-action:none; }
+  .stage .pv-canvas:active{ cursor:grabbing; }
+
+  .dz-art.small{ width:54px; height:54px; display:grid; place-items:center; border-radius:16px; background:var(--grad); color:#fff; filter:none; box-shadow:var(--grad-glow); }
+  .dz-art.small svg{ width:30px; height:30px; }
+  .dropzone.compact .dz-art.small{ width:34px; height:34px; border-radius:10px; }
+  .dropzone.compact .dz-art.small svg{ width:20px; height:20px; }
+  .list-tools{ margin-top:4px; }
+
+  .prod-list{ display:flex; flex-direction:column; gap:8px; }
+  .prod-row{
+    display:grid; grid-template-columns:56px 1fr 1.6fr 0.9fr 1.4fr 30px; gap:8px; align-items:center;
+    padding:8px; border-radius:var(--r-md); background:var(--surface-2); border:1px solid var(--line);
+  }
+  .prod-row img{ width:56px; height:56px; object-fit:cover; border-radius:8px; background:#fff; }
+  .prod-row .text-input{ padding:7px 9px; font-size:13px; }
+  .prod-head{ display:grid; grid-template-columns:56px 1fr 1.6fr 0.9fr 1.4fr 30px; gap:8px; padding:0 9px; font-size:11.5px; color:var(--muted); }
+
+  .form-grid{ display:grid !important; grid-template-columns:1fr 1fr; gap:18px 20px !important; }
+  .form-grid.one{ grid-template-columns:1fr; }
+  .form-grid fieldset{ margin:0; padding:0; border:0; min-width:0; display:flex; flex-direction:column; gap:10px; }
+  .form-grid fieldset.span2{ grid-column:1 / -1; }
+  .form-grid legend{ padding:0; margin-bottom:10px; font-size:15px; font-weight:600; }
+  .form-grid legend small{ margin-left:6px; font-size:12px; font-weight:400; color:var(--muted); }
+  input[type=date].text-input{ color-scheme:inherit; }
+
+  .rows-table{ display:flex; flex-direction:column; gap:6px; }
+  .rt-row{ display:grid; gap:6px; align-items:center; }
+  .rt-row .text-input{ padding:7px 9px; font-size:13px; }
+  .rt-row.rt-head{ font-size:11.5px; color:var(--muted); padding:0 4px; }
+  .rt-row.is-heading .text-input{ font-weight:700; background:var(--accent-soft); }
+  .rt-calc{ font-size:13px; text-align:right; padding-right:4px; font-variant-numeric:tabular-nums; }
+  .rt-del{ width:30px; height:30px; }
+  .totals{ display:grid; grid-template-columns:1fr auto; gap:4px 16px; margin-top:4px; font-size:13px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+  .totals b{ color:var(--ink); font-size:15px; }
+  .totals span:nth-child(even){ text-align:right; }
+  .form-grid fieldset > .btn{ align-self:flex-start; }
+  details.side-section > summary .side-title{ margin-right:auto; }
+  :root[data-theme="dark"] .swatches input:not(:checked) + span{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
+  .workspace .cards-row#filesView, .workspace .cards-row#pagesView{ margin-top:20px; }
+  .help-card{ max-width:560px; }
+
+  @media (max-width: 1100px){ .studio{ grid-template-columns:minmax(0,1fr) 340px; } .quick-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 980px){ .studio{ grid-template-columns:1fr; } }
+  @media (max-width: 720px){
+    .form-grid{ grid-template-columns:1fr; }
+    .prod-row{ grid-template-columns:48px 1fr 1fr 30px; }
+    .prod-row img{ width:48px; height:48px; grid-row:span 2; }
+    .prod-head{ display:none; }
+    .grid3{ grid-template-columns:1fr 1fr; }
+    .big-area{ min-height:280px; }
+  }
 </style>
 </head>
 <body>
@@ -663,26 +933,67 @@
 
   <header class="topbar">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true">
-        <rect x="12" y="5" width="19" height="25" rx="3" fill="var(--line-strong)"/>
-        <rect x="7" y="9" width="19" height="25" rx="3" fill="var(--accent)"/>
-        <path d="M12 17h9M12 21h9M12 25h5" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-      <div>
-        <h1>The Page Binder</h1>
-        <p class="subtitle">Merge, split and watermark PDFs right in your browser.</p>
-      </div>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 6h10M5 10h10M5 14h6"/></svg></span>
+      <h1>The Page Binder</h1>
+      <span class="brand-div" aria-hidden="true"></span>
+      <p class="subtitle">Merge, split, convert and create PDFs right in your browser.</p>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Tool">
-      <button type="button" class="tab active" data-tab="bind" role="tab">Merge</button>
-      <button type="button" class="tab" data-tab="split" role="tab">Split</button>
-    </nav>
+    <div class="top-actions">
+      <button type="button" class="round-btn" id="helpBtn" aria-label="Help" title="Help"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.6a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 1.9-2.2 3.2"/><circle cx="10" cy="14.4" r=".6" fill="currentColor"/></svg></button>
+      <button type="button" class="round-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M4.7 15.3l1.1-1.1M14.2 5.8l1.1-1.1"/></svg></button>
+    </div>
   </header>
+  <nav class="tabs" role="tablist" aria-label="Tool">
+    <button type="button" class="tab active" data-tab="bind" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="m1.8 8 6.2 3.2L14.2 8M1.8 10.8 8 14l6.2-3.2"/></svg><span>Merge</span></button>
+    <button type="button" class="tab" data-tab="split" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M5.4 10.6 12.5 2M10.6 10.6 3.5 2"/></svg><span>Split</span></button>
+    <button type="button" class="tab" data-tab="convert" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h10l-2.5-2.5M13.5 10.5h-10l2.5 2.5"/></svg><span>Convert</span></button>
+    <button type="button" class="tab" data-tab="create" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.6 3.6 3.9.4-2.9 2.6.8 3.8L8 10.3l-3.4 1.9.8-3.8L2.5 5.8l3.9-.4z"/></svg><span>Create</span></button>
+  </nav>
 
   <!-- MERGE PANEL -->
   <section class="panel active" id="bindPanel">
     <div class="bind-layout">
 
+      <div class="ws-col">
+      <div class="glass toolbar-card">
+      <div class="ws-toolbar" id="wsToolbar">
+        <div class="view-toggle" role="group" aria-label="View">
+          <button type="button" class="view-btn active" data-view="files"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z'/><path d='M9 1.8v4h4M5.6 8.6h4.8M5.6 11h3.2'/></svg>Files</button>
+          <button type="button" class="view-btn" data-view="pages"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='2' y='2' width='5' height='5' rx='1'/><rect x='9' y='2' width='5' height='5' rx='1'/><rect x='2' y='9' width='5' height='5' rx='1'/><rect x='9' y='9' width='5' height='5' rx='1'/></svg>Pages <span class="badge" id="pageCountBadge">0</span></button>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="btn ghost sm" id="selectModeBtn" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='2.2' y='2.2' width='11.6' height='11.6' rx='2.2'/><path d='m5.2 8.2 2 2 3.8-4.2'/></svg>Select</button>
+          <label class="select-wrap with-ico" title="Sort files"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5'/></svg>
+            <select id="sortSelect" aria-label="Sort files" disabled>
+              <option value="">Sort</option>
+              <option value="name-asc">Name, A to Z</option>
+              <option value="name-desc">Name, Z to A</option>
+              <option value="date-new">Newest first</option>
+              <option value="date-old">Oldest first</option>
+              <option value="reverse">Reverse order</option>
+            </select>
+          </label>
+          <button type="button" class="btn ghost sm" id="previewBtn" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z'/><circle cx='8' cy='8' r='2'/></svg>Preview</button>
+          <button type="button" class="btn ghost sm" id="addBlankBtn">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            Blank page
+          </button>
+        </div>
+      </div>
+
+      <div class="bulk-bar" id="bulkBar" hidden>
+        <span id="bulkCount">0 selected</span>
+        <div class="tool-group">
+          <button type="button" class="btn ghost sm" id="bulkAllBtn">Select all</button>
+          <button type="button" class="btn ghost sm" id="bulkRotateBtn" disabled>Rotate</button>
+          <button type="button" class="btn ghost sm" id="bulkStartBtn" disabled>Move to start</button>
+          <button type="button" class="btn ghost sm" id="bulkEndBtn" disabled>Move to end</button>
+          <button type="button" class="btn ghost sm danger" id="bulkDeleteBtn" disabled>Delete</button>
+          <button type="button" class="btn sm" id="bulkDoneBtn">Done</button>
+        </div>
+      </div>
+
+      </div>
       <div class="workspace">
         <div class="recover-banner" id="recoverBanner" style="display:none;">
           <span id="recoverText">You have unsaved work from a previous session.</span>
@@ -693,52 +1004,16 @@
         </div>
 
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Add PDF or image files">
-          <div class="dz-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="dz-art" aria-hidden="true"><svg viewBox="0 0 96 76"><defs><linearGradient id="dzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A6FF"/><stop offset="1" stop-color="#7B5CF7"/></linearGradient><linearGradient id="dzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A48BFF"/><stop offset="1" stop-color="#6440F0"/></linearGradient></defs><rect x="30" y="2" width="44" height="34" rx="6" fill="#D9CEFF" opacity=".75" transform="rotate(8 52 19)"/><rect x="24" y="6" width="44" height="34" rx="6" fill="#EEE8FF" opacity=".9"/><path d="M6 20a7 7 0 0 1 7-7h19l7 7h44a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg1)"/><path d="M6 32a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg2)"/><path d="M48 60V40M40 47l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div>
             <div class="dz-main">Drop PDFs or images here</div>
             <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP and iPhone HEIC photos all work.</div>
           </div>
+          <span class="btn primary dz-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z'/><path d='M9 1.8v4h4M8 7.5v5M5.5 10h5'/></svg>Browse files</span>
           <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
         </div>
 
         <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
-
-        <div class="ws-toolbar" id="wsToolbar">
-          <div class="view-toggle" role="group" aria-label="View">
-            <button type="button" class="view-btn active" data-view="files">Files</button>
-            <button type="button" class="view-btn" data-view="pages">Pages <span class="badge" id="pageCountBadge">0</span></button>
-          </div>
-          <div class="tool-group">
-            <button type="button" class="btn ghost sm" id="selectModeBtn" disabled>Select</button>
-            <label class="select-wrap" title="Sort files">
-              <select id="sortSelect" aria-label="Sort files" disabled>
-                <option value="">Sort</option>
-                <option value="name-asc">Name, A to Z</option>
-                <option value="name-desc">Name, Z to A</option>
-                <option value="date-new">Newest first</option>
-                <option value="date-old">Oldest first</option>
-                <option value="reverse">Reverse order</option>
-              </select>
-            </label>
-            <button type="button" class="btn ghost sm" id="previewBtn" disabled>Preview</button>
-            <button type="button" class="btn ghost sm" id="addBlankBtn">
-              <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
-              Blank page
-            </button>
-          </div>
-        </div>
-
-        <div class="bulk-bar" id="bulkBar" hidden>
-          <span id="bulkCount">0 selected</span>
-          <div class="tool-group">
-            <button type="button" class="btn ghost sm" id="bulkAllBtn">Select all</button>
-            <button type="button" class="btn ghost sm" id="bulkRotateBtn" disabled>Rotate</button>
-            <button type="button" class="btn ghost sm" id="bulkStartBtn" disabled>Move to start</button>
-            <button type="button" class="btn ghost sm" id="bulkEndBtn" disabled>Move to end</button>
-            <button type="button" class="btn ghost sm danger" id="bulkDeleteBtn" disabled>Delete</button>
-            <button type="button" class="btn sm" id="bulkDoneBtn">Done</button>
-          </div>
-        </div>
 
         <div class="loading-note" id="loadingNote">Reading pages…</div>
 
@@ -747,11 +1022,12 @@
 
         <div class="empty-note" id="emptyNote">Pages you add will line up here. Drag to reorder them.</div>
       </div>
+      </div>
 
       <aside class="sidebar" aria-label="Output settings">
 
         <details class="side-section" open>
-          <summary><span class="side-title">Page layout</span><span class="sum-value" id="sumLayout">Original</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="m1.8 8 6.2 3.2L14.2 8M1.8 10.8 8 14l6.2-3.2"/></svg><span class="side-title">Page layout</span><span class="sum-value" id="sumLayout">Original</span></summary>
           <div class="sec-body">
             <span class="opt-label block">Page size</span>
             <div class="chips" id="pageSizeOptions" role="radiogroup" aria-label="Page size">
@@ -821,7 +1097,7 @@
         </details>
 
         <details class="side-section">
-          <summary><span class="side-title">Compression</span><span class="sum-value" id="sumCompression">None</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v4M8 14.5v-4M1.5 8h4M14.5 8h-4M3.4 3.4l2.8 2.8M12.6 12.6 9.8 9.8M3.4 12.6l2.8-2.8M12.6 3.4 9.8 6.2"/></svg><span class="side-title">Compression</span><span class="sum-value" id="sumCompression">None</span></summary>
           <div class="sec-body">
             <div class="side-head"><span id="originalSizeLabel" class="orig-size"></span></div>
             <div class="compress-options" id="compressOptions">
@@ -859,7 +1135,7 @@
         </details>
 
         <details class="side-section">
-          <summary><span class="side-title">Watermark</span><span class="sum-value" id="sumWatermark">Off</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8S3.5 7 3.5 10a4.5 4.5 0 0 0 9 0C12.5 7 8 1.8 8 1.8z"/></svg><span class="side-title">Watermark</span><span class="sum-value" id="sumWatermark">Off</span></summary>
           <div class="sec-body">
             <label class="check-label sub">
               <span>Add a watermark</span>
@@ -904,7 +1180,7 @@
         </details>
 
         <details class="side-section">
-          <summary><span class="side-title">Header, footer and page numbers</span><span class="sum-value" id="sumStamps">Off</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h7"/></svg><span class="side-title">Header, footer and page numbers</span><span class="sum-value" id="sumStamps">Off</span></summary>
           <div class="sec-body">
             <label class="opt-label block" for="headerText">Header</label>
             <input type="text" class="text-input" id="headerText" placeholder="e.g. Bridal collection 2026">
@@ -941,7 +1217,7 @@
         </details>
 
         <details class="side-section">
-          <summary><span class="side-title">Cover page</span><span class="sum-value" id="sumCover">Off</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4M5.6 8.6h4.8M5.6 11h3.2"/></svg><span class="side-title">Cover page</span><span class="sum-value" id="sumCover">Off</span></summary>
           <div class="sec-body">
             <label class="check-label sub">
               <span>Add a cover page<small>Placed before your pages, without a page number</small></span>
@@ -963,7 +1239,7 @@
         </details>
 
         <details class="side-section">
-          <summary><span class="side-title">Password and search</span><span class="sum-value" id="sumSecurity">Off</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg><span class="side-title">Password and search</span><span class="sum-value" id="sumSecurity">Off</span></summary>
           <div class="sec-body">
             <label class="check-label sub">
               <span>Password protect<small>The PDF asks for this password when opened</small></span>
@@ -987,7 +1263,7 @@
         </details>
 
         <details class="side-section">
-          <summary><span class="side-title">Presets</span><span class="sum-value" id="sumPresets">None saved</span></summary>
+          <summary><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.6 3.6 3.9.4-2.9 2.6.8 3.8L8 10.3l-3.4 1.9.8-3.8L2.5 5.8l3.9-.4z"/></svg><span class="side-title">Presets</span><span class="sum-value" id="sumPresets">None saved</span></summary>
           <div class="sec-body">
             <div class="preset-save">
               <input type="text" class="text-input" id="presetName" placeholder="Name, e.g. Catalog with watermark">
@@ -999,7 +1275,7 @@
         </details>
 
         <div class="side-section">
-          <label class="side-title" for="outName">Save as</label>
+          <label class="side-title with-ico" for="outName"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>Save as</label>
           <div class="input-suffix">
             <input type="text" id="outName" placeholder="merged-document" spellcheck="false">
             <span id="outNameExt">.pdf</span>
@@ -1013,7 +1289,7 @@
         </div>
 
         <div class="side-actions">
-          <button type="button" class="btn primary" id="mergeBtn" disabled>Merge and download</button>
+          <button type="button" class="btn primary" id="mergeBtn" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="m1.8 8 6.2 3.2L14.2 8M1.8 10.8 8 14l6.2-3.2"/></svg>Merge and download</button>
           <button type="button" class="btn" id="shareBtn" hidden>Share…</button>
           <button type="button" class="btn ghost" id="clearBtn" disabled>Clear all</button>
           <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
@@ -1028,11 +1304,12 @@
   <section class="panel" id="splitPanel">
     <div class="workspace split-wrap">
       <div id="dropzoneSplit" class="dropzone" role="button" tabindex="0" aria-label="Choose a PDF to split">
-        <div class="dz-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="dz-art" aria-hidden="true"><svg viewBox="0 0 96 76"><defs><linearGradient id="dzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A6FF"/><stop offset="1" stop-color="#7B5CF7"/></linearGradient><linearGradient id="dzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A48BFF"/><stop offset="1" stop-color="#6440F0"/></linearGradient></defs><rect x="30" y="2" width="44" height="34" rx="6" fill="#D9CEFF" opacity=".75" transform="rotate(8 52 19)"/><rect x="24" y="6" width="44" height="34" rx="6" fill="#EEE8FF" opacity=".9"/><path d="M6 20a7 7 0 0 1 7-7h19l7 7h44a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg1)"/><path d="M6 32a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg2)"/><path d="M48 60V40M40 47l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div>
           <div class="dz-main">Drop one PDF to split it into pages</div>
           <div class="dz-sub">or <b>browse your files</b>. Save each page as a PDF, JPG or PNG.</div>
         </div>
+        <span class="btn primary dz-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z'/><path d='M9 1.8v4h4M8 7.5v5M5.5 10h5'/></svg>Browse files</span>
         <input type="file" id="fileInputSplit" accept="application/pdf">
       </div>
 
@@ -1073,6 +1350,423 @@
       <div id="statusSplit" role="status" aria-live="polite"></div>
     </div>
   </section>
+
+  <!-- CONVERT PANEL -->
+  <section class="panel" id="convertPanel">
+    <div class="quick-grid">
+      <button type="button" class="glass quick-card" data-go="images-pdf">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="11" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="m3.5 14 4-3.5 3 2.5 2-1.5 3.5 3"/><path d="M14 20h6M17 17l3 3-3 3"/></svg></span>
+        <b>Images → PDF</b><span>Turn photos into one PDF. Opens Merge, where page size, layout and watermark are set.</span>
+      </button>
+      <button type="button" class="glass quick-card" data-go="pdf-jpg">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4"/><path d="M13 3v5h5l-5-5zM18 8v3"/><rect x="13" y="14" width="8" height="7" rx="1.5"/></svg></span>
+        <b>PDF → JPG</b><span>Save every page of a PDF as a JPG photo. Opens Split.</span>
+      </button>
+      <button type="button" class="glass quick-card" data-go="pdf-png">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4"/><path d="M13 3v5h5l-5-5zM18 8v3"/><rect x="13" y="14" width="8" height="7" rx="1.5"/></svg></span>
+        <b>PDF → PNG</b><span>Same as JPG, with sharper text and larger files. Opens Split.</span>
+      </button>
+      <button type="button" class="glass quick-card active" data-go="text-pdf">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 11h16M4 16h10"/><path d="M17 15v6M14 18h6"/></svg></span>
+        <b>Text → PDF</b><span>Type or paste notes and get a clean PDF. Gujarati and Hindi work.</span>
+      </button>
+    </div>
+
+    <div class="studio">
+      <div class="ws-col">
+        <div class="workspace">
+          <input type="text" class="text-input title-input" id="tpTitle" placeholder="Title (optional)">
+          <textarea class="text-input big-area" id="tpBody" placeholder="Type or paste your text here…&#10;&#10;Each new line stays a new line. Leave an empty line between paragraphs."></textarea>
+          <div class="row-between">
+            <span class="field-note" id="tpCount">0 words</span>
+            <button type="button" class="btn ghost sm" id="tpOpenBtn">Open a text file…</button>
+            <input type="file" id="tpFile" accept=".txt,.md,.csv,text/plain">
+          </div>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="side-section preview-card">
+          <div class="pv-head"><span class="side-title">Preview</span><div class="pager"><button type="button" class="icon-btn" data-pv="prev" aria-label="Previous page">‹</button><span class="pv-count">1 / 1</span><button type="button" class="icon-btn" data-pv="next" aria-label="Next page">›</button></div></div>
+          <canvas class="pv-canvas" id="tpPreview"></canvas>
+        </div>
+        <details class="side-section" open>
+          <summary><span class="side-title">Page and text</span></summary>
+          <div class="sec-body">
+            <div class="chips" role="radiogroup" aria-label="Page size">
+              <label class="chip"><input type="radio" name="tpSize" value="a4" checked><span>A4</span></label>
+              <label class="chip"><input type="radio" name="tpSize" value="a5"><span>A5</span></label>
+              <label class="chip"><input type="radio" name="tpSize" value="letter"><span>Letter</span></label>
+              <label class="chip"><input type="radio" name="tpSize" value="legal"><span>Legal</span></label>
+            </div>
+            <div class="opt-row"><span class="opt-label">Orientation</span><div class="seg"><label><input type="radio" name="tpOrient" value="portrait" checked><span>Portrait</span></label><label><input type="radio" name="tpOrient" value="landscape"><span>Landscape</span></label></div></div>
+            <div class="opt-row"><span class="opt-label">Font</span><div class="seg"><label><input type="radio" name="tpFont" value="sans" checked><span>Sans</span></label><label><input type="radio" name="tpFont" value="serif"><span>Serif</span></label></div></div>
+            <div class="opt-row"><span class="opt-label">Text size</span><div class="num wide"><input type="number" id="tpSizeNum" min="8" max="40" value="12" aria-label="Text size"><span>pt</span></div></div>
+            <div class="opt-row"><span class="opt-label">Line spacing</span><div class="seg"><label><input type="radio" name="tpLead" value="1.3"><span>Tight</span></label><label><input type="radio" name="tpLead" value="1.55" checked><span>Normal</span></label><label><input type="radio" name="tpLead" value="2"><span>Double</span></label></div></div>
+            <div class="opt-row"><span class="opt-label">Margin</span><div class="seg"><label><input type="radio" name="tpMargin" value="36"><span>Small</span></label><label><input type="radio" name="tpMargin" value="56" checked><span>Normal</span></label><label><input type="radio" name="tpMargin" value="80"><span>Wide</span></label></div></div>
+            <div class="opt-row"><span class="opt-label">Align</span><div class="seg"><label><input type="radio" name="tpAlign" value="left" checked><span>Left</span></label><label><input type="radio" name="tpAlign" value="center"><span>Centre</span></label></div></div>
+            <label class="check-label sub"><span>Page numbers</span><input type="checkbox" id="tpNumbers" checked></label>
+          </div>
+        </details>
+        <div class="side-section">
+          <label class="side-title" for="tpName">Save as</label>
+          <div class="input-suffix"><input type="text" id="tpName" placeholder="notes" spellcheck="false"><span class="ext-label" data-for="tpFormat">.pdf</span></div>
+          <div class="seg seg-full"><label><input type="radio" name="tpFormat" value="pdf" checked><span>PDF</span></label><label><input type="radio" name="tpFormat" value="jpg"><span>JPG</span></label><label><input type="radio" name="tpFormat" value="png"><span>PNG</span></label></div>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="btn primary big" id="tpDownload" disabled>Download</button>
+          <button type="button" class="btn" id="tpShare" hidden>Share…</button>
+          <div class="studio-status" id="tpStatus" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CREATE PANEL -->
+  <section class="panel" id="createPanel">
+    <nav class="sub-tabs" role="tablist" aria-label="What to create">
+      <button type="button" class="sub-tab active" data-sub="cert">Certificates</button>
+      <button type="button" class="sub-tab" data-sub="catalog">Catalog</button>
+      <button type="button" class="sub-tab" data-sub="invoice">Invoice</button>
+      <button type="button" class="sub-tab" data-sub="pricelist">Price list</button>
+      <button type="button" class="sub-tab" data-sub="qr">QR code</button>
+    </nav>
+
+    <!-- Certificates -->
+    <div class="sub-panel active" id="sub-cert">
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace">
+            <div class="stage"><canvas class="pv-canvas" id="certPreview" title="Drag the name to move it"></canvas></div>
+            <div class="pager center"><button type="button" class="icon-btn" id="certPrev" aria-label="Previous name">‹</button><span class="pv-count" id="certCount">Sample</span><button type="button" class="icon-btn" id="certNext" aria-label="Next name">›</button></div>
+            <p class="field-note center">Drag the name on the certificate to move it.</p>
+          </div>
+          <div class="glass pad">
+            <div class="row-between"><span class="side-title">Student names</span><span class="field-note" id="certNameCount">0 names</span></div>
+            <textarea class="text-input mid-area" id="certNames" placeholder="One name per line, e.g.&#10;Riya Patel&#10;Kavya Shah&#10;&#10;Pasting two columns from Excel fills Line 2 as well (course, grade or date)."></textarea>
+            <div class="row-between">
+              <span class="field-note">Or bring a list from Excel or Google Sheets.</span>
+              <button type="button" class="btn sm" id="certImportBtn">Import CSV or Excel…</button>
+              <input type="file" id="certFile" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods">
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <details class="side-section" open>
+            <summary><span class="side-title">Design</span></summary>
+            <div class="sec-body">
+              <div class="seg seg-full" role="radiogroup"><label><input type="radio" name="certMode" value="builtin" checked><span>Ready design</span></label><label><input type="radio" name="certMode" value="custom"><span>My own design</span></label></div>
+              <div id="certBuiltin" class="stack">
+                <div class="opt-row"><span class="opt-label">Colour</span><div class="swatches" data-swatches="certTheme"></div></div>
+                <input type="text" class="text-input" id="certHeading" value="Certificate of Completion" aria-label="Heading">
+                <input type="text" class="text-input" id="certPresented" value="This certificate is proudly presented to" aria-label="Line above the name">
+                <input type="text" class="text-input" id="certBody" value="for successfully completing the course" aria-label="Line below the name">
+                <input type="text" class="text-input" id="certCourse" placeholder="Course, e.g. Advanced Blouse Stitching" aria-label="Course">
+                <input type="text" class="text-input" id="certOrg" placeholder="Institute, e.g. Raja Rani Coaching" aria-label="Institute">
+                <div class="grid2">
+                  <input type="text" class="text-input" id="certDate" aria-label="Date">
+                  <input type="text" class="text-input" id="certSign" value="Director" aria-label="Signature label">
+                </div>
+                <div class="opt-row"><button type="button" class="btn sm" id="certLogoBtn">Add logo…</button><button type="button" class="btn ghost sm" id="certLogoRemove" hidden>Remove logo</button><input type="file" id="certLogoFile" accept="image/png,image/jpeg,image/webp"></div>
+              </div>
+              <div id="certCustom" class="stack" hidden>
+                <button type="button" class="btn" id="certTplBtn">Choose your design (JPG, PNG or PDF)…</button>
+                <input type="file" id="certTplFile" accept="image/png,image/jpeg,image/webp,application/pdf">
+                <p class="field-note" id="certTplNote">Use a blank certificate with space for the name. The name is written on top of it.</p>
+              </div>
+            </div>
+          </details>
+          <details class="side-section" open>
+            <summary><span class="side-title">Name style</span></summary>
+            <div class="sec-body">
+              <div class="opt-row"><span class="opt-label">Font</span><div class="seg"><label><input type="radio" name="certFont" value="script" checked><span>Script</span></label><label><input type="radio" name="certFont" value="display"><span>Serif</span></label><label><input type="radio" name="certFont" value="sans"><span>Sans</span></label></div></div>
+              <div class="wm-slider-row"><label for="certNameSize">Size</label><input type="range" id="certNameSize" min="30" max="200" value="100"><span class="num-out" id="certNameSizeOut">100%</span></div>
+              <div class="opt-row"><span class="opt-label">Colour</span><input type="color" id="certNameColor" value="#1b1640" aria-label="Name colour"></div>
+              <div id="certLine2Opts" class="stack" hidden>
+                <span class="opt-label block">Line 2 (second column)</span>
+                <div class="wm-slider-row"><label for="certL2Size">Size</label><input type="range" id="certL2Size" min="30" max="200" value="100"><span class="num-out" id="certL2SizeOut">100%</span></div>
+                <div class="opt-row"><span class="opt-label">Colour</span><input type="color" id="certL2Color" value="#4a4570" aria-label="Line 2 colour"></div>
+              </div>
+            </div>
+          </details>
+          <div class="side-section">
+            <label class="side-title" for="certOutName">Save as</label>
+            <input type="text" class="text-input" id="certOutName" placeholder="certificates" spellcheck="false">
+            <div class="seg seg-full"><label><input type="radio" name="certOut" value="pdf" checked><span>One PDF</span></label><label><input type="radio" name="certOut" value="each"><span>PDF each</span></label><label><input type="radio" name="certOut" value="jpg"><span>JPG</span></label><label><input type="radio" name="certOut" value="png"><span>PNG</span></label></div>
+            <p class="field-note">"PDF each" and images download as a zip, one file per student, named after them.</p>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="certDownload">Make certificates</button>
+            <button type="button" class="btn" id="certShare" hidden>Share…</button>
+            <div class="progress-track" id="certProgress"><div class="progress-fill"></div></div>
+            <div class="studio-status" id="certStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Catalog -->
+    <div class="sub-panel" id="sub-catalog">
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace">
+            <div id="catDrop" class="dropzone" role="button" tabindex="0" aria-label="Add product photos">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9" r="1.8"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></svg></div>
+              <div>
+                <div class="dz-main">Drop product photos here</div>
+                <div class="dz-sub">or <b>browse your files</b>. The file name becomes the product code.</div>
+              </div>
+              <input type="file" id="catFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
+            </div>
+            <div class="row-between list-tools" id="catTools" hidden>
+              <span class="field-note" id="catCount">0 products</span>
+              <div class="tool-group">
+                <button type="button" class="btn ghost sm" id="catImportBtn">Fill details from CSV or Excel…</button>
+                <input type="file" id="catDataFile" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods">
+                <button type="button" class="btn ghost sm danger" id="catClear">Clear all</button>
+              </div>
+            </div>
+            <div class="prod-list" id="catList"></div>
+            <p class="field-note" id="catImportNote" hidden>CSV or Excel columns: code, name, price, details. Rows are matched to photos by code (the file name), or in order if codes don't match.</p>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section preview-card">
+            <div class="pv-head"><span class="side-title">Preview</span><div class="pager"><button type="button" class="icon-btn" data-pv="prev" aria-label="Previous page">‹</button><span class="pv-count">1 / 1</span><button type="button" class="icon-btn" data-pv="next" aria-label="Next page">›</button></div></div>
+            <canvas class="pv-canvas" id="catPreview"></canvas>
+          </div>
+          <details class="side-section" open>
+            <summary><span class="side-title">Catalog</span></summary>
+            <div class="sec-body">
+              <input type="text" class="text-input" id="catTitle" placeholder="Title, e.g. Bridal Blouse Designs" aria-label="Catalog title">
+              <input type="text" class="text-input" id="catBrand" placeholder="Brand, e.g. Raja Rani Coaching" aria-label="Brand">
+              <div class="opt-row"><span class="opt-label">Per page</span><div class="seg"><label><input type="radio" name="catPer" value="1"><span>1</span></label><label><input type="radio" name="catPer" value="2"><span>2</span></label><label><input type="radio" name="catPer" value="4" checked><span>4</span></label><label><input type="radio" name="catPer" value="6"><span>6</span></label></div></div>
+              <div class="opt-row"><span class="opt-label">Colour</span><div class="swatches" data-swatches="catTheme"></div></div>
+              <div class="opt-row"><span class="opt-label">Currency</span><div class="num wide"><input type="text" id="catCur" value="₹" maxlength="4" aria-label="Currency symbol"></div></div>
+              <label class="check-label sub"><span>Cover page<small>Title, brand and a WhatsApp QR</small></span><input type="checkbox" id="catCover" checked></label>
+            </div>
+          </details>
+          <details class="side-section" open>
+            <summary><span class="side-title">Order on WhatsApp</span><span class="sum-value" id="catWaSum">Off</span></summary>
+            <div class="sec-body">
+              <input type="tel" class="text-input" id="catWa" placeholder="WhatsApp number, e.g. 98765 43210" aria-label="WhatsApp number">
+              <div class="opt-row"><span class="opt-label">QR code</span><div class="seg"><label><input type="radio" name="catQr" value="each" checked><span>Each product</span></label><label><input type="radio" name="catQr" value="cover"><span>Cover only</span></label><label><input type="radio" name="catQr" value="off"><span>Off</span></label></div></div>
+              <label class="opt-label block" for="catMsg">Message</label>
+              <input type="text" class="text-input" id="catMsg" value="Hi, I want to order {code} {name}">
+              <p class="field-note">{code}, {name} and {price} are filled in for each product. In the PDF, tapping a product also opens WhatsApp with this message.</p>
+            </div>
+          </details>
+          <div class="side-section">
+            <label class="side-title" for="catOutName">Save as</label>
+            <div class="input-suffix"><input type="text" id="catOutName" placeholder="catalog" spellcheck="false"><span class="ext-label" data-for="catFormat">.pdf</span></div>
+            <div class="seg seg-full"><label><input type="radio" name="catFormat" value="pdf" checked><span>PDF</span></label><label><input type="radio" name="catFormat" value="jpg"><span>JPG</span></label><label><input type="radio" name="catFormat" value="png"><span>PNG</span></label></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="catDownload" disabled>Make catalog</button>
+            <button type="button" class="btn" id="catShare" hidden>Share…</button>
+            <div class="progress-track" id="catProgress"><div class="progress-fill"></div></div>
+            <div class="studio-status" id="catStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Invoice -->
+    <div class="sub-panel" id="sub-invoice">
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace form-grid">
+            <fieldset>
+              <legend>From <small>saved in this browser</small></legend>
+              <input type="text" class="text-input" id="invBiz" placeholder="Business name" aria-label="Business name">
+              <input type="tel" class="text-input" id="invBizPhone" placeholder="Phone" aria-label="Business phone">
+              <textarea class="text-input small-area" id="invBizAddr" placeholder="Address" aria-label="Business address"></textarea>
+              <div class="grid2">
+                <input type="text" class="text-input" id="invGst" placeholder="GSTIN (optional)" aria-label="GSTIN">
+                <input type="text" class="text-input" id="invUpi" placeholder="UPI ID, e.g. name@okicici" aria-label="UPI ID">
+              </div>
+              <div class="opt-row"><button type="button" class="btn sm" id="invLogoBtn">Add logo…</button><button type="button" class="btn ghost sm" id="invLogoRemove" hidden>Remove logo</button><input type="file" id="invLogoFile" accept="image/png,image/jpeg,image/webp"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Bill to</legend>
+              <input type="text" class="text-input" id="invCust" placeholder="Customer name" aria-label="Customer name">
+              <input type="tel" class="text-input" id="invCustPhone" placeholder="Phone" aria-label="Customer phone">
+              <textarea class="text-input small-area" id="invCustAddr" placeholder="Address" aria-label="Customer address"></textarea>
+              <div class="seg seg-full" role="radiogroup" aria-label="Document type"><label><input type="radio" name="invType" value="Invoice" checked><span>Invoice</span></label><label><input type="radio" name="invType" value="Estimate"><span>Estimate</span></label><label><input type="radio" name="invType" value="Receipt"><span>Receipt</span></label></div>
+              <div class="grid2">
+                <label class="fld"><span>Number</span><input type="text" class="text-input" id="invNo"></label>
+                <label class="fld"><span>Date</span><input type="date" class="text-input" id="invDate"></label>
+              </div>
+            </fieldset>
+            <fieldset class="span2">
+              <legend>Items</legend>
+              <div class="rows-table" id="invItems"></div>
+              <button type="button" class="btn sm" id="invAddRow">+ Add item</button>
+            </fieldset>
+            <fieldset>
+              <legend>Charges</legend>
+              <div class="grid3">
+                <label class="fld"><span>Discount (₹)</span><input type="number" class="text-input" id="invDisc" min="0" step="any" value="0"></label>
+                <label class="fld"><span>GST %</span><input type="number" class="text-input" id="invTax" min="0" max="100" step="any" value="0"></label>
+                <label class="fld"><span>Delivery (₹)</span><input type="number" class="text-input" id="invShip" min="0" step="any" value="0"></label>
+              </div>
+              <div class="totals" id="invTotals"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Notes</legend>
+              <textarea class="text-input small-area" id="invNotes" placeholder="e.g. Thank you for your order. Delivery in 7 days."></textarea>
+            </fieldset>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section preview-card">
+            <div class="pv-head"><span class="side-title">Preview</span><div class="pager"><button type="button" class="icon-btn" data-pv="prev" aria-label="Previous page">‹</button><span class="pv-count">1 / 1</span><button type="button" class="icon-btn" data-pv="next" aria-label="Next page">›</button></div></div>
+            <canvas class="pv-canvas" id="invPreview"></canvas>
+          </div>
+          <details class="side-section" open>
+            <summary><span class="side-title">Style</span></summary>
+            <div class="sec-body">
+              <div class="opt-row"><span class="opt-label">Colour</span><div class="swatches" data-swatches="invTheme"></div></div>
+              <label class="check-label sub"><span>UPI payment QR<small>Customers scan it to pay the exact total</small></span><input type="checkbox" id="invQr" checked></label>
+            </div>
+          </details>
+          <div class="side-section">
+            <label class="side-title" for="invOutName">Save as</label>
+            <div class="input-suffix"><input type="text" id="invOutName" placeholder="invoice" spellcheck="false"><span class="ext-label" data-for="invFormat">.pdf</span></div>
+            <div class="seg seg-full"><label><input type="radio" name="invFormat" value="pdf" checked><span>PDF</span></label><label><input type="radio" name="invFormat" value="jpg"><span>JPG</span></label><label><input type="radio" name="invFormat" value="png"><span>PNG</span></label></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="invDownload">Download</button>
+            <button type="button" class="btn" id="invShare" hidden>Share…</button>
+            <button type="button" class="btn ghost" id="invNew">Start a new one</button>
+            <div class="studio-status" id="invStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Price list -->
+    <div class="sub-panel" id="sub-pricelist">
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace form-grid one">
+            <fieldset>
+              <legend>Heading</legend>
+              <input type="text" class="text-input title-input" id="plTitle" placeholder="Title, e.g. Stitching Charges 2026" aria-label="Title">
+              <div class="grid2">
+                <input type="text" class="text-input" id="plBrand" placeholder="Brand, e.g. Raja Rani Boutique" aria-label="Brand">
+                <input type="text" class="text-input" id="plContact" placeholder="Contact line, e.g. Call 98765 43210" aria-label="Contact line">
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Items</legend>
+              <div class="rows-table" id="plItems"></div>
+              <div class="tool-group">
+                <button type="button" class="btn sm" id="plAddRow">+ Add item</button>
+                <button type="button" class="btn ghost sm" id="plAddHead">+ Add section heading</button>
+                <button type="button" class="btn ghost sm" id="plImportBtn">Import CSV or Excel…</button>
+                <input type="file" id="plFile" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods">
+              </div>
+              <p class="field-note">CSV or Excel columns: item, details, price. A row with only an item name becomes a section heading.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Footer note</legend>
+              <input type="text" class="text-input" id="plNote" placeholder="e.g. Prices include lining. Express delivery ₹200 extra." aria-label="Footer note">
+            </fieldset>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section preview-card">
+            <div class="pv-head"><span class="side-title">Preview</span><div class="pager"><button type="button" class="icon-btn" data-pv="prev" aria-label="Previous page">‹</button><span class="pv-count">1 / 1</span><button type="button" class="icon-btn" data-pv="next" aria-label="Next page">›</button></div></div>
+            <canvas class="pv-canvas" id="plPreview"></canvas>
+          </div>
+          <details class="side-section" open>
+            <summary><span class="side-title">Style</span></summary>
+            <div class="sec-body">
+              <div class="opt-row"><span class="opt-label">Colour</span><div class="swatches" data-swatches="plTheme"></div></div>
+              <div class="opt-row"><span class="opt-label">Currency</span><div class="num wide"><input type="text" id="plCur" value="₹" maxlength="4" aria-label="Currency symbol"></div></div>
+              <input type="tel" class="text-input" id="plWa" placeholder="WhatsApp number for a QR (optional)" aria-label="WhatsApp number">
+            </div>
+          </details>
+          <div class="side-section">
+            <label class="side-title" for="plOutName">Save as</label>
+            <div class="input-suffix"><input type="text" id="plOutName" placeholder="price-list" spellcheck="false"><span class="ext-label" data-for="plFormat">.pdf</span></div>
+            <div class="seg seg-full"><label><input type="radio" name="plFormat" value="pdf" checked><span>PDF</span></label><label><input type="radio" name="plFormat" value="jpg"><span>JPG</span></label><label><input type="radio" name="plFormat" value="png"><span>PNG</span></label></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="plDownload">Download</button>
+            <button type="button" class="btn" id="plShare" hidden>Share…</button>
+            <div class="studio-status" id="plStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- QR code -->
+    <div class="sub-panel" id="sub-qr">
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace form-grid one">
+            <fieldset>
+              <legend>What should the QR open?</legend>
+              <div class="seg seg-full" role="radiogroup" aria-label="QR type"><label><input type="radio" name="qrType" value="wa" checked><span>WhatsApp chat</span></label><label><input type="radio" name="qrType" value="upi"><span>UPI payment</span></label><label><input type="radio" name="qrType" value="url"><span>Website link</span></label><label><input type="radio" name="qrType" value="text"><span>Plain text</span></label></div>
+              <div class="stack" data-qr="wa">
+                <input type="tel" class="text-input" id="qrWaNum" placeholder="WhatsApp number, e.g. 98765 43210" aria-label="WhatsApp number">
+                <input type="text" class="text-input" id="qrWaMsg" placeholder="Ready message (optional), e.g. Hi, I want to join the stitching course" aria-label="Message">
+              </div>
+              <div class="stack" data-qr="upi" hidden>
+                <input type="text" class="text-input" id="qrUpiId" placeholder="UPI ID, e.g. name@okicici" aria-label="UPI ID">
+                <div class="grid2">
+                  <input type="text" class="text-input" id="qrUpiName" placeholder="Name shown to payer" aria-label="Payee name">
+                  <input type="number" class="text-input" id="qrUpiAmt" placeholder="Amount ₹ (optional)" min="0" step="any" aria-label="Amount">
+                </div>
+              </div>
+              <div class="stack" data-qr="url" hidden><input type="url" class="text-input" id="qrUrl" placeholder="https://…" aria-label="Link"></div>
+              <div class="stack" data-qr="text" hidden><textarea class="text-input small-area" id="qrText" placeholder="Any text" aria-label="Text"></textarea></div>
+            </fieldset>
+            <fieldset>
+              <legend>Look</legend>
+              <input type="text" class="text-input" id="qrLabel" placeholder="Text under the code (optional), e.g. Scan to order" aria-label="Label">
+              <div class="opt-row"><span class="opt-label">Colour</span><input type="color" id="qrColor" value="#1b1640" aria-label="QR colour"></div>
+              <p class="field-note mono" id="qrPayload"></p>
+            </fieldset>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section preview-card">
+            <span class="side-title">Preview</span>
+            <canvas class="pv-canvas qr-canvas" id="qrPreview"></canvas>
+          </div>
+          <div class="side-section">
+            <label class="side-title" for="qrOutName">Save as</label>
+            <div class="input-suffix"><input type="text" id="qrOutName" placeholder="qr-code" spellcheck="false"><span class="ext-label" data-for="qrFormat">.png</span></div>
+            <div class="seg seg-full"><label><input type="radio" name="qrFormat" value="png" checked><span>PNG</span></label><label><input type="radio" name="qrFormat" value="jpg"><span>JPG</span></label><label><input type="radio" name="qrFormat" value="pdf"><span>PDF</span></label><label><input type="radio" name="qrFormat" value="svg"><span>SVG</span></label></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="qrDownload" disabled>Download QR</button>
+            <button type="button" class="btn" id="qrShare" hidden>Share…</button>
+            <div class="studio-status" id="qrStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card help-card">
+      <div class="modal-head">
+        <span class="modal-title" id="helpTitle">What each tool does</span>
+        <button type="button" class="icon-btn" id="helpClose" aria-label="Close help"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button>
+      </div>
+      <div class="help-list">
+        <div><b>Merge</b><span>Join PDFs and photos into one file. Set page size, pages per sheet, watermark, page numbers, cover, password and compression on the right.</span></div>
+        <div><b>Split</b><span>Take pages out of a PDF, by range or every few pages, as PDF, JPG or PNG.</span></div>
+        <div><b>Convert</b><span>Images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
+        <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a UPI QR, price lists and QR codes.</span></div>
+        <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded.</span></div>
+      </div>
+    </div>
+  </div>
 
   <!-- OUTPUT PREVIEW -->
   <div class="modal" id="viewerModal" hidden role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
@@ -1253,7 +1947,7 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
-    document.getElementById(tab.dataset.tab === 'bind' ? 'bindPanel' : 'splitPanel').classList.add('active');
+    document.getElementById(tab.dataset.tab + 'Panel').classList.add('active');
   });
 });
 
@@ -4243,5 +4937,1436 @@ dropzoneSplit.addEventListener('drop', (e) => { if(e.dataTransfer.files && e.dat
 
 resetSplit();
 </script>
+<script>
+/* =========================================================
+   THEME, HELP AND NAVIGATION
+========================================================= */
+(function(){
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = () => { if(meta) meta.content = root.dataset.theme === 'dark' ? '#0B0A1C' : '#F3F1FC'; };
+  apply();
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try{ localStorage.setItem('pageBinder.theme', root.dataset.theme); }catch(e){}
+    apply();
+  });
+  const help = document.getElementById('helpModal');
+  document.getElementById('helpBtn').addEventListener('click', () => { help.hidden = false; });
+  document.getElementById('helpClose').addEventListener('click', () => { help.hidden = true; });
+  help.addEventListener('click', (e) => { if(e.target === help) help.hidden = true; });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') help.hidden = true; });
+})();
+
+function goToTab(name){
+  const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+  if(tab) tab.click();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  if(t.dataset.tab === 'convert') TP.render();
+  if(t.dataset.tab === 'create') refreshSub(currentSub);
+}));
+
+/* =========================================================
+   STUDIO HELPERS (shared by Convert and Create)
+========================================================= */
+LIBS.qr = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+LIBS.xlsx = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+
+const PT_SIZES = { a4: [595.28, 841.89], a5: [419.53, 595.28], a3: [841.89, 1190.55], letter: [612, 792], legal: [612, 1008] };
+function pageDims(key, orient){ let [w, h] = PT_SIZES[key] || PT_SIZES.a4; if(orient === 'landscape') [w, h] = [h, w]; return [w, h]; }
+const INDIC = '"Noto Sans Gujarati", "Noto Sans Devanagari"';
+const FONT_STACK = {
+  sans: `"Geist", ${INDIC}, system-ui, sans-serif`,
+  serif: `Georgia, "Times New Roman", ${INDIC}, serif`,
+  display: `"Playfair Display", Georgia, ${INDIC}, serif`,
+  script: `"Great Vibes", "Playfair Display", ${INDIC}, cursive`
+};
+const fnt = (weight, size, fam) => `${weight} ${size}px ${FONT_STACK[fam] || fam}`;
+let fontsReady = null;
+function ensureFonts(){
+  if(!fontsReady){
+    const specs = ['400 20px "Geist"', '600 20px "Geist"', '700 20px "Geist"', '700 20px "Playfair Display"', '400 20px "Great Vibes"',
+      '400 20px "Noto Sans Gujarati"', '700 20px "Noto Sans Gujarati"', '400 20px "Noto Sans Devanagari"', '700 20px "Noto Sans Devanagari"'];
+    fontsReady = Promise.race([
+      Promise.all(specs.map(f => document.fonts.load(f, 'Aa1 અ अ').catch(() => {}))),
+      new Promise(r => setTimeout(r, 4000))
+    ]).then(() => {});
+  }
+  return fontsReady;
+}
+
+const THEMES = [
+  { key: 'violet', c: '#5B3DF5', soft: '#EEEAFF', name: 'Violet' },
+  { key: 'maroon', c: '#8C1C3A', soft: '#F8E8EC', name: 'Maroon' },
+  { key: 'gold',   c: '#A8741A', soft: '#FBF2E1', name: 'Gold' },
+  { key: 'teal',   c: '#0F766E', soft: '#E2F4F1', name: 'Teal' },
+  { key: 'rose',   c: '#D63F7A', soft: '#FCE8F0', name: 'Rose' },
+  { key: 'black',  c: '#1B1B22', soft: '#EFEFF2', name: 'Black' }
+];
+document.querySelectorAll('[data-swatches]').forEach(el => {
+  const name = el.dataset.swatches;
+  el.setAttribute('role', 'radiogroup');
+  el.innerHTML = THEMES.map((t, i) => `<label title="${t.name}"><input type="radio" name="${name}" value="${t.key}"${i === 0 ? ' checked' : ''}><span style="--sw:${t.c}"></span></label>`).join('');
+});
+const themeOf = (name) => THEMES.find(t => t.key === getRadio(name, 'violet')) || THEMES[0];
+
+// keep the ".pdf" after a file name in step with the chosen format
+document.querySelectorAll('.ext-label[data-for]').forEach(lbl => {
+  const name = lbl.dataset.for;
+  const sync = () => { lbl.textContent = '.' + getRadio(name, 'pdf'); };
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.addEventListener('change', sync));
+});
+
+function rr(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function fitSize(ctx, text, weight, fam, size, maxW, min = 4){
+  let s = size; ctx.font = fnt(weight, s, fam);
+  while(s > min && ctx.measureText(text).width > maxW){ s *= 0.94; ctx.font = fnt(weight, s, fam); }
+  return s;
+}
+function ellipsize(ctx, text, maxW){
+  text = String(text || '');
+  if(ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  const fits = (t) => ctx.measureText(t).width <= maxW;
+  for(const para of String(text || '').replace(/\r/g, '').split('\n')){
+    const words = para.split(/[ \t]+/).filter(Boolean);
+    if(!words.length){ out.push(''); continue; }
+    let line = '';
+    for(let w of words){
+      while(!fits(w) && w.length > 1){
+        let i = 1; while(i < w.length && fits(w.slice(0, i + 1))) i++;
+        if(line){ out.push(line); line = ''; }
+        out.push(w.slice(0, i)); w = w.slice(i);
+      }
+      const test = line ? line + ' ' + w : w;
+      if(fits(test)) line = test; else { out.push(line); line = w; }
+    }
+    if(line) out.push(line);
+  }
+  return out;
+}
+function drawFit(ctx, img, x, y, w, h, mode = 'contain'){
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  if(!iw || !ih) return;
+  const s = mode === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
+  const dw = iw * s, dh = ih * s;
+  if(mode === 'cover'){
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore();
+  } else ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function loadImg(src){
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Couldn\'t read that image.')); i.src = src; });
+}
+async function imageFromFile(file){
+  if(isHeic(file)) file = await convertHeic(file);
+  const url = URL.createObjectURL(file);
+  const img = await loadImg(url);
+  return { img, url, file };
+}
+
+/* ---- money and words ---- */
+const num = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+function money(n, cur = '₹', dec){
+  const d = dec != null ? dec : (Math.round(n) === n ? 0 : 2);
+  return cur + n.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function priceText(v, cur){
+  const t = String(v || '').trim();
+  if(!t) return '';
+  return /^[\d,.\s]+$/.test(t) ? money(num(t), cur) : t;
+}
+function wordsIndian(amount){
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const two = (x) => x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : '');
+  const three = (x) => x >= 100 ? ones[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' + two(x % 100) : '') : two(x);
+  const whole = (n) => {
+    if(n === 0) return '';
+    const parts = [];
+    const crore = Math.floor(n / 1e7); n %= 1e7;
+    const lakh = Math.floor(n / 1e5); n %= 1e5;
+    const th = Math.floor(n / 1e3); n %= 1e3;
+    if(crore) parts.push(whole(crore) + ' Crore');
+    if(lakh) parts.push(two(lakh) + ' Lakh');
+    if(th) parts.push(two(th) + ' Thousand');
+    if(n) parts.push(three(n));
+    return parts.join(' ');
+  };
+  amount = Math.round(Math.max(0, amount) * 100) / 100;
+  const r = Math.floor(amount), p = Math.round((amount - r) * 100);
+  return `${whole(r) || 'Zero'} Rupees${p ? ' and ' + two(p) + ' Paise' : ''} Only`;
+}
+function waNumber(raw){
+  let d = String(raw || '').replace(/\D/g, '');
+  if(d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  if(d.length === 10) d = '91' + d;
+  return d.length >= 8 ? d : '';
+}
+const waLink = (numStr, msg) => `https://wa.me/${numStr}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
+const prettyPhone = (d) => d.startsWith('91') && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : '+' + d;
+
+/* ---- QR codes ---- */
+const qrCache = new Map();
+async function getQR(text){
+  if(qrCache.has(text)) return qrCache.get(text);
+  await loadScript(LIBS.qr);
+  const q = qrcode(0, 'M');
+  q.addData(unescape(encodeURIComponent(text)));
+  q.make();
+  qrCache.set(text, q);
+  return q;
+}
+function drawQR(ctx, q, x, y, size, dark = '#000000', light = '#ffffff', quiet = 2){
+  const n = q.getModuleCount();
+  const cell = size / (n + quiet * 2);
+  ctx.fillStyle = light; ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = dark;
+  for(let r = 0; r < n; r++) for(let c = 0; c < n; c++){
+    if(q.isDark(r, c)) ctx.fillRect(x + (c + quiet) * cell, y + (r + quiet) * cell, cell + 0.03, cell + 0.03);
+  }
+}
+
+/* ---- spreadsheet input ---- */
+function parseCsvLine(l){
+  const out = []; let cur = '', q = false;
+  for(let i = 0; i < l.length; i++){
+    const ch = l[i];
+    if(q){ if(ch === '"'){ if(l[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === ',' || ch === ';'){ out.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+function parseTable(text){
+  const lines = String(text).replace(/\r/g, '').split('\n').filter(l => l.trim());
+  const tab = lines.some(l => l.includes('\t'));
+  return lines.map(l => tab ? l.split('\t').map(c => c.trim()) : parseCsvLine(l));
+}
+async function readTableFile(file){
+  if(/\.(xlsx|xls|ods)$/i.test(file.name)){
+    await loadScript(LIBS.xlsx);
+    const wb = XLSX.read(await file.arrayBuffer());
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+      .map(r => r.map(c => String(c).trim())).filter(r => r.some(Boolean));
+  }
+  return parseTable(await file.text());
+}
+// finds which column holds what, using the header row when there is one
+function mapColumns(rows, fields){
+  const head = (rows[0] || []).map(c => c.toLowerCase());
+  const map = {}; let hits = 0;
+  for(const [key, re] of Object.entries(fields)){
+    const i = head.findIndex(h => re.test(h));
+    if(i >= 0){ map[key] = i; hits++; }
+  }
+  if(hits) return { map, body: rows.slice(1) };
+  Object.keys(fields).forEach((k, i) => { map[k] = i; });
+  return { map, body: rows };
+}
+
+/* ---- rendering pages: one painter for previews and downloads ---- */
+const canvasBlob = (c, type, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('This page is too large to save.')), type, q));
+async function renderPage(pg, k){
+  const [w, h] = pg.size;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const ctx = c.getContext('2d');
+  ctx.setTransform(c.width / w, 0, 0, c.height / h, 0, 0);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+  ctx.textBaseline = 'alphabetic';
+  await pg.paint(ctx);
+  return c;
+}
+function addLinkAnnot(doc, page, l, ph){
+  const { PDFString } = PDFLib;
+  const annot = doc.context.obj({
+    Type: 'Annot', Subtype: 'Link', Rect: [l.x, ph - l.y - l.h, l.x + l.w, ph - l.y], Border: [0, 0, 0],
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(l.url) }
+  });
+  page.node.addAnnot(doc.context.register(annot));
+}
+// pages: [{ size:[w,h] in points, paint(ctx) async, links?:[{x,y,w,h,url}] from the top-left, name? }]
+async function exportPages({ pages, format = 'pdf', baseName = 'document', dpi = 200, separate = false, onProgress, pdfImage = 'jpg' }){
+  const k0 = dpi / 72;
+  const files = [];
+  const pad = String(pages.length).length;
+  const nameFor = (pg, i) => sanitizeFilename(pg.name || (pages.length > 1 ? `${baseName}-${String(i + 1).padStart(pad, '0')}` : baseName));
+  const single = format === 'pdf' && !separate ? await PDFDocument.create() : null;
+  for(let i = 0; i < pages.length; i++){
+    const pg = pages[i];
+    const k = Math.min(pg.k || k0, 5200 / Math.max(...pg.size));
+    const c = await renderPage(pg, k);
+    if(format === 'pdf'){
+      const doc = single || await PDFDocument.create();
+      const jpg = pdfImage === 'png'
+        ? await doc.embedPng(new Uint8Array(await (await canvasBlob(c, 'image/png')).arrayBuffer()))
+        : await doc.embedJpg(new Uint8Array(await (await canvasBlob(c, 'image/jpeg', 0.92)).arrayBuffer()));
+      const page = doc.addPage(pg.size);
+      page.drawImage(jpg, { x: 0, y: 0, width: pg.size[0], height: pg.size[1] });
+      (pg.links || []).forEach(l => addLinkAnnot(doc, page, l, pg.size[1]));
+      if(!single) files.push(new File([await doc.save()], nameFor(pg, i) + '.pdf', { type: 'application/pdf' }));
+    } else {
+      files.push(new File([await canvasBlob(c, FORMAT_MIME[format], 0.92)], `${nameFor(pg, i)}.${format}`, { type: FORMAT_MIME[format] }));
+    }
+    c.width = c.height = 0;
+    if(onProgress) onProgress(i + 1, pages.length);
+    if(i % 4 === 3) await new Promise(r => setTimeout(r, 0));
+  }
+  if(single){
+    single.setTitle(baseName); single.setCreator('The Page Binder');
+    files.push(new File([await single.save()], sanitizeFilename(baseName) + '.pdf', { type: 'application/pdf' }));
+  }
+  if(files.length === 1){ downloadBlob(files[0], files[0].name); return { files, count: 1, size: files[0].size, name: files[0].name }; }
+  const zip = new JSZip();
+  const used = new Set();
+  files.forEach((f, i) => {
+    let n = f.name;
+    if(used.has(n.toLowerCase())) n = n.replace(/(\.[a-z]+)$/i, `-${i + 1}$1`);
+    used.add(n.toLowerCase());
+    zip.file(n, f);
+  });
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const file = new File([blob], sanitizeFilename(baseName) + '.zip', { type: 'application/zip' });
+  downloadBlob(file, file.name);
+  return { files: [file], count: files.length, size: blob.size, zipped: true, name: file.name };
+}
+
+// a small live preview with page arrows; build() returns the page list
+function makePreview(canvas, build){
+  const card = canvas.closest('.preview-card');
+  const countEl = card && card.querySelector('.pv-count');
+  const st = { index: 0, token: 0, timer: null, pages: [] };
+  async function draw(){
+    const token = ++st.token;
+    await ensureFonts();
+    let pages;
+    try{ pages = await build(); }catch(err){ console.error(err); return; }
+    if(token !== st.token) return;
+    st.pages = pages;
+    if(st.index >= pages.length) st.index = Math.max(0, pages.length - 1);
+    if(countEl) countEl.textContent = pages.length ? `${st.index + 1} / ${pages.length}` : '0 / 0';
+    const pg = pages[st.index];
+    if(!pg) return;
+    const cssW = canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 340;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const k = (cssW * dpr) / pg.size[0];
+    let off;
+    try{ off = await renderPage(pg, k); }catch(err){ console.error(err); return; }
+    if(token !== st.token) return;
+    canvas.width = off.width; canvas.height = off.height;
+    canvas.getContext('2d').drawImage(off, 0, 0);
+    off.width = off.height = 0;
+  }
+  const api = {
+    render(){ clearTimeout(st.timer); st.timer = setTimeout(draw, 120); },
+    now: draw,
+    get index(){ return st.index; },
+    set index(v){ st.index = v; },
+    state: st
+  };
+  if(card){
+    card.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => {
+      const n = st.pages.length;
+      if(!n) return;
+      st.index = Math.max(0, Math.min(n - 1, st.index + (b.dataset.pv === 'next' ? 1 : -1)));
+      draw();
+    }));
+  }
+  return api;
+}
+function statusFn(el){
+  return (msg, isError) => { el.textContent = msg || ''; el.classList.toggle('error', !!isError); };
+}
+function progressFn(track){
+  const fill = track && track.querySelector('.progress-fill');
+  return {
+    start(){ if(!track) return; fill.style.width = '0%'; track.style.display = 'block'; },
+    set(d, t){ if(fill) fill.style.width = `${Math.round((d / t) * 100)}%`; },
+    done(){ if(track) setTimeout(() => { track.style.display = 'none'; }, 700); }
+  };
+}
+function savedLabel(r){
+  return r.zipped ? `Downloaded ${r.count} files in ${r.name} (${formatSize(r.size)}).` : `Downloaded ${r.name} (${formatSize(r.size)}).`;
+}
+function onAny(ids, fn){
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.addEventListener('input', fn); el.addEventListener('change', fn); }
+  });
+}
+function onRadios(names, fn){ names.forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.addEventListener('change', fn))); }
+function fileButton(btnId, inputId, handler){
+  const btn = document.getElementById(btnId), input = document.getElementById(inputId);
+  btn.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => { const files = [...input.files]; input.value = ''; if(files.length) await handler(files); });
+}
+const today = () => new Date().toISOString().slice(0, 10);
+const prettyDate = (iso) => { if(!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+/* =========================================================
+   CONVERT: quick links and Text → PDF
+========================================================= */
+document.querySelectorAll('.quick-card').forEach(card => card.addEventListener('click', () => {
+  const go = card.dataset.go;
+  if(go === 'images-pdf'){ goToTab('bind'); fileInput.click(); }
+  else if(go === 'pdf-jpg' || go === 'pdf-png'){
+    goToTab('split');
+    setRadio('splitFormat', go === 'pdf-jpg' ? 'jpg' : 'png');
+    splitFormatOptions.dispatchEvent(new Event('change', { bubbles: true }));
+    if(!splitSource) fileInputSplit.click();
+  } else {
+    document.getElementById('tpBody').focus();
+  }
+}));
+
+const TP = (() => {
+  const $ = (id) => document.getElementById(id);
+  const body = $('tpBody'), title = $('tpTitle'), status = statusFn($('tpStatus'));
+  function opts(){
+    return {
+      size: pageDims(getRadio('tpSize', 'a4'), getRadio('tpOrient', 'portrait')),
+      fam: getRadio('tpFont', 'sans') === 'serif' ? 'serif' : 'sans',
+      fs: Math.max(8, Math.min(40, num($('tpSizeNum').value) || 12)),
+      lead: parseFloat(getRadio('tpLead', '1.55')),
+      margin: parseFloat(getRadio('tpMargin', '56')),
+      align: getRadio('tpAlign', 'left'),
+      numbers: $('tpNumbers').checked,
+      title: title.value.trim(),
+      text: body.value
+    };
+  }
+  function layout(o){
+    const [W, H] = o.size;
+    const m = o.margin, maxW = W - m * 2;
+    const meas = document.createElement('canvas').getContext('2d');
+    const items = [];
+    if(o.title){
+      const ts = o.fs * 1.9;
+      meas.font = fnt(700, ts, o.fam === 'serif' ? 'display' : 'sans');
+      wrapLines(meas, o.title, maxW).forEach(t => items.push({ t, size: ts, weight: 700, fam: o.fam === 'serif' ? 'display' : 'sans', h: ts * 1.3 }));
+      items.push({ t: '', size: o.fs, h: o.fs * 1.2, rule: true });
+    }
+    meas.font = fnt(400, o.fs, o.fam);
+    wrapLines(meas, o.text, maxW).forEach(t => items.push({ t, size: o.fs, weight: 400, fam: o.fam, h: o.fs * o.lead }));
+    const pages = [[]];
+    const bottom = H - m - (o.numbers ? o.fs * 1.6 : 0);
+    let y = m;
+    for(const it of items){
+      if(y + it.h > bottom && pages[pages.length - 1].length){ pages.push([]); y = m; if(!it.t) continue; }
+      pages[pages.length - 1].push({ ...it, y });
+      y += it.h;
+    }
+    return pages;
+  }
+  function build(){
+    const o = opts();
+    const [W, H] = o.size;
+    const laid = layout(o);
+    return laid.map((items, pi) => ({
+      size: o.size,
+      paint: async (ctx) => {
+        ctx.fillStyle = '#1b1640';
+        for(const it of items){
+          if(it.rule){ ctx.fillStyle = '#d9d5ea'; ctx.fillRect(o.margin, it.y + it.h * 0.35, W - o.margin * 2, 0.8); ctx.fillStyle = '#1b1640'; continue; }
+          if(!it.t) continue;
+          ctx.font = fnt(it.weight, it.size, it.fam);
+          ctx.textAlign = o.align === 'center' ? 'center' : 'left';
+          ctx.fillText(it.t, o.align === 'center' ? W / 2 : o.margin, it.y + it.size);
+        }
+        if(o.numbers && laid.length > 0){
+          ctx.font = fnt(400, o.fs * 0.8, 'sans'); ctx.fillStyle = '#8a86a6'; ctx.textAlign = 'center';
+          ctx.fillText(`${pi + 1} / ${laid.length}`, W / 2, H - o.margin * 0.55);
+        }
+        ctx.textAlign = 'left';
+      }
+    }));
+  }
+  const pv = makePreview($('tpPreview'), async () => build());
+  function sync(){
+    const words = (body.value.trim().match(/\S+/g) || []).length;
+    $('tpCount').textContent = `${words} word${words === 1 ? '' : 's'}`;
+    $('tpDownload').disabled = !body.value.trim() && !title.value.trim();
+    pv.render();
+  }
+  onAny(['tpBody', 'tpTitle', 'tpSizeNum', 'tpNumbers'], sync);
+  onRadios(['tpSize', 'tpOrient', 'tpFont', 'tpLead', 'tpMargin', 'tpAlign'], sync);
+  fileButton('tpOpenBtn', 'tpFile', async ([f]) => {
+    body.value = await f.text();
+    if(!$('tpName').value) $('tpName').value = f.name.replace(/\.[^.]+$/, '');
+    sync();
+  });
+  $('tpDownload').addEventListener('click', async () => {
+    const btn = $('tpDownload'); btn.disabled = true; status('Making your file…');
+    try{
+      await ensureFonts();
+      const base = $('tpName').value.trim() || (title.value.trim() ? title.value.trim().slice(0, 60) : 'notes');
+      const r = await exportPages({ pages: build(), format: getRadio('tpFormat', 'pdf'), baseName: base, dpi: 220, pdfImage: 'png' });
+      status(savedLabel(r));
+      offerShare($('tpShare'), r.files, base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the file. Try again.', true); }
+    finally{ btn.disabled = false; }
+  });
+  $('tpShare').addEventListener('click', () => shareFrom($('tpShare'), status));
+  return { render: sync };
+})();
+
+/* =========================================================
+   CREATE: sub-tool switching
+========================================================= */
+let currentSub = 'cert';
+const subRefresh = {};
+function refreshSub(name){ if(subRefresh[name]) subRefresh[name](); }
+document.querySelectorAll('.sub-tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.sub-tab').forEach(x => x.classList.toggle('active', x === t));
+  document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === 'sub-' + t.dataset.sub));
+  currentSub = t.dataset.sub;
+  refreshSub(currentSub);
+}));
+
+/* =========================================================
+   #25 CERTIFICATES
+========================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('certStatus'));
+  const prog = progressFn($('certProgress'));
+  const st = { logo: null, tpl: null, tplSize: null, view: 0, pos: { builtin: { name: [0.5, 0.505], l2: [0.5, 0.655] }, custom: { name: [0.5, 0.5], l2: [0.5, 0.6] } } };
+  $('certDate').value = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  function rows(){
+    return $('certNames').value.replace(/\r/g, '').split('\n')
+      .map(l => l.split('\t').map(c => c.trim()))
+      .filter(r => r[0] && !/^(name|names|student|student name|naam)$/i.test(r[0]));
+  }
+  const mode = () => (getRadio('certMode', 'builtin') === 'custom' && st.tpl) ? 'custom' : 'builtin';
+  const size = () => mode() === 'custom' ? st.tplSize : [841.89, 595.28];
+
+  function paintBuiltin(ctx, W, H, row){
+    const t = themeOf('certTheme');
+    ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, W, H);
+    // soft corner washes
+    const g1 = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.45); g1.addColorStop(0, t.soft); g1.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+    const g2 = ctx.createRadialGradient(W, H, 0, W, H, W * 0.45); g2.addColorStop(0, t.soft); g2.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    // frame
+    ctx.strokeStyle = t.c; ctx.lineWidth = 7; ctx.strokeRect(22, 22, W - 44, H - 44);
+    ctx.lineWidth = 1.2; ctx.strokeRect(36, 36, W - 72, H - 72);
+    // corner diamonds
+    ctx.fillStyle = t.c;
+    [[36, 36], [W - 36, 36], [36, H - 36], [W - 36, H - 36]].forEach(([x, y]) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+    });
+    let top = 92;
+    if(st.logo){ const lh = 54; drawFit(ctx, st.logo, W / 2 - 80, 58, 160, lh); top = 58 + lh + 34; }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = t.c;
+    const head = $('certHeading').value.trim();
+    ctx.font = fnt(700, fitSize(ctx, head, 700, 'display', 38, W * 0.75), 'display');
+    ctx.fillText(head, W / 2, top + 14);
+    ctx.fillRect(W / 2 - 46, top + 32, 92, 2);
+    ctx.fillStyle = '#5a5570';
+    const pres = $('certPresented').value.trim();
+    ctx.font = fnt(400, fitSize(ctx, pres, 400, 'sans', 15, W * 0.7), 'sans');
+    ctx.fillText(pres, W / 2, H * 0.395);
+    // line under the name
+    ctx.fillStyle = '#d8d3e6'; ctx.fillRect(W * 0.26, H * 0.545, W * 0.48, 1);
+    ctx.fillStyle = '#5a5570';
+    const bodyT = $('certBody').value.trim();
+    ctx.font = fnt(400, fitSize(ctx, bodyT, 400, 'sans', 15, W * 0.7), 'sans');
+    ctx.fillText(bodyT, W / 2, H * 0.6);
+    const course = $('certCourse').value.trim();
+    if(course && !row[1]){
+      ctx.fillStyle = '#1b1640';
+      ctx.font = fnt(700, fitSize(ctx, course, 700, 'display', 24, W * 0.7), 'display');
+      ctx.fillText(course, W / 2, H * 0.6 + 34);
+    }
+    // footer: date left, institute middle, signature right
+    const fy = H - 92;
+    ctx.fillStyle = '#b9b3cc';
+    ctx.fillRect(110, fy, 170, 1); ctx.fillRect(W - 280, fy, 170, 1);
+    ctx.fillStyle = '#1b1640'; ctx.font = fnt(600, 13, 'sans');
+    ctx.fillText(ellipsize(ctx, $('certDate').value.trim(), 170), 195, fy - 10);
+    ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 11, 'sans');
+    ctx.fillText('Date', 195, fy + 16);
+    ctx.fillText(ellipsize(ctx, $('certSign').value.trim(), 170), W - 195, fy + 16);
+    const org = $('certOrg').value.trim();
+    if(org){
+      ctx.fillStyle = t.c;
+      ctx.font = fnt(700, fitSize(ctx, org, 700, 'display', 17, W * 0.3), 'display');
+      ctx.fillText(org, W / 2, fy + 6);
+    }
+    // seal
+    const sx = W / 2, sy = fy - 46;
+    ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fillStyle = t.c; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 17, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = fnt(700, 15, 'display'); ctx.fillText('★', sx, sy + 5.5);
+  }
+  function paintCert(ctx, row){
+    const [W, H] = size();
+    const m = mode();
+    if(m === 'custom') ctx.drawImage(st.tpl, 0, 0, W, H); else paintBuiltin(ctx, W, H, row);
+    const pos = st.pos[m];
+    const fam = getRadio('certFont', 'script');
+    const base = H * (fam === 'script' ? 0.105 : 0.075) * num($('certNameSize').value) / 100;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = $('certNameColor').value;
+    const name = row[0] || 'Student Name';
+    ctx.font = fnt(fam === 'sans' ? 700 : (fam === 'display' ? 700 : 400), fitSize(ctx, name, fam === 'script' ? 400 : 700, fam, base, W * 0.72), fam);
+    ctx.fillText(name, pos.name[0] * W, pos.name[1] * H);
+    if(row[1]){
+      ctx.fillStyle = $('certL2Color').value;
+      const s2 = H * 0.034 * num($('certL2Size').value) / 100;
+      ctx.font = fnt(600, fitSize(ctx, row[1], 600, 'sans', s2, W * 0.7), 'sans');
+      ctx.fillText(row[1], pos.l2[0] * W, pos.l2[1] * H);
+    }
+    ctx.textAlign = 'left';
+  }
+  const pageFor = (row, k) => ({ size: size(), k, name: row[0] ? 'certificate-' + row[0] : null, paint: (ctx) => paintCert(ctx, row) });
+  const canvas = $('certPreview');
+  const pv = makePreview(canvas, async () => {
+    const list = rows();
+    const row = list.length ? list[Math.min(st.view, list.length - 1)] : ['Riya Patel'];
+    return [pageFor(row)];
+  });
+  function sync(){
+    const list = rows();
+    if(st.view >= list.length) st.view = Math.max(0, list.length - 1);
+    $('certNameCount').textContent = `${list.length} name${list.length === 1 ? '' : 's'}`;
+    $('certCount').textContent = list.length ? `${st.view + 1} of ${list.length}` : 'Sample';
+    $('certLine2Opts').hidden = !list.some(r => r[1]);
+    const custom = getRadio('certMode', 'builtin') === 'custom';
+    $('certBuiltin').hidden = custom; $('certCustom').hidden = !custom;
+    $('certNameSizeOut').textContent = $('certNameSize').value + '%';
+    $('certL2SizeOut').textContent = $('certL2Size').value + '%';
+    $('certDownload').textContent = list.length > 1 ? `Make ${list.length} certificates` : 'Make certificate';
+    pv.render();
+  }
+  subRefresh.cert = sync;
+  onAny(['certNames', 'certHeading', 'certPresented', 'certBody', 'certCourse', 'certOrg', 'certDate', 'certSign', 'certNameSize', 'certNameColor', 'certL2Size', 'certL2Color'], sync);
+  onRadios(['certMode', 'certTheme', 'certFont'], sync);
+  $('certPrev').addEventListener('click', () => { st.view = Math.max(0, st.view - 1); sync(); });
+  $('certNext').addEventListener('click', () => { st.view = Math.min(rows().length - 1, st.view + 1); sync(); });
+
+  fileButton('certImportBtn', 'certFile', async ([f]) => {
+    try{
+      const data = await readTableFile(f);
+      const { map, body } = mapColumns(data, { name: /name|naam|student/, l2: /course|grade|class|date|batch|line ?2/ });
+      $('certNames').value = body.map(r => [r[map.name] || '', map.l2 != null ? (r[map.l2] || '') : (r[1] || '')].filter((c, i) => i === 0 || c).join('\t')).filter(Boolean).join('\n');
+      status(`Imported ${body.length} rows from ${f.name}.`);
+      sync();
+    }catch(err){ console.error(err); status('Couldn\'t read that file. Save it as CSV and try again.', true); }
+  });
+  fileButton('certLogoBtn', 'certLogoFile', async ([f]) => { st.logo = (await imageFromFile(f)).img; $('certLogoRemove').hidden = false; sync(); });
+  $('certLogoRemove').addEventListener('click', () => { st.logo = null; $('certLogoRemove').hidden = true; sync(); });
+  fileButton('certTplBtn', 'certTplFile', async ([f]) => {
+    try{
+      $('certTplNote').textContent = 'Reading your design…';
+      if(f.type === 'application/pdf' || /\.pdf$/i.test(f.name)){
+        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+        const page = await doc.getPage(1);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: Math.min(3, 3300 / Math.max(base.width, base.height)) });
+        const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        st.tpl = c; st.tplSize = [base.width, base.height];
+        doc.destroy();
+      } else {
+        const { img } = await imageFromFile(f);
+        st.tpl = img;
+        const sc = 0.75 * Math.min(1, 3300 / Math.max(img.naturalWidth, img.naturalHeight));
+        st.tplSize = [img.naturalWidth * sc, img.naturalHeight * sc];
+      }
+      $('certTplNote').textContent = `${f.name}. Drag the name on the preview to place it.`;
+      setRadio('certMode', 'custom');
+      sync();
+    }catch(err){ console.error(err); $('certTplNote').textContent = 'Couldn\'t read that design. Try a JPG or PNG.'; }
+  });
+
+  // drag the name (or line 2) on the preview
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const fx = (e.clientX - rect.left) / rect.width, fy = (e.clientY - rect.top) / rect.height;
+    const pos = st.pos[mode()];
+    const hasL2 = rows().some(r => r[1]);
+    const d = (p) => Math.hypot(p[0] - fx, (p[1] - fy) * 1.6);
+    const key = hasL2 && d(pos.l2) < d(pos.name) ? 'l2' : 'name';
+    const start = [fx, fy], orig = pos[key].slice();
+    canvas.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const nx = (ev.clientX - rect.left) / rect.width, ny = (ev.clientY - rect.top) / rect.height;
+      pos[key] = [Math.max(0.05, Math.min(0.95, orig[0] + nx - start[0])), Math.max(0.05, Math.min(0.98, orig[1] + ny - start[1]))];
+      pv.now();
+    };
+    const up = () => { canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); };
+    canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  });
+
+  $('certDownload').addEventListener('click', async () => {
+    const list = rows();
+    if(!list.length){ status('Add at least one name first.', true); $('certNames').focus(); return; }
+    const btn = $('certDownload'); btn.disabled = true; prog.start();
+    const out = getRadio('certOut', 'pdf');
+    const base = $('certOutName').value.trim() || 'certificates';
+    status(`Making ${list.length} certificate${list.length === 1 ? '' : 's'}…`);
+    try{
+      await ensureFonts();
+      const kNatural = mode() === 'custom' ? (st.tpl.naturalWidth || st.tpl.width) / st.tplSize[0] : null;
+      const pages = list.map(r => pageFor(r, kNatural || undefined));
+      const r = await exportPages({
+        pages, baseName: base, dpi: 200,
+        format: out === 'each' ? 'pdf' : out, separate: out === 'each',
+        onProgress: (d, t) => { prog.set(d, t); status(`Making certificates… ${d} of ${t}`); }
+      });
+      status(savedLabel(r));
+      offerShare($('certShare'), r.files, base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the certificates. Try again.', true); }
+    finally{ btn.disabled = false; prog.done(); }
+  });
+  $('certShare').addEventListener('click', () => shareFrom($('certShare'), status));
+  sync();
+})();
+
+/* =========================================================
+   #26 + #27 CATALOG WITH WHATSAPP QR
+========================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('catStatus'));
+  const prog = progressFn($('catProgress'));
+  const list = $('catList');
+  let products = [];
+  let coverLogo = null;
+
+  const codeFromName = (n) => n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+  function opts(){
+    const wa = waNumber($('catWa').value);
+    return {
+      title: $('catTitle').value.trim(), brand: $('catBrand').value.trim(),
+      per: parseInt(getRadio('catPer', '4'), 10), theme: themeOf('catTheme'),
+      cur: $('catCur').value.trim(), cover: $('catCover').checked,
+      wa, qr: wa ? getRadio('catQr', 'each') : 'off', msg: $('catMsg').value
+    };
+  }
+  const fillMsg = (tpl, p, cur) => tpl.replace(/\{code\}/gi, p.code || '').replace(/\{name\}/gi, p.name || '').replace(/\{price\}/gi, priceText(p.price, cur)).replace(/\s+/g, ' ').trim();
+  const GRID = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3] };
+
+  async function buildPages(forExport){
+    const o = opts();
+    const [W, H] = PT_SIZES.a4;
+    const pages = [];
+    const t = o.theme;
+    const header = (ctx) => {
+      ctx.fillStyle = t.c; ctx.fillRect(0, 0, W, 6);
+      ctx.textAlign = 'left'; ctx.fillStyle = t.c; ctx.font = fnt(700, 15, 'display');
+      ctx.fillText(ellipsize(ctx, o.brand || o.title || 'Catalog', W * 0.45), 36, 44);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 11, 'sans');
+      if(o.brand && o.title) ctx.fillText(ellipsize(ctx, o.title, W * 0.45), W - 36, 44);
+      ctx.fillStyle = '#e6e2f0'; ctx.fillRect(36, 58, W - 72, 1);
+      ctx.textAlign = 'left';
+    };
+    const footer = (ctx, n, total) => {
+      ctx.fillStyle = '#e6e2f0'; ctx.fillRect(36, H - 44, W - 72, 1);
+      ctx.font = fnt(400, 10, 'sans'); ctx.fillStyle = '#7a7699';
+      ctx.textAlign = 'left';
+      if(o.wa) ctx.fillText(`WhatsApp ${prettyPhone(o.wa)}`, 36, H - 26);
+      ctx.textAlign = 'right'; ctx.fillText(`${n} / ${total}`, W - 36, H - 26);
+      ctx.textAlign = 'left';
+    };
+    const perPage = o.per;
+    const chunks = [];
+    for(let i = 0; i < Math.max(1, products.length); i += perPage) chunks.push(products.slice(i, i + perPage));
+    const total = chunks.length + (o.cover ? 1 : 0);
+    if(o.cover){
+      const qr = o.wa && o.qr !== 'off' ? await getQR(waLink(o.wa, o.msg.includes('{') ? 'Hi, I saw your catalog' : o.msg)) : null;
+      pages.push({
+        size: [W, H],
+        links: o.wa ? [{ x: W / 2 - 90, y: H * 0.7 - 14, w: 180, h: 190, url: waLink(o.wa, 'Hi, I saw your catalog') }] : [],
+        paint: async (ctx) => {
+          const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, t.soft); g.addColorStop(1, '#ffffff');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = t.c; ctx.fillRect(0, 0, W, 10); ctx.fillRect(0, H - 10, W, 10);
+          // a mosaic of the first photos
+          const pics = products.slice(0, 4);
+          const mx = 60, my = 90, mw = W - 120, mh = H * 0.32;
+          if(pics.length){
+            const cols = pics.length === 1 ? 1 : 2, rowsN = pics.length > 2 ? 2 : 1;
+            const gw = (mw - (cols - 1) * 10) / cols, gh = (mh - (rowsN - 1) * 10) / rowsN;
+            pics.forEach((p, i) => {
+              const x = mx + (i % cols) * (gw + 10), y = my + Math.floor(i / cols) * (gh + 10);
+              ctx.save(); rr(ctx, x, y, gw, gh, 12); ctx.clip(); drawFit(ctx, p.img, x, y, gw, gh, 'cover'); ctx.restore();
+            });
+          }
+          ctx.textAlign = 'center';
+          let y = my + mh + 66;
+          ctx.fillStyle = '#1b1640';
+          const title = o.title || 'Our Collection';
+          ctx.font = fnt(700, fitSize(ctx, title, 700, 'display', 40, W - 100), 'display');
+          wrapLines(ctx, title, W - 100).slice(0, 2).forEach(l => { ctx.fillText(l, W / 2, y); y += 46; });
+          if(o.brand){ ctx.fillStyle = t.c; ctx.font = fnt(600, 17, 'sans'); ctx.fillText(o.brand, W / 2, y + 4); y += 30; }
+          ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 12, 'sans');
+          ctx.fillText(`${products.length} design${products.length === 1 ? '' : 's'}`, W / 2, y + 6);
+          if(qr){
+            const qs = 118, qx = W / 2 - qs / 2, qy = H * 0.7;
+            ctx.fillStyle = '#ffffff'; rr(ctx, qx - 12, qy - 12, qs + 24, qs + 64, 14); ctx.fill();
+            drawQR(ctx, qr, qx, qy, qs, '#1b1640');
+            ctx.fillStyle = '#1b1640'; ctx.font = fnt(600, 12, 'sans');
+            ctx.fillText('Scan to order on WhatsApp', W / 2, qy + qs + 20);
+            ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 11, 'sans');
+            ctx.fillText(prettyPhone(o.wa), W / 2, qy + qs + 36);
+          } else if(o.wa){
+            ctx.fillStyle = '#1b1640'; ctx.font = fnt(600, 14, 'sans');
+            ctx.fillText(`WhatsApp ${prettyPhone(o.wa)}`, W / 2, H * 0.76);
+          }
+          ctx.textAlign = 'left';
+        }
+      });
+    }
+    // product pages
+    const [cols, rowsN] = GRID[perPage] || [2, 2];
+    const top = 74, bottom = H - 56, gap = 14, side = 36;
+    const cw = (W - side * 2 - gap * (cols - 1)) / cols;
+    const ch = (bottom - top - gap * (rowsN - 1)) / rowsN;
+    for(let ci = 0; ci < chunks.length; ci++){
+      const chunk = chunks[ci];
+      const qrs = [];
+      for(const p of chunk) qrs.push(o.qr === 'each' ? await getQR(waLink(o.wa, fillMsg(o.msg, p, o.cur))) : null);
+      const links = [];
+      chunk.forEach((p, i) => {
+        if(!o.wa) return;
+        const x = side + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+        links.push({ x, y, w: cw, h: ch, url: waLink(o.wa, fillMsg(o.msg, p, o.cur)) });
+      });
+      const pageNo = ci + 1 + (o.cover ? 1 : 0);
+      pages.push({
+        size: [W, H], links,
+        paint: async (ctx) => {
+          header(ctx);
+          if(!chunk.length){
+            ctx.fillStyle = '#b4afc8'; ctx.font = fnt(400, 14, 'sans'); ctx.textAlign = 'center';
+            ctx.fillText('Add product photos to see them here', W / 2, H / 2); ctx.textAlign = 'left';
+          }
+          chunk.forEach((p, i) => {
+            const x = side + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+            ctx.fillStyle = '#faf9fd'; rr(ctx, x, y, cw, ch, 12); ctx.fill();
+            ctx.strokeStyle = '#ebe7f3'; ctx.lineWidth = 1; ctx.stroke();
+            const s = Math.min(cw, ch) / 250; // scale text with the card
+            const fs = Math.max(8.5, Math.min(15, 13 * s + 2));
+            const infoH = fs * 4.6;
+            const pad = 8;
+            const ix = x + pad, iy = y + pad, iw = cw - pad * 2, ih = ch - infoH - pad * 2;
+            ctx.save(); rr(ctx, ix, iy, iw, ih, 8); ctx.clip();
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(ix, iy, iw, ih);
+            drawFit(ctx, p.img, ix, iy, iw, ih, 'contain');
+            ctx.restore();
+            const qrS = qrs[i] ? Math.min(infoH - 6, cw * 0.28) : 0;
+            const tx = x + 12, tw = cw - 24 - (qrS ? qrS + 8 : 0);
+            let ty = y + ch - infoH + fs * 1.25;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, fs, 'sans');
+            ctx.fillText(ellipsize(ctx, p.name || p.code, tw), tx, ty);
+            ty += fs * 1.25;
+            ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, fs * 0.82, 'sans');
+            const meta = [p.name ? p.code : '', p.details].filter(Boolean).join(' · ');
+            if(meta) ctx.fillText(ellipsize(ctx, meta, tw), tx, ty);
+            ty += fs * 1.55;
+            const price = priceText(p.price, o.cur);
+            if(price){ ctx.fillStyle = t.c; ctx.font = fnt(700, fs * 1.2, 'sans'); ctx.fillText(ellipsize(ctx, price, tw), tx, ty); }
+            if(qrs[i]){
+              const qx = x + cw - qrS - 8, qy = y + ch - infoH + (infoH - qrS) / 2 - 2;
+              drawQR(ctx, qrs[i], qx, qy, qrS, '#1b1640', '#ffffff', 1);
+            }
+          });
+          footer(ctx, pageNo, total);
+        }
+      });
+    }
+    return pages;
+  }
+  const pv = makePreview($('catPreview'), () => buildPages(false));
+
+  function renderList(){
+    $('catTools').hidden = !products.length;
+    $('catImportNote').hidden = !products.length;
+    $('catDrop').classList.toggle('compact', products.length > 0);
+    $('catCount').textContent = `${products.length} product${products.length === 1 ? '' : 's'}`;
+    $('catDownload').disabled = !products.length;
+    list.innerHTML = products.length ? '<div class="prod-head"><span></span><span>Code</span><span>Name</span><span>Price</span><span>Size or details</span><span></span></div>' : '';
+    products.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'prod-row';
+      row.innerHTML = `<img alt=""><input class="text-input" data-k="code" placeholder="Code" aria-label="Code"><input class="text-input" data-k="name" placeholder="Name" aria-label="Name"><input class="text-input" data-k="price" placeholder="Price" inputmode="decimal" aria-label="Price"><input class="text-input" data-k="details" placeholder="e.g. Free size, silk" aria-label="Details"><button type="button" class="icon-btn rt-del" aria-label="Remove">${ICONS.close}</button>`;
+      row.querySelector('img').src = p.url;
+      row.querySelectorAll('input').forEach(inp => {
+        inp.value = p[inp.dataset.k] || '';
+        inp.addEventListener('input', () => { p[inp.dataset.k] = inp.value; pv.render(); });
+      });
+      row.querySelector('button').addEventListener('click', () => { URL.revokeObjectURL(p.url); products.splice(i, 1); renderList(); });
+      list.appendChild(row);
+    });
+    pv.render();
+  }
+  async function addPhotos(files){
+    const imgs = [...files].filter(f => /^image\//.test(f.type) || isHeic(f));
+    if(!imgs.length){ status('Those aren\'t photos. Add JPG, PNG, WebP or HEIC.', true); return; }
+    status(`Adding ${imgs.length} photo${imgs.length === 1 ? '' : 's'}…`);
+    let failed = 0;
+    for(const f of imgs){
+      try{
+        const { img, url } = await imageFromFile(f);
+        products.push({ img, url, code: codeFromName(f.name), name: '', price: '', details: '' });
+      }catch(err){ failed++; }
+    }
+    status(failed ? `${failed} photo${failed === 1 ? '' : 's'} couldn't be read.` : '', !!failed);
+    renderList();
+  }
+  const drop = $('catDrop'), input = $('catFile');
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addPhotos(f); });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', (e) => addPhotos(e.dataTransfer.files));
+  $('catClear').addEventListener('click', () => { products.forEach(p => URL.revokeObjectURL(p.url)); products = []; renderList(); status(''); });
+
+  fileButton('catImportBtn', 'catDataFile', async ([f]) => {
+    try{
+      const data = await readTableFile(f);
+      const { map, body } = mapColumns(data, { code: /code|sku|^id$|design ?no|item ?no/, name: /name|title|design$|item$|product/, price: /price|rate|mrp|amount|₹/, details: /size|detail|desc|fabric|note/ });
+      const byCode = new Map(products.map(p => [String(p.code).toLowerCase(), p]));
+      let matched = 0;
+      body.forEach((r, i) => {
+        const code = (r[map.code] || '').trim();
+        let p = code && byCode.get(code.toLowerCase());
+        if(!p && products[i] && !body.some(x => byCode.has(String(x[map.code] || '').toLowerCase()))) p = products[i];
+        if(!p) return;
+        matched++;
+        if(code) p.code = code;
+        if(map.name != null && r[map.name]) p.name = r[map.name];
+        if(map.price != null && r[map.price]) p.price = r[map.price];
+        if(map.details != null && r[map.details]) p.details = r[map.details];
+      });
+      status(matched ? `Filled details for ${matched} of ${products.length} products.` : 'No rows matched your photos. Check that the codes match the photo file names.', !matched);
+      renderList();
+    }catch(err){ console.error(err); status('Couldn\'t read that file. Save it as CSV and try again.', true); }
+  });
+
+  function syncOpts(){
+    const o = opts();
+    $('catWaSum').textContent = o.wa ? (o.qr === 'off' ? 'Link only' : 'On') : 'Off';
+    $('catWaSum').classList.toggle('on', !!o.wa);
+    pv.render();
+  }
+  onAny(['catTitle', 'catBrand', 'catCur', 'catCover', 'catWa', 'catMsg'], syncOpts);
+  onRadios(['catPer', 'catTheme', 'catQr'], syncOpts);
+  subRefresh.catalog = syncOpts;
+
+  $('catDownload').addEventListener('click', async () => {
+    if(!products.length) return;
+    const btn = $('catDownload'); btn.disabled = true; prog.start(); status('Making your catalog…');
+    const base = $('catOutName').value.trim() || sanitizeFilename($('catTitle').value.trim()) || 'catalog';
+    try{
+      await ensureFonts();
+      const pages = await buildPages(true);
+      const r = await exportPages({ pages, baseName: base, format: getRadio('catFormat', 'pdf'), dpi: 200,
+        onProgress: (d, t) => { prog.set(d, t); status(`Making your catalog… page ${d} of ${t}`); } });
+      status(savedLabel(r));
+      offerShare($('catShare'), r.files, base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the catalog. Try again.', true); }
+    finally{ btn.disabled = false; prog.done(); }
+  });
+  $('catShare').addEventListener('click', () => shareFrom($('catShare'), status));
+  renderList();
+})();
+
+/* =========================================================
+   rows editor for invoices and price lists
+========================================================= */
+function rowsEditor(el, cols, rows, onChange, template){
+  function render(){
+    el.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'rt-row rt-head';
+    head.style.gridTemplateColumns = template;
+    head.innerHTML = cols.map(c => `<span${c.right ? ' style="text-align:right"' : ''}>${c.label}</span>`).join('') + '<span></span>';
+    el.appendChild(head);
+    rows.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'rt-row' + (r.head ? ' is-heading' : '');
+      row.style.gridTemplateColumns = template;
+      if(r.head){
+        row.innerHTML = `<input class="text-input" style="grid-column:1 / ${cols.length + 1}" placeholder="Section heading" aria-label="Section heading">`;
+        const inp = row.querySelector('input'); inp.value = r.name || '';
+        inp.addEventListener('input', () => { r.name = inp.value; onChange(); });
+      } else {
+        cols.forEach(c => {
+          if(c.calc){
+            const s = document.createElement('span'); s.className = 'rt-calc'; s.dataset.calc = c.key; s.textContent = c.calc(r);
+            row.appendChild(s); return;
+          }
+          const inp = document.createElement('input');
+          inp.className = 'text-input'; inp.placeholder = c.placeholder || ''; inp.setAttribute('aria-label', c.label);
+          if(c.num){ inp.inputMode = 'decimal'; inp.style.textAlign = 'right'; }
+          inp.value = r[c.key] == null ? '' : r[c.key];
+          inp.addEventListener('input', () => {
+            r[c.key] = inp.value;
+            row.querySelectorAll('[data-calc]').forEach(s => { s.textContent = cols.find(x => x.key === s.dataset.calc).calc(r); });
+            onChange();
+          });
+          row.appendChild(inp);
+        });
+      }
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'icon-btn rt-del'; del.setAttribute('aria-label', 'Remove row'); del.innerHTML = ICONS.close;
+      del.addEventListener('click', () => { rows.splice(i, 1); render(); onChange(); });
+      row.appendChild(del);
+      el.appendChild(row);
+    });
+  }
+  render();
+  return { render, add(r){ rows.push(r); render(); onChange(); const ins = el.querySelectorAll('.rt-row:last-child input'); if(ins[0]) ins[0].focus(); } };
+}
+
+/* =========================================================
+   #28a INVOICE / ESTIMATE / RECEIPT
+========================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('invStatus'));
+  const KEY = 'pageBinder.invoice';
+  const saved = (() => { try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } })();
+  const BIZ = ['invBiz', 'invBizPhone', 'invBizAddr', 'invGst', 'invUpi'];
+  BIZ.forEach(id => { if(saved[id]) $(id).value = saved[id]; });
+  let logo = null;
+  if(saved.logo) loadImg(saved.logo).then(i => { logo = i; $('invLogoRemove').hidden = false; pv.render(); }).catch(() => {});
+  const nextNo = () => { const n = saved.next || 1; return `INV-${String(n).padStart(4, '0')}`; };
+  $('invNo').value = nextNo();
+  $('invDate').value = today();
+  const items = [{ desc: '', qty: '1', rate: '' }];
+  const lineAmt = (r) => num(r.qty || 1) * num(r.rate);
+  function persist(){
+    BIZ.forEach(id => { saved[id] = $(id).value; });
+    try{ localStorage.setItem(KEY, JSON.stringify(saved)); }catch(e){}
+  }
+  function totals(){
+    const sub = items.reduce((s, r) => s + lineAmt(r), 0);
+    const disc = Math.min(sub, num($('invDisc').value));
+    const taxPct = num($('invTax').value);
+    const tax = (sub - disc) * taxPct / 100;
+    const ship = num($('invShip').value);
+    return { sub, disc, taxPct, tax, ship, total: Math.round((sub - disc + tax + ship) * 100) / 100 };
+  }
+  function syncTotals(){
+    const t = totals();
+    const rowsHtml = [['Subtotal', money(t.sub, '₹', 2)]];
+    if(t.disc) rowsHtml.push(['Discount', '−' + money(t.disc, '₹', 2)]);
+    if(t.taxPct) rowsHtml.push([`GST ${t.taxPct}%`, money(t.tax, '₹', 2)]);
+    if(t.ship) rowsHtml.push(['Delivery', money(t.ship, '₹', 2)]);
+    $('invTotals').innerHTML = rowsHtml.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('') + `<b>Total</b><b style="text-align:right">${money(t.total, '₹', 2)}</b>`;
+  }
+  function upiLink(total){
+    const id = $('invUpi').value.trim();
+    if(!id || !/@/.test(id)) return '';
+    const p = new URLSearchParams({ pa: id, pn: $('invBiz').value.trim() || 'Payee', am: total.toFixed(2), cu: 'INR', tn: `${getRadio('invType', 'Invoice')} ${$('invNo').value.trim()}` });
+    return 'upi://pay?' + p.toString().replace(/\+/g, '%20');
+  }
+
+  async function buildPages(){
+    const [W, H] = PT_SIZES.a4;
+    const th = themeOf('invTheme');
+    const type = getRadio('invType', 'Invoice');
+    const t = totals();
+    const upi = $('invQr').checked ? upiLink(t.total) : '';
+    const qr = upi ? await getQR(upi) : null;
+    const lines = items.filter(r => r.desc || num(r.rate));
+    const rowH = 26, M = 40;
+    const firstTop = 286, laterTop = 96, end = H - 60, totalsH = 236;
+    // split rows over pages, keeping room for the totals on the last one
+    const chunks = []; let rest = lines.slice(); let first = true;
+    while(true){
+      const top = first ? firstTop : laterTop;
+      const cap = Math.floor((end - top) / rowH);
+      const capT = Math.floor((end - top - totalsH) / rowH);
+      if(rest.length <= capT){ chunks.push({ rows: rest, totals: true, top }); break; }
+      const take = Math.min(cap, rest.length);
+      chunks.push({ rows: rest.slice(0, take), totals: false, top });
+      rest = rest.slice(take);
+      first = false;
+      if(!rest.length){ chunks.push({ rows: [], totals: true, top: laterTop }); break; }
+    }
+    let serial = 0;
+    return chunks.map((ch, pi) => {
+      const startSerial = serial; serial += ch.rows.length;
+      return { size: [W, H], paint: async (ctx) => {
+        ctx.fillStyle = th.c; ctx.fillRect(0, 0, W, 8);
+        ctx.textAlign = 'left';
+        if(pi === 0){
+          let bx = M;
+          if(logo){ drawFit(ctx, logo, M, 34, 64, 64); bx = M + 76; }
+          ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, fitSize(ctx, $('invBiz').value.trim() || 'Your business', 700, 'sans', 18, 280), 'sans');
+          ctx.fillText($('invBiz').value.trim() || 'Your business', bx, 52);
+          ctx.font = fnt(400, 9.5, 'sans'); ctx.fillStyle = '#5a5570';
+          let y = 68;
+          const bizLines = [...$('invBizAddr').value.split('\n'), $('invBizPhone').value.trim() ? 'Phone ' + $('invBizPhone').value.trim() : '', $('invGst').value.trim() ? 'GSTIN ' + $('invGst').value.trim() : ''].map(s => s.trim()).filter(Boolean);
+          bizLines.slice(0, 5).forEach(l => { ctx.fillText(ellipsize(ctx, l, 270), bx, y); y += 13; });
+          ctx.textAlign = 'right';
+          ctx.fillStyle = th.c; ctx.font = fnt(700, 30, 'display'); ctx.fillText(type.toUpperCase(), W - M, 60);
+          ctx.fillStyle = '#5a5570'; ctx.font = fnt(400, 10, 'sans');
+          ctx.fillText(`No. ${$('invNo').value.trim()}`, W - M, 80);
+          ctx.fillText(`Date ${prettyDate($('invDate').value)}`, W - M, 94);
+          // bill to
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.soft; rr(ctx, M, 150, W - M * 2, 100, 10); ctx.fill();
+          ctx.fillStyle = th.c; ctx.font = fnt(700, 9, 'sans'); ctx.fillText(type === 'Receipt' ? 'RECEIVED FROM' : 'BILL TO', M + 16, 172);
+          ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, 14, 'sans');
+          ctx.fillText(ellipsize(ctx, $('invCust').value.trim() || 'Customer name', 300), M + 16, 192);
+          ctx.font = fnt(400, 9.5, 'sans'); ctx.fillStyle = '#5a5570';
+          y = 208;
+          [...$('invCustAddr').value.split('\n'), $('invCustPhone').value.trim() ? 'Phone ' + $('invCustPhone').value.trim() : ''].map(s => s.trim()).filter(Boolean).slice(0, 3)
+            .forEach(l => { ctx.fillText(ellipsize(ctx, l, 330), M + 16, y); y += 13; });
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 9, 'sans'); ctx.fillText(type === 'Estimate' ? 'ESTIMATED TOTAL' : 'TOTAL', W - M - 16, 186);
+          ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, 22, 'sans'); ctx.fillText(money(t.total, '₹', 2), W - M - 16, 214);
+        } else {
+          ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, 13, 'sans');
+          ctx.fillText(`${type} ${$('invNo').value.trim()} (continued)`, M, 60);
+        }
+        // table
+        const cx = { n: M + 10, d: M + 36, q: W - M - 190, r: W - M - 100, a: W - M - 10 };
+        let y = ch.top;
+        if(ch.rows.length || pi === 0){
+          ctx.fillStyle = th.c; rr(ctx, M, y - 18, W - M * 2, 26, 6); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = fnt(700, 9, 'sans');
+          ctx.textAlign = 'left'; ctx.fillText('#', cx.n, y - 1); ctx.fillText('ITEM', cx.d, y - 1);
+          ctx.textAlign = 'right'; ctx.fillText('QTY', cx.q, y - 1); ctx.fillText('RATE', cx.r, y - 1); ctx.fillText('AMOUNT', cx.a, y - 1);
+          y += 8;
+        }
+        ch.rows.forEach((r, i) => {
+          if(i % 2 === 1){ ctx.fillStyle = '#f7f6fb'; ctx.fillRect(M, y, W - M * 2, rowH); }
+          const by = y + rowH / 2 + 3.5;
+          ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 10, 'sans'); ctx.textAlign = 'left';
+          ctx.fillText(String(startSerial + i + 1), cx.n, by);
+          ctx.fillStyle = '#1b1640'; ctx.fillText(ellipsize(ctx, r.desc, cx.q - cx.d - 50), cx.d, by);
+          ctx.textAlign = 'right';
+          ctx.fillText(String(num(r.qty || 1)), cx.q, by);
+          ctx.fillText(money(num(r.rate), '₹', 2), cx.r, by);
+          ctx.font = fnt(600, 10, 'sans'); ctx.fillText(money(lineAmt(r), '₹', 2), cx.a, by);
+          y += rowH;
+        });
+        if(!lines.length && pi === 0){
+          ctx.fillStyle = '#b4afc8'; ctx.font = fnt(400, 10, 'sans'); ctx.textAlign = 'left';
+          ctx.fillText('Add items on the left', cx.d, y + 17); y += rowH;
+        }
+        ctx.fillStyle = '#e6e2f0'; ctx.fillRect(M, y + 2, W - M * 2, 1);
+        if(ch.totals){
+          let ty = y + 26;
+          const lx = W - M - 200;
+          const tl = [['Subtotal', money(t.sub, '₹', 2)]];
+          if(t.disc) tl.push(['Discount', '−' + money(t.disc, '₹', 2)]);
+          if(t.taxPct){ tl.push([`CGST ${t.taxPct / 2}%`, money(t.tax / 2, '₹', 2)]); tl.push([`SGST ${t.taxPct / 2}%`, money(t.tax / 2, '₹', 2)]); }
+          if(t.ship) tl.push(['Delivery', money(t.ship, '₹', 2)]);
+          ctx.font = fnt(400, 10, 'sans');
+          tl.forEach(([a, b]) => { ctx.fillStyle = '#5a5570'; ctx.textAlign = 'left'; ctx.fillText(a, lx, ty); ctx.textAlign = 'right'; ctx.fillStyle = '#1b1640'; ctx.fillText(b, W - M - 10, ty); ty += 16; });
+          ctx.fillStyle = th.c; rr(ctx, lx - 10, ty - 6, W - M - lx + 10, 32, 8); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = fnt(700, 12, 'sans'); ctx.textAlign = 'left'; ctx.fillText('Total', lx, ty + 15);
+          ctx.textAlign = 'right'; ctx.fillText(money(t.total, '₹', 2), W - M - 10, ty + 15);
+          ty += 44;
+          ctx.textAlign = 'right'; ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 8.5, 'sans');
+          wrapLines(ctx, wordsIndian(t.total), 260).forEach(l => { ctx.fillText(l, W - M - 10, ty); ty += 11; });
+          // left column: UPI QR and notes
+          ctx.textAlign = 'left';
+          let ly = y + 20;
+          if(qr){
+            const qs = 92;
+            drawQR(ctx, qr, M, ly, qs, '#1b1640');
+            ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, 10, 'sans'); ctx.fillText('Scan to pay with UPI', M + qs + 12, ly + 30);
+            ctx.fillStyle = '#5a5570'; ctx.font = fnt(400, 9, 'sans');
+            ctx.fillText(ellipsize(ctx, $('invUpi').value.trim(), 150), M + qs + 12, ly + 45);
+            ctx.fillText(money(t.total, '₹', 2), M + qs + 12, ly + 59);
+            ly += qs + 18;
+          }
+          const notes = $('invNotes').value.trim();
+          if(notes){
+            ctx.fillStyle = th.c; ctx.font = fnt(700, 9, 'sans'); ctx.fillText('NOTES', M, ly); ly += 14;
+            ctx.fillStyle = '#5a5570'; ctx.font = fnt(400, 9.5, 'sans');
+            wrapLines(ctx, notes, 250).slice(0, 6).forEach(l => { ctx.fillText(l, M, ly); ly += 13; });
+          }
+        }
+        // footer
+        ctx.fillStyle = '#e6e2f0'; ctx.fillRect(M, H - 44, W - M * 2, 1);
+        ctx.fillStyle = '#9a96b4'; ctx.font = fnt(400, 8.5, 'sans'); ctx.textAlign = 'left';
+        ctx.fillText(type === 'Estimate' ? 'This is an estimate, not a bill.' : 'Thank you for your business.', M, H - 28);
+        ctx.textAlign = 'right'; ctx.fillText(`Page ${pi + 1} of ${chunks.length}`, W - M, H - 28);
+        ctx.textAlign = 'left';
+      } };
+    });
+  }
+  const pv = makePreview($('invPreview'), buildPages);
+  const editor = rowsEditor($('invItems'), [
+    { key: 'desc', label: 'Item', placeholder: 'e.g. Blouse stitching' },
+    { key: 'qty', label: 'Qty', num: true, right: true },
+    { key: 'rate', label: 'Rate ₹', num: true, right: true },
+    { key: 'amt', label: 'Amount', right: true, calc: (r) => money(lineAmt(r), '₹', 2) }
+  ], items, () => { syncTotals(); pv.render(); }, 'minmax(0,3fr) 64px 96px 100px 30px');
+  $('invAddRow').addEventListener('click', () => editor.add({ desc: '', qty: '1', rate: '' }));
+  function sync(){ syncTotals(); pv.render(); }
+  onAny(['invCust', 'invCustPhone', 'invCustAddr', 'invNo', 'invDate', 'invDisc', 'invTax', 'invShip', 'invNotes', 'invQr'], sync);
+  onAny(BIZ, () => { persist(); sync(); });
+  onRadios(['invType', 'invTheme'], sync);
+  fileButton('invLogoBtn', 'invLogoFile', async ([f]) => {
+    const { img } = await imageFromFile(f);
+    logo = img; $('invLogoRemove').hidden = false;
+    // keep a small copy so the logo is remembered
+    const c = document.createElement('canvas'); const s = Math.min(1, 240 / Math.max(img.naturalWidth, img.naturalHeight));
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    saved.logo = c.toDataURL('image/png'); persist();
+    sync();
+  });
+  $('invLogoRemove').addEventListener('click', () => { logo = null; delete saved.logo; persist(); $('invLogoRemove').hidden = true; sync(); });
+  $('invNew').addEventListener('click', () => {
+    ['invCust', 'invCustPhone', 'invCustAddr', 'invNotes'].forEach(id => { $(id).value = ''; });
+    items.splice(0, items.length, { desc: '', qty: '1', rate: '' });
+    $('invNo').value = nextNo(); $('invDate').value = today();
+    editor.render(); sync(); status('');
+  });
+  subRefresh.invoice = sync;
+  $('invDownload').addEventListener('click', async () => {
+    const btn = $('invDownload'); btn.disabled = true; status('Making your file…');
+    const type = getRadio('invType', 'Invoice');
+    const base = $('invOutName').value.trim() || sanitizeFilename(`${type}-${$('invNo').value.trim() || 'new'}${$('invCust').value.trim() ? '-' + $('invCust').value.trim() : ''}`);
+    try{
+      await ensureFonts();
+      const r = await exportPages({ pages: await buildPages(), baseName: base, format: getRadio('invFormat', 'pdf'), dpi: 220, pdfImage: 'png' });
+      status(savedLabel(r));
+      offerShare($('invShare'), r.files, base);
+      // move the counter on when this number was the suggested one
+      const m = /^INV-(\d+)$/.exec($('invNo').value.trim());
+      if(type === 'Invoice' && m && parseInt(m[1], 10) >= (saved.next || 1)){ saved.next = parseInt(m[1], 10) + 1; persist(); }
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the file. Try again.', true); }
+    finally{ btn.disabled = false; }
+  });
+  $('invShare').addEventListener('click', () => shareFrom($('invShare'), status));
+  sync();
+})();
+
+/* =========================================================
+   #28b PRICE LIST
+========================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('plStatus'));
+  const items = [
+    { head: true, name: 'Blouse' },
+    { name: 'Simple blouse', details: 'With lining', price: '450' },
+    { name: 'Designer blouse', details: 'Princess cut, padded', price: '950' },
+    { head: true, name: 'Kurti and dress' },
+    { name: 'Kurti', details: 'Straight or A-line', price: '350' }
+  ];
+  async function buildPages(){
+    const [W, H] = PT_SIZES.a4;
+    const th = themeOf('plTheme');
+    const cur = $('plCur').value.trim();
+    const wa = waNumber($('plWa').value);
+    const qr = wa ? await getQR(waLink(wa, 'Hi, I saw your price list')) : null;
+    const M = 56;
+    const rows = items.filter(r => r.name || r.price);
+    const footerH = qr ? 150 : 70;
+    // paginate: headings 40pt, items 34pt (taller when they have details)
+    const hOf = (r) => r.head ? 42 : (r.details ? 38 : 28);
+    const chunks = []; let cur0 = []; let y = 0;
+    const topFirst = 190, topLater = 90;
+    let top = topFirst;
+    rows.forEach((r, i) => {
+      const h = hOf(r);
+      const isLastRow = i === rows.length - 1;
+      const limit = H - (isLastRow ? footerH : 70);
+      if(top + y + h > limit && cur0.length){ chunks.push({ rows: cur0, top }); cur0 = []; y = 0; top = topLater; }
+      cur0.push({ r, y }); y += h;
+    });
+    chunks.push({ rows: cur0, top });
+    const lastFits = !chunks.length || (chunks[chunks.length - 1].top + y) <= H - footerH;
+    if(!lastFits) chunks.push({ rows: [], top: topLater });
+    return chunks.map((ch, pi) => ({ size: [W, H], paint: async (ctx) => {
+      ctx.fillStyle = th.c; ctx.fillRect(0, 0, W, 8);
+      ctx.textAlign = 'center';
+      if(pi === 0){
+        const brand = $('plBrand').value.trim();
+        if(brand){ ctx.fillStyle = th.c; ctx.font = fnt(600, 12, 'sans'); ctx.fillText(brand.toUpperCase(), W / 2, 66); }
+        const title = $('plTitle').value.trim() || 'Price List';
+        ctx.fillStyle = '#1b1640'; ctx.font = fnt(700, fitSize(ctx, title, 700, 'display', 34, W - M * 2), 'display');
+        ctx.fillText(title, W / 2, 112);
+        const contact = $('plContact').value.trim();
+        if(contact){ ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 11, 'sans'); ctx.fillText(ellipsize(ctx, contact, W - M * 2), W / 2, 136); }
+        ctx.fillStyle = th.c; ctx.fillRect(W / 2 - 30, 152, 60, 2);
+      }
+      ctx.textAlign = 'left';
+      ch.rows.forEach(({ r, y }) => {
+        const by = ch.top + y;
+        if(r.head){
+          ctx.fillStyle = th.c; ctx.font = fnt(700, 15, 'display');
+          ctx.fillText(r.name, M, by + 24);
+          ctx.fillStyle = th.soft; ctx.fillRect(M, by + 31, W - M * 2, 2);
+          return;
+        }
+        ctx.fillStyle = '#1b1640'; ctx.font = fnt(600, 12, 'sans');
+        const price = priceText(r.price, cur);
+        const pw = (ctx.font = fnt(700, 12, 'sans'), ctx.measureText(price).width);
+        ctx.font = fnt(600, 12, 'sans');
+        const name = ellipsize(ctx, r.name, W - M * 2 - pw - 60);
+        ctx.fillText(name, M, by + 18);
+        const nw = ctx.measureText(name).width;
+        // dotted leader
+        ctx.fillStyle = '#cfcae0';
+        for(let x = M + nw + 8; x < W - M - pw - 8; x += 5) ctx.fillRect(x, by + 16, 1.4, 1.4);
+        ctx.fillStyle = th.c; ctx.font = fnt(700, 12, 'sans'); ctx.textAlign = 'right';
+        ctx.fillText(price, W - M, by + 18); ctx.textAlign = 'left';
+        if(r.details){ ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 9.5, 'sans'); ctx.fillText(ellipsize(ctx, r.details, W - M * 2 - 80), M, by + 31); }
+      });
+      if(pi === chunks.length - 1){
+        const note = $('plNote').value.trim();
+        let fy = H - footerH + 18;
+        ctx.textAlign = 'center';
+        if(note){ ctx.fillStyle = '#5a5570'; ctx.font = fnt(400, 10, 'sans'); wrapLines(ctx, note, W - M * 2).slice(0, 2).forEach(l => { ctx.fillText(l, W / 2, fy); fy += 13; }); }
+        if(qr){
+          const qs = 78;
+          drawQR(ctx, qr, W / 2 - qs / 2, H - qs - 40, qs, '#1b1640');
+          ctx.fillStyle = '#7a7699'; ctx.font = fnt(400, 9, 'sans');
+          ctx.fillText(`Scan to WhatsApp ${prettyPhone(wa)}`, W / 2, H - 26);
+        }
+        ctx.textAlign = 'left';
+      }
+      if(chunks.length > 1){ ctx.fillStyle = '#9a96b4'; ctx.font = fnt(400, 8.5, 'sans'); ctx.textAlign = 'right'; ctx.fillText(`${pi + 1} / ${chunks.length}`, W - M, H - 14); ctx.textAlign = 'left'; }
+    }, links: (pi === chunks.length - 1 && wa) ? [{ x: W / 2 - 50, y: H - 130, w: 100, h: 110, url: waLink(wa, 'Hi, I saw your price list') }] : [] }));
+  }
+  const pv = makePreview($('plPreview'), buildPages);
+  const editor = rowsEditor($('plItems'), [
+    { key: 'name', label: 'Item', placeholder: 'e.g. Lehenga stitching' },
+    { key: 'details', label: 'Details', placeholder: 'Optional' },
+    { key: 'price', label: 'Price', num: true, right: true, placeholder: '0' }
+  ], items, () => pv.render(), 'minmax(0,2fr) minmax(0,2fr) 100px 30px');
+  $('plAddRow').addEventListener('click', () => editor.add({ name: '', details: '', price: '' }));
+  $('plAddHead').addEventListener('click', () => editor.add({ head: true, name: '' }));
+  fileButton('plImportBtn', 'plFile', async ([f]) => {
+    try{
+      const data = await readTableFile(f);
+      const { map, body } = mapColumns(data, { name: /item|name|service|product/, details: /detail|desc|size|note/, price: /price|rate|charge|amount|mrp/ });
+      const rows = body.map(r => {
+        const name = r[map.name] || '', price = map.price != null ? r[map.price] || '' : '', details = map.details != null ? r[map.details] || '' : '';
+        return (!price && !details) ? { head: true, name } : { name, details, price };
+      }).filter(r => r.name);
+      items.splice(0, items.length, ...rows);
+      editor.render(); pv.render();
+      status(`Imported ${rows.length} rows from ${f.name}.`);
+    }catch(err){ console.error(err); status('Couldn\'t read that file. Save it as CSV and try again.', true); }
+  });
+  onAny(['plTitle', 'plBrand', 'plContact', 'plNote', 'plCur', 'plWa'], () => pv.render());
+  onRadios(['plTheme'], () => pv.render());
+  subRefresh.pricelist = () => pv.render();
+  $('plDownload').addEventListener('click', async () => {
+    const btn = $('plDownload'); btn.disabled = true; status('Making your file…');
+    const base = $('plOutName').value.trim() || sanitizeFilename($('plTitle').value.trim()) || 'price-list';
+    try{
+      await ensureFonts();
+      const r = await exportPages({ pages: await buildPages(), baseName: base, format: getRadio('plFormat', 'pdf'), dpi: 220, pdfImage: 'png' });
+      status(savedLabel(r));
+      offerShare($('plShare'), r.files, base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the file. Try again.', true); }
+    finally{ btn.disabled = false; }
+  });
+  $('plShare').addEventListener('click', () => shareFrom($('plShare'), status));
+})();
+
+/* =========================================================
+   #27 QR CODE MAKER
+========================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('qrStatus'));
+  function payload(){
+    const type = getRadio('qrType', 'wa');
+    if(type === 'wa'){ const n = waNumber($('qrWaNum').value); return n ? waLink(n, $('qrWaMsg').value.trim()) : ''; }
+    if(type === 'upi'){
+      const id = $('qrUpiId').value.trim(); if(!/@/.test(id)) return '';
+      const p = new URLSearchParams({ pa: id, cu: 'INR' });
+      if($('qrUpiName').value.trim()) p.set('pn', $('qrUpiName').value.trim());
+      if(num($('qrUpiAmt').value) > 0) p.set('am', num($('qrUpiAmt').value).toFixed(2));
+      return 'upi://pay?' + p.toString().replace(/\+/g, '%20');
+    }
+    if(type === 'url'){ const u = $('qrUrl').value.trim(); return u ? (/^[a-z]+:/i.test(u) ? u : 'https://' + u) : ''; }
+    return $('qrText').value.trim();
+  }
+  const size = () => { const label = $('qrLabel').value.trim(); return [300, label ? 344 : 300]; };
+  async function pageFor(){
+    const text = payload();
+    const q = text ? await getQR(text) : null;
+    const [W, H] = size();
+    const label = $('qrLabel').value.trim();
+    return { size: [W, H], paint: async (ctx) => {
+      if(q) drawQR(ctx, q, 0, 0, W, $('qrColor').value, '#ffffff', 3);
+      else { ctx.fillStyle = '#f2f0f8'; ctx.fillRect(16, 16, W - 32, W - 32); ctx.fillStyle = '#a7a2c2'; ctx.font = fnt(400, 13, 'sans'); ctx.textAlign = 'center'; ctx.fillText('Fill in the details', W / 2, W / 2); ctx.textAlign = 'left'; }
+      if(label){ ctx.fillStyle = $('qrColor').value; ctx.textAlign = 'center'; ctx.font = fnt(700, fitSize(ctx, label, 700, 'sans', 20, W - 30), 'sans'); ctx.fillText(label, W / 2, H - 22); ctx.textAlign = 'left'; }
+    } };
+  }
+  const pv = makePreview($('qrPreview'), async () => [await pageFor()]);
+  function sync(){
+    const type = getRadio('qrType', 'wa');
+    document.querySelectorAll('[data-qr]').forEach(el => { el.hidden = el.dataset.qr !== type; });
+    const p = payload();
+    $('qrPayload').textContent = p ? 'Opens: ' + p : '';
+    $('qrDownload').disabled = !p;
+    pv.render();
+  }
+  onAny(['qrWaNum', 'qrWaMsg', 'qrUpiId', 'qrUpiName', 'qrUpiAmt', 'qrUrl', 'qrText', 'qrLabel', 'qrColor'], sync);
+  onRadios(['qrType'], sync);
+  subRefresh.qr = sync;
+  $('qrDownload').addEventListener('click', async () => {
+    const text = payload(); if(!text) return;
+    const fmt = getRadio('qrFormat', 'png');
+    const base = $('qrOutName').value.trim() || 'qr-code';
+    try{
+      await ensureFonts();
+      if(fmt === 'svg'){
+        const q = await getQR(text);
+        const n = q.getModuleCount(), quiet = 3, tot = n + quiet * 2;
+        const label = $('qrLabel').value.trim();
+        const hExtra = label ? tot * 0.15 : 0;
+        let d = '';
+        for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(q.isDark(r, c)) d += `M${c + quiet} ${r + quiet}h1v1h-1z`;
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot + hExtra}" width="1024" height="${Math.round(1024 * (tot + hExtra) / tot)}"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="${$('qrColor').value}" shape-rendering="crispEdges"/>${label ? `<text x="${tot / 2}" y="${tot + hExtra * 0.55}" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="${tot * 0.065}" text-anchor="middle" fill="${$('qrColor').value}">${esc(label)}</text>` : ''}</svg>`;
+        const file = new File([svg], sanitizeFilename(base) + '.svg', { type: 'image/svg+xml' });
+        downloadBlob(file, file.name);
+        status(`Downloaded ${file.name}.`);
+        offerShare($('qrShare'), [file], base);
+        return;
+      }
+      const pg = await pageFor();
+      const r = await exportPages({ pages: [pg], baseName: base, format: fmt, dpi: 72 * (fmt === 'pdf' ? 4 : 1200 / 300) });
+      status(savedLabel(r));
+      offerShare($('qrShare'), r.files, base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the QR code. Try again.', true); }
+  });
+  $('qrShare').addEventListener('click', () => shareFrom($('qrShare'), status));
+  sync();
+})();
+</script>
+
 </body>
 </html>
