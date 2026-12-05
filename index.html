@@ -726,6 +726,13 @@
   .dropzone.compact .dz-art{ width:40px; height:32px; }
   .dropzone.compact .dz-main{ font-size:14.5px; }
   .dropzone.compact .dz-btn{ display:none; }
+  .dz-actions{ display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .dz-actions .dz-btn{ margin-top:0; }
+  .dz-folder{ border-radius:999px; padding:10px 20px; background:var(--surface); white-space:nowrap; flex:none; }
+  .dropzone.compact .dz-actions{ margin:0 0 0 auto; }
+  .dropzone.compact .dz-folder{ padding:6px 14px; font-size:13px; }
+  .dropzone:not(.compact) #catFolderBtn{ margin-top:4px; }
+  .dropzone.compact #catFolderBtn{ margin-left:auto; }
 
   /* buttons */
   .btn{ border-radius:var(--r-md); background:var(--surface-2); }
@@ -1007,12 +1014,13 @@
           <div class="dz-art" aria-hidden="true"><svg viewBox="0 0 96 76"><defs><linearGradient id="dzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A6FF"/><stop offset="1" stop-color="#7B5CF7"/></linearGradient><linearGradient id="dzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A48BFF"/><stop offset="1" stop-color="#6440F0"/></linearGradient></defs><rect x="30" y="2" width="44" height="34" rx="6" fill="#D9CEFF" opacity=".75" transform="rotate(8 52 19)"/><rect x="24" y="6" width="44" height="34" rx="6" fill="#EEE8FF" opacity=".9"/><path d="M6 20a7 7 0 0 1 7-7h19l7 7h44a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg1)"/><path d="M6 32a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg2)"/><path d="M48 60V40M40 47l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div>
             <div class="dz-main">Drop PDFs or images here</div>
-            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP and iPhone HEIC photos all work.</div>
+            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP and iPhone HEIC photos all work. Folders too, with everything inside them.</div>
           </div>
-          <span class="btn primary dz-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z'/><path d='M9 1.8v4h4M8 7.5v5M5.5 10h5'/></svg>Browse files</span>
+          <div class="dz-actions"><span class="btn primary dz-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z'/><path d='M9 1.8v4h4M8 7.5v5M5.5 10h5'/></svg>Browse files</span><button type="button" class="btn dz-folder" id="folderBtn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M8 6.6v4.2M5.9 8.7H10.1"/></svg>Add folder</button></div>
           <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
         </div>
 
+        <input type="file" id="folderInput" webkitdirectory multiple>
         <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
 
         <div class="loading-note" id="loadingNote">Reading pages…</div>
@@ -1513,8 +1521,10 @@
               <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9" r="1.8"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></svg></div>
               <div>
                 <div class="dz-main">Drop product photos here</div>
-                <div class="dz-sub">or <b>browse your files</b>. The file name becomes the product code.</div>
+                <div class="dz-sub">or <b>browse your files</b>. Folders work too. The file name becomes the product code.</div>
               </div>
+              <button type="button" class="btn sm dz-folder" id="catFolderBtn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M8 6.6v4.2M5.9 8.7H10.1"/></svg>Add folder</button>
+              <input type="file" id="catFolderInput" webkitdirectory multiple>
               <input type="file" id="catFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
             </div>
             <div class="row-between list-tools" id="catTools" hidden>
@@ -2130,7 +2140,7 @@ async function buildFileSource(file, forcedId){
     }catch(err){
       if(err && err.name === 'PasswordException'){
         pwErrorMsg = (err.code === 2) ? 'That password didn\'t work. Try again.' : null;
-        const entered = await showPasswordModal(file.name, pwErrorMsg);
+        const entered = await askPasswordSerial(file.name, pwErrorMsg);
         if(entered === null || entered === ''){
           throw new Error(`Skipped "${file.name}" because it's password-protected.`);
         }
@@ -2195,6 +2205,11 @@ async function buildImageSource(file, forcedId){
   const ctx = canvas.getContext('2d');
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const thumb = canvas.toDataURL('image/jpeg', 0.8);
+  canvas.width = canvas.height = 0;
+  const natural = { width: bitmap.width, height: bitmap.height };
+  // big photos are decoded again when needed, so hundreds of them don't fill the memory
+  const keep = natural.width * natural.height <= 2.5e6;
+  if(!keep) bitmap.close();
 
   sources[id] = {
     id, type: 'image', file,
@@ -2202,44 +2217,141 @@ async function buildImageSource(file, forcedId){
     numPages: 1,
     thumbs: [thumb],
     mime: file.type,
-    _bitmap: bitmap,
-    _natural: { width: bitmap.width, height: bitmap.height }
+    _bitmap: keep ? bitmap : null,
+    _natural: natural
   };
   return id;
 }
 async function loadImageAsSource(file){ return buildImageSource(file, null); }
 
-async function addFilesAtIndex(fileList, atIndex){
-  const accepted = Array.from(fileList).filter(f =>
-    f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') || f.type.startsWith('image/') || isHeic(f)
-  );
-  if(accepted.length === 0){ setStatus('Only PDFs and images can be added.', true); return; }
+/* ---- importing: folders, many files at once ---- */
+let pwChain = Promise.resolve();
+function askPasswordSerial(name, msg){ // one password box at a time while files load in parallel
+  const p = pwChain.then(() => showPasswordModal(name, msg));
+  pwChain = p.catch(() => {});
+  return p;
+}
+const isPdfFile = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const isImportable = (f) => !/^\./.test(f.name) &&
+  (isPdfFile(f) || f.type.startsWith('image/') || isHeic(f) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+// loose files first, then each folder, names in natural order (2 before 10)
+function comparePaths(a, b){
+  const A = a.split('/'), B = b.split('/');
+  for(let i = 0; i < Math.min(A.length, B.length); i++){
+    if(A[i] === B[i]) continue;
+    const aDir = i < A.length - 1, bDir = i < B.length - 1;
+    if(aDir !== bDir) return aDir ? 1 : -1;
+    return A[i].localeCompare(B[i], undefined, { numeric: true, sensitivity: 'base' });
+  }
+  return A.length - B.length;
+}
+function sortByPath(items){ return items.sort((x, y) => comparePaths(x.path, y.path)).map(x => x.file); }
+function readAllEntries(reader){
+  return new Promise((res, rej) => {
+    const all = [];
+    const next = () => reader.readEntries(batch => { if(!batch.length) res(all); else { all.push(...batch); next(); } }, rej);
+    next();
+  });
+}
+async function walkEntry(entry, path, out){
+  if(entry.isFile){
+    try{ const f = await new Promise((res, rej) => entry.file(res, rej)); out.push({ file: f, path: path + f.name }); }catch(e){}
+  } else if(entry.isDirectory && !/^\./.test(entry.name)){
+    const kids = await readAllEntries(entry.createReader()).catch(() => []);
+    await Promise.all(kids.map(k => walkEntry(k, path + entry.name + '/', out)));
+  }
+}
+// Must be called straight from the drop handler: the browser forgets dropped items after the first await.
+function filesFromDrop(dt){
+  const plain = Array.from(dt.files || []);
+  const entries = Array.from(dt.items || []).filter(i => i.kind === 'file')
+    .map(i => i.webkitGetAsEntry ? i.webkitGetAsEntry() : null).filter(Boolean);
+  if(!entries.some(e => e.isDirectory)) return Promise.resolve(plain);
+  return (async () => {
+    const out = [];
+    await Promise.all(entries.map(e => walkEntry(e, '', out)));
+    return sortByPath(out);
+  })();
+}
+function filesFromFolderInput(input){
+  return sortByPath(Array.from(input.files).map(f => ({ file: f, path: f.webkitRelativePath || f.name })));
+}
+async function heicToJpeg(file){
+  // Safari and newer systems read HEIC themselves, which is far quicker than the converter
+  try{
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height;
+    c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    c.width = c.height = 0;
+    if(blob) return new File([blob], file.name.replace(/\.(heic|heif)$/i, '') + '.jpg', { type: 'image/jpeg', lastModified: file.lastModified });
+  }catch(e){}
+  return convertHeic(file);
+}
+const IMPORT_WORKERS = Math.max(2, Math.min(8, navigator.hardwareConcurrency || 4));
+let importing = 0;
 
+async function addFilesAtIndex(fileList, atIndex){
+  const all = Array.from(fileList);
+  const accepted = all.filter(isImportable);
+  if(accepted.length === 0){ setStatus(all.length ? 'Only PDFs and images can be added.' : 'That folder has no PDFs or images.', true); return; }
+
+  importing++;
   loadingNote.style.display = 'block';
   mergeBtn.disabled = true;
-  try{
-    let insertCursor = atIndex;
-    for(let file of accepted){
-      if(isHeic(file)){ loadingNote.textContent = 'Converting iPhone photos…'; file = await convertHeic(file); loadingNote.textContent = 'Reading pages…'; }
-      const isImage = file.type.startsWith('image/');
-      const id = isImage ? await loadImageAsSource(file) : await loadFileAsSource(file);
+  const total = accepted.length;
+  const results = new Array(total);
+  const errors = [];
+  let next = 0, done = 0, committed = 0, lastRender = 0;
+  let insertCursor = atIndex;
+  const label = () => { loadingNote.textContent = total > 1 ? `Reading files… ${done} of ${total}` : 'Reading pages…'; };
+  // pages are added in the original order, as soon as everything before them is ready
+  const commit = (force) => {
+    let added = false;
+    while(committed < total && results[committed] !== undefined){
+      const id = results[committed++];
+      if(!id) continue;
       const src = sources[id];
       const refs = [];
       for(let p = 0; p < src.numPages; p++) refs.push({ uid: uid(), sourceId: id, pageIndex: p, rotation: 0 });
-      if(insertCursor === null || insertCursor === undefined){
-        order.push(...refs);
-      } else {
-        order.splice(insertCursor, 0, ...refs);
-        insertCursor += refs.length;
-      }
+      if(insertCursor === null || insertCursor === undefined) order.push(...refs);
+      else { order.splice(insertCursor, 0, ...refs); insertCursor += refs.length; }
+      added = true;
     }
-    setStatus('');
-  }catch(err){
-    console.error(err);
-    setStatus(err.message, true);
+    const now = performance.now();
+    if(added && !force && now - lastRender > 700){
+      lastRender = now;
+      renderAll();
+      mergeBtn.disabled = true;
+      loadingNote.style.display = 'block';
+    }
+  };
+  label();
+  async function worker(){
+    while(next < total){
+      const i = next++;
+      let file = accepted[i];
+      try{
+        if(isHeic(file)) file = await heicToJpeg(file);
+        results[i] = isPdfFile(file) ? await loadFileAsSource(file) : await loadImageAsSource(file);
+      }catch(err){
+        console.error(err);
+        errors.push(err.message || `Couldn't open "${file.name}".`);
+        results[i] = null;
+      }
+      done++; label(); commit(false);
+    }
+  }
+  try{
+    await Promise.all(Array.from({ length: Math.min(IMPORT_WORKERS, total) }, worker));
   }finally{
-    loadingNote.style.display = 'none';
+    commit(true);
+    importing--;
+    if(!importing) loadingNote.style.display = 'none';
+    setStatus(errors.length === 0 ? '' : errors.length === 1 ? errors[0] : `${errors.length} files couldn't be added. ${errors[0]}`, errors.length > 0);
     renderAll();
+    if(importing) mergeBtn.disabled = true;
   }
 }
 
@@ -2628,7 +2740,11 @@ dropzone.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === 
 fileInput.addEventListener('change', (e) => { addFilesAtIndex(e.target.files, null); fileInput.value = ''; });
 ['dragenter','dragover'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('drag'); }));
 ['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('drag'); }));
-dropzone.addEventListener('drop', (e) => { if(e.dataTransfer.files && e.dataTransfer.files.length) addFilesAtIndex(e.dataTransfer.files, null); });
+dropzone.addEventListener('drop', (e) => { if(e.dataTransfer) filesFromDrop(e.dataTransfer).then(files => { if(files.length) addFilesAtIndex(files, null); }); });
+const folderInput = document.getElementById('folderInput');
+document.getElementById('folderBtn').addEventListener('click', (e) => { e.stopPropagation(); folderInput.click(); });
+folderInput.addEventListener('click', (e) => e.stopPropagation());
+folderInput.addEventListener('change', () => { const files = filesFromFolderInput(folderInput); folderInput.value = ''; addFilesAtIndex(files, null); });
 
 insertFileInput.addEventListener('change', (e) => {
   const idx = insertAtIndex;
@@ -5071,7 +5187,7 @@ function loadImg(src){
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Couldn\'t read that image.')); i.src = src; });
 }
 async function imageFromFile(file){
-  if(isHeic(file)) file = await convertHeic(file);
+  if(isHeic(file)) file = await heicToJpeg(file);
   const url = URL.createObjectURL(file);
   const img = await loadImg(url);
   return { img, url, file };
@@ -5823,16 +5939,22 @@ document.querySelectorAll('.sub-tab').forEach(t => t.addEventListener('click', (
     pv.render();
   }
   async function addPhotos(files){
-    const imgs = [...files].filter(f => /^image\//.test(f.type) || isHeic(f));
+    const imgs = [...files].filter(f => isImportable(f) && !isPdfFile(f));
     if(!imgs.length){ status('Those aren\'t photos. Add JPG, PNG, WebP or HEIC.', true); return; }
     status(`Adding ${imgs.length} photo${imgs.length === 1 ? '' : 's'}…`);
-    let failed = 0;
-    for(const f of imgs){
-      try{
-        const { img, url } = await imageFromFile(f);
-        products.push({ img, url, code: codeFromName(f.name), name: '', price: '', details: '' });
-      }catch(err){ failed++; }
-    }
+    let failed = 0, next = 0, done = 0;
+    const got = new Array(imgs.length);
+    const worker = async () => {
+      while(next < imgs.length){
+        const i = next++;
+        try{ const { img, url } = await imageFromFile(imgs[i]); await img.decode().catch(() => {}); got[i] = { img, url, code: codeFromName(imgs[i].name), name: '', price: '', details: '' }; }
+        catch(err){ failed++; }
+        done++;
+        if(imgs.length > 1) status(`Adding photos… ${done} of ${imgs.length}`);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(IMPORT_WORKERS, imgs.length) }, worker));
+    got.forEach(p => { if(p) products.push(p); });
     status(failed ? `${failed} photo${failed === 1 ? '' : 's'} couldn't be read.` : '', !!failed);
     renderList();
   }
@@ -5842,7 +5964,11 @@ document.querySelectorAll('.sub-tab').forEach(t => t.addEventListener('click', (
   input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addPhotos(f); });
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
-  drop.addEventListener('drop', (e) => addPhotos(e.dataTransfer.files));
+  drop.addEventListener('drop', (e) => { filesFromDrop(e.dataTransfer).then(addPhotos); });
+  const catFolder = $('catFolderInput');
+  $('catFolderBtn').addEventListener('click', (e) => { e.stopPropagation(); catFolder.click(); });
+  catFolder.addEventListener('click', (e) => e.stopPropagation());
+  catFolder.addEventListener('change', () => { const f = filesFromFolderInput(catFolder); catFolder.value = ''; addPhotos(f); });
   $('catClear').addEventListener('click', () => { products.forEach(p => URL.revokeObjectURL(p.url)); products = []; renderList(); status(''); });
 
   fileButton('catImportBtn', 'catDataFile', async ([f]) => {

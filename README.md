@@ -5,7 +5,8 @@ Merge, split, convert and create PDFs and images in the browser. Files never lea
 Live: https://rrck721.github.io/pdf/
 
 ## Merge
-- PDFs, JPG, PNG, WebP and iPhone HEIC photos
+- PDFs, JPG, PNG, WebP and iPhone HEIC photos; drop or pick whole folders, including folders inside folders
+- Many files are read at once, so large batches load several times faster
 - Page size: original, same as first page, A4, Letter, A3, A5, Legal, with orientation, margin, fit or fill, and background colour
 - 1, 2, 4, 6 or 9 images per page, with optional captions (file names)
 - Live preview on every card, plus a full-page preview of the merged result
