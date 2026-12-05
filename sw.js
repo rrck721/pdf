@@ -1,6 +1,6 @@
 // Offline support: the page is always fetched fresh when online (so updates show up),
 // libraries and fonts are kept after their first download.
-const CACHE = 'page-binder-v3';
+const CACHE = 'page-binder-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

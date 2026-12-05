@@ -726,13 +726,27 @@
   .dropzone.compact .dz-art{ width:40px; height:32px; }
   .dropzone.compact .dz-main{ font-size:14.5px; }
   .dropzone.compact .dz-btn{ display:none; }
-  .dz-actions{ display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .dz-actions{ display:flex; align-items:center; justify-content:center; margin-top:6px; }
   .dz-actions .dz-btn{ margin-top:0; }
-  .dz-folder{ border-radius:999px; padding:10px 20px; background:var(--surface); white-space:nowrap; flex:none; }
+  .dz-btn .chev{ width:14px; height:14px; margin:0 -6px 0 2px; opacity:.85; }
+  .browse-wrap{ position:relative; }
   .dropzone.compact .dz-actions{ margin:0 0 0 auto; }
-  .dropzone.compact .dz-folder{ padding:6px 14px; font-size:13px; }
-  .dropzone:not(.compact) #catFolderBtn{ margin-top:4px; }
-  .dropzone.compact #catFolderBtn{ margin-left:auto; }
+  .dropzone.compact .dz-btn{ display:inline-flex; padding:7px 16px !important; font-size:13px; }
+  .browse-menu{
+    position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%); z-index:30; min-width:240px; padding:6px;
+    display:flex; flex-direction:column; gap:2px; text-align:left;
+    background:var(--surface-solid); border:1px solid var(--line-strong); border-radius:14px; box-shadow:var(--pop-shadow);
+    animation:pop-in .14s ease;
+  }
+  .dropzone.compact .browse-menu{ left:auto; right:0; transform:none; }
+  .browse-menu button{
+    display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border:0; border-radius:10px; cursor:pointer;
+    background:transparent; color:var(--ink); font:inherit; text-align:left;
+  }
+  .browse-menu button:hover, .browse-menu button:focus-visible{ background:var(--accent-soft); outline:none; }
+  .browse-menu .ico{ width:18px; height:18px; color:var(--accent); }
+  .browse-menu b{ display:block; font-size:14px; font-weight:600; }
+  .browse-menu small{ display:block; font-size:12px; color:var(--muted); }
 
   /* buttons */
   .btn{ border-radius:var(--r-md); background:var(--surface-2); }
@@ -1014,9 +1028,9 @@
           <div class="dz-art" aria-hidden="true"><svg viewBox="0 0 96 76"><defs><linearGradient id="dzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A6FF"/><stop offset="1" stop-color="#7B5CF7"/></linearGradient><linearGradient id="dzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A48BFF"/><stop offset="1" stop-color="#6440F0"/></linearGradient></defs><rect x="30" y="2" width="44" height="34" rx="6" fill="#D9CEFF" opacity=".75" transform="rotate(8 52 19)"/><rect x="24" y="6" width="44" height="34" rx="6" fill="#EEE8FF" opacity=".9"/><path d="M6 20a7 7 0 0 1 7-7h19l7 7h44a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg1)"/><path d="M6 32a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg2)"/><path d="M48 60V40M40 47l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div>
             <div class="dz-main">Drop PDFs or images here</div>
-            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP and iPhone HEIC photos all work. Folders too, with everything inside them.</div>
+            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP and iPhone HEIC photos all work. Folders work too.</div>
           </div>
-          <div class="dz-actions"><span class="btn primary dz-btn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z'/><path d='M9 1.8v4h4M8 7.5v5M5.5 10h5'/></svg>Browse files</span><button type="button" class="btn dz-folder" id="folderBtn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M8 6.6v4.2M5.9 8.7H10.1"/></svg>Add folder</button></div>
+          <div class="dz-actions browse-wrap"><button type="button" class="btn primary dz-btn" id="browseBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>Browse files<svg class="ico chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></button><div class="browse-menu" id="browseMenu" role="menu" hidden><button type="button" role="menuitem" data-pick="files"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg><span><b>Files</b><small>PDFs and photos</small></span></button><button type="button" role="menuitem" data-pick="folder"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/></svg><span><b>Folder</b><small>Everything inside, folders too</small></span></button></div></div>
           <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
         </div>
 
@@ -1523,7 +1537,7 @@
                 <div class="dz-main">Drop product photos here</div>
                 <div class="dz-sub">or <b>browse your files</b>. Folders work too. The file name becomes the product code.</div>
               </div>
-              <button type="button" class="btn sm dz-folder" id="catFolderBtn"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M8 6.6v4.2M5.9 8.7H10.1"/></svg>Add folder</button>
+              <div class="dz-actions browse-wrap"><button type="button" class="btn primary sm dz-btn" id="catBrowseBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>Browse files<svg class="ico chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></button><div class="browse-menu" id="catBrowseMenu" role="menu" hidden><button type="button" role="menuitem" data-pick="files"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg><span><b>Files</b><small>PDFs and photos</small></span></button><button type="button" role="menuitem" data-pick="folder"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/></svg><span><b>Folder</b><small>Everything inside, folders too</small></span></button></div></div>
               <input type="file" id="catFolderInput" webkitdirectory multiple>
               <input type="file" id="catFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
             </div>
@@ -2736,13 +2750,37 @@ previewBtn.addEventListener('click', () => openViewer(null));
 
 /* ---- dropzone / add / blank / clear ---- */
 dropzone.addEventListener('click', () => fileInput.click());
-dropzone.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
+dropzone.addEventListener('keydown', (e) => { if(e.target === dropzone && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); fileInput.click(); } });
 fileInput.addEventListener('change', (e) => { addFilesAtIndex(e.target.files, null); fileInput.value = ''; });
 ['dragenter','dragover'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('drag'); }));
 ['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('drag'); }));
 dropzone.addEventListener('drop', (e) => { if(e.dataTransfer) filesFromDrop(e.dataTransfer).then(files => { if(files.length) addFilesAtIndex(files, null); }); });
 const folderInput = document.getElementById('folderInput');
-document.getElementById('folderBtn').addEventListener('click', (e) => { e.stopPropagation(); folderInput.click(); });
+// one Browse button: a small menu picks files or a whole folder (browsers can't offer both in one window)
+function attachBrowseMenu(btn, menu, pickFiles, pickFolder){
+  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = menu.hidden;
+    document.querySelectorAll('.browse-menu').forEach(m => { m.hidden = true; });
+    menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    if(open) menu.querySelector('button').focus();
+  });
+  menu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const b = e.target.closest('[data-pick]'); if(!b) return;
+    close();
+    (b.dataset.pick === 'folder' ? pickFolder : pickFiles)();
+  });
+  menu.addEventListener('keydown', (e) => {
+    const items = [...menu.querySelectorAll('button')]; const i = items.indexOf(document.activeElement);
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+    if(e.key === 'Escape'){ e.stopPropagation(); close(); btn.focus(); }
+  });
+  menu.addEventListener('keydown', (e) => e.stopPropagation(), true);
+  document.addEventListener('click', close);
+}
+attachBrowseMenu(document.getElementById('browseBtn'), document.getElementById('browseMenu'), () => fileInput.click(), () => folderInput.click());
 folderInput.addEventListener('click', (e) => e.stopPropagation());
 folderInput.addEventListener('change', () => { const files = filesFromFolderInput(folderInput); folderInput.value = ''; addFilesAtIndex(files, null); });
 
@@ -5960,13 +5998,13 @@ document.querySelectorAll('.sub-tab').forEach(t => t.addEventListener('click', (
   }
   const drop = $('catDrop'), input = $('catFile');
   drop.addEventListener('click', () => input.click());
-  drop.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); input.click(); } });
+  drop.addEventListener('keydown', (e) => { if(e.target === drop && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); input.click(); } });
   input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addPhotos(f); });
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
   drop.addEventListener('drop', (e) => { filesFromDrop(e.dataTransfer).then(addPhotos); });
   const catFolder = $('catFolderInput');
-  $('catFolderBtn').addEventListener('click', (e) => { e.stopPropagation(); catFolder.click(); });
+  attachBrowseMenu($('catBrowseBtn'), $('catBrowseMenu'), () => input.click(), () => catFolder.click());
   catFolder.addEventListener('click', (e) => e.stopPropagation());
   catFolder.addEventListener('change', () => { const f = filesFromFolderInput(catFolder); catFolder.value = ''; addPhotos(f); });
   $('catClear').addEventListener('click', () => { products.forEach(p => URL.revokeObjectURL(p.url)); products = []; renderList(); status(''); });
