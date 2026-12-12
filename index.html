@@ -779,6 +779,17 @@
     column-gap:var(--col-gap); row-gap:18px;
   }
   .cards-row .file-card, .cards-row .pg-card{ width:auto; }
+  /* Merge on a computer: the page box keeps a fixed size and the pages scroll inside it */
+  @media (min-width: 981px){
+    #bindPanel .ws-col{ position:sticky; top:16px; }
+    #bindPanel .workspace:has(.cards-row > *){ height:calc(100vh - 140px); min-height:440px; display:flex; flex-direction:column; }
+    #bindPanel .workspace:has(.cards-row > *) > .cards-row:not([style*="none"]){
+      flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; align-content:start;
+      margin:16px -22px -22px; padding:4px 22px 22px; scrollbar-gutter:stable; border-radius:0 0 var(--r-lg) var(--r-lg);
+    }
+    #bindPanel .insert-btn.before{ left:-20px; }
+    #bindPanel .workspace:has(.cards-row > *) > .dropzone{ flex:none; }
+  }
   .file-card, .pg-card{
     width:calc(var(--card-w) + 36px); padding:14px 14px 8px; border-radius:var(--r-lg);
     background:var(--surface-2); border:1px solid var(--line);
