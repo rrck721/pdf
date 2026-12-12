@@ -1,0 +1,43 @@
+# The Page Binder
+
+Merge, split, convert and create PDFs and images in the browser. Files never leave the device. Light and dark themes.
+
+The site counts which tools get used (anonymous totals only, through the free [Abacus](https://jasoncameron.dev/abacus/) counter). The owner sees them at `/admin`.
+
+Live: https://pdf.hk721.com/
+
+## Merge
+- PDFs, JPG, PNG, WebP and iPhone HEIC photos; drop or pick whole folders, including folders inside folders
+- Many files are read at once, so large batches load several times faster
+- Page size: original, same as first page, A4, Letter, A3, A5, Legal, with orientation, margin, fit or fill, and background colour
+- 1, 2, 4, 6 or 9 images per page, with optional captions (file names)
+- Live preview on every card, plus a full-page preview of the merged result
+- Watermark (text or logo, repeated, centred or in a corner), header, footer and page numbers in four styles
+- Cover page with title, subtitle and logo
+- Per-page editing: crop, brightness, contrast, colour, auto enhance, background removal (people and clothing), text and signatures
+- Select many cards to rotate, move or delete; sort by name or date; undo
+- Compression levels and an optional size limit
+- Password protection and searchable text (OCR: English, Hindi, Gujarati)
+- Download as PDF, JPG or PNG; share on supported phones
+- Presets and automatic recovery of unsaved work
+
+## Split
+- Save pages as PDF, JPG or PNG
+- Select page ranges such as `1-5, 8, 10-`, and save one file per page, per range or every N pages
+
+## Convert
+- Images to PDF, PDF to JPG or PNG (shortcuts into Merge and Split)
+- Text to PDF: title, page size, font, size, spacing, margins, page numbers; Gujarati and Hindi supported
+
+## Create
+- Certificates: built-in design or your own JPG/PNG/PDF template, names typed or imported from CSV/Excel, an optional second column, drag to place the name, one PDF, a PDF per student, or images
+- Catalog: product photos with code, name, price and details (fill from CSV/Excel), 1 to 6 per page, cover page, a WhatsApp order QR per product, and tappable WhatsApp links in the PDF
+- Invoice, estimate or receipt: 27 currencies (picked from the visitor's region), any tax name (GST, VAT, sales tax; CGST/SGST split in India), discount, delivery, amount in words, and a payment QR from a payment link or a UPI ID
+- Price list with section headings, dotted leaders and an optional WhatsApp QR
+- QR codes for WhatsApp chats, UPI payments, links or text, as PNG, JPG, PDF or SVG
+- Resume / CV: one- or two-column layout, photo, experience and education with bullet points, skills, languages and an extra section; A4 or Letter; the PDF keeps real, selectable text (readable by job sites and hiring software) with tappable email and website links; saved in the browser
+- Invitations: elegant or modern look, background photo, A5 card, square post or phone story size, and an RSVP QR (WhatsApp or any link)
+- Event tickets: numbered tickets with a check-in QR each, guest names (optional), ticket type and price; printed 4 per page or one file per guest
+- Business cards: three layouts, logo, US / EU / Japan sizes, a back with a "save my contact" (vCard) or website QR; print-at-home sheet with crop marks, a print-shop PDF with 3 mm bleed, or PNG images
+
+Works offline after the first visit and can be installed as an app.
