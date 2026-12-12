@@ -798,7 +798,6 @@
     #bindPanel .workspace:has(.cards-row > *) > .cards-row:not([style*="none"]){
       flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; align-content:start;
       margin:16px -22px -22px; padding:4px 22px 22px; scrollbar-gutter:stable; border-radius:0 0 var(--r-lg) var(--r-lg);
-      -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 22px), transparent); mask-image:linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 22px), transparent);
     }
     #bindPanel .insert-btn.before{ left:-20px; }
     #bindPanel .workspace:has(.cards-row > *) > .dropzone{ flex:none; }
@@ -810,7 +809,7 @@
   }
   .file-card:hover, .pg-card:hover{ border-color:var(--line-strong); }
   .sheet{ border-radius:6px; }
-  .badge-count{ top:8px; right:8px; padding:2px 9px; background:rgba(20,16,44,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .badge-count{ top:8px; right:8px; padding:2px 9px; background:rgba(20,16,44,.82); }
   .fname{ margin-top:8px; font-size:13.5px; font-weight:600; }
   .move-controls{ gap:0; margin:6px 0 2px; }
   .move-controls .move-btn + .move-btn{ border-left:1px solid var(--line); border-radius:0; }
@@ -2401,15 +2400,15 @@ function showPasswordModal(fileName, errorMsg){
 
 const ENCRYPTED_FALLBACK_SETTINGS = { scale: 2.0, quality: 0.92 };
 
-async function buildFileSource(file, forcedId){
-  const arrayBuffer = await file.arrayBuffer();
+async function buildFileSource(file, forcedId, onPage){
   let pdfJsDoc;
   let password = null;
   let pwErrorMsg = null;
 
   while(true){
     try{
-      const params = { data: arrayBuffer.slice(0) };
+      // the bytes are read from the file each time they are needed, so big PDFs don't sit in memory
+      const params = { data: await file.arrayBuffer() };
       if(password !== null) params.password = password;
       pdfJsDoc = await pdfjsLib.getDocument(params).promise;
       break;
@@ -2428,28 +2427,37 @@ async function buildFileSource(file, forcedId){
   }
 
   const id = forcedId || uid();
+  const numPages = pdfJsDoc.numPages;
   const thumbs = [];
   const pageDims = []; // visual size in points, including the page's own rotation
-  for(let p = 1; p <= pdfJsDoc.numPages; p++){
-    const page = await pdfJsDoc.getPage(p);
-    const viewport = page.getViewport({ scale: 0.3 });
-    pageDims.push([viewport.width / 0.3, viewport.height / 0.3]);
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d');
-    await page.render({ canvasContext: ctx, viewport }).promise;
-    thumbs.push(canvas.toDataURL('image/jpeg', 0.7));
+  const canvas = document.createElement('canvas'); // one canvas for every thumbnail
+  const ctx = canvas.getContext('2d');
+  try{
+    for(let p = 1; p <= numPages; p++){
+      const page = await pdfJsDoc.getPage(p);
+      const viewport = page.getViewport({ scale: 0.3 });
+      pageDims.push([viewport.width / 0.3, viewport.height / 0.3]);
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      thumbs.push(canvas.toDataURL('image/jpeg', 0.7));
+      page.cleanup();
+      if(onPage) onPage(p, numPages);
+      if(p % 6 === 0) await new Promise(r => setTimeout(r, 0)); // keep the page responsive on long PDFs
+    }
+  }finally{
+    canvas.width = canvas.height = 0;
+    try{ pdfJsDoc.destroy(); }catch(e){}
   }
   sources[id] = {
-    id, type: 'file', file, arrayBuffer, password,
+    id, type: 'file', file, password,
     name: file.name.replace(/\.pdf$/i, ''),
-    numPages: pdfJsDoc.numPages,
+    numPages,
     thumbs, pageDims
   };
   return id;
 }
-async function loadFileAsSource(file){ return buildFileSource(file, null); }
+async function loadFileAsSource(file, onPage){ return buildFileSource(file, null, onPage); }
 
 function buildBlankSource(forcedId, name){
   const id = forcedId || uid();
@@ -2581,7 +2589,7 @@ async function addFilesAtIndex(fileList, atIndex){
   const errors = [];
   let next = 0, done = 0, committed = 0, lastRender = 0;
   let insertCursor = atIndex;
-  const label = () => { loadingNote.textContent = total > 1 ? `Reading files… ${done} of ${total}` : 'Reading pages…'; };
+  const label = (p, n) => { loadingNote.textContent = total > 1 ? `Reading files… ${done} of ${total}` : (n > 1 ? `Reading pages… ${p} of ${n}` : 'Reading pages…'); };
   // pages are added in the original order, as soon as everything before them is ready
   const commit = (force) => {
     let added = false;
@@ -2610,7 +2618,7 @@ async function addFilesAtIndex(fileList, atIndex){
       let file = accepted[i];
       try{
         if(isHeic(file)) file = await heicToJpeg(file);
-        results[i] = isPdfFile(file) ? await loadFileAsSource(file) : await loadImageAsSource(file);
+        results[i] = isPdfFile(file) ? await loadFileAsSource(file, total === 1 ? label : null) : await loadImageAsSource(file);
       }catch(err){
         console.error(err);
         errors.push(err.message || `Couldn't open "${file.name}".`);
@@ -2725,8 +2733,10 @@ function renderAll(){
   const alive = new Set(order.map(r => r.uid));
   selectedUids.forEach(u => { if(!alive.has(u)) selectedUids.delete(u); });
   updateMergeFormatUI();
-  renderFilesView();
-  renderPagesView();
+  // only the view on screen is built; the other one is built when it is opened
+  viewStale = { files: true, pages: true };
+  clearView(currentView === 'files' ? 'pages' : 'files');
+  renderView(currentView);
   updateBulkBar();
   previewDirty = { files: true, pages: true };
   outputVersion++;
@@ -2795,9 +2805,22 @@ function wireCard(card, { uids, viewIndex, refIndex, onRemove, onRotate, onMove,
   });
 }
 
+let viewStale = { files: true, pages: true };
+function clearView(name){
+  const el = name === 'files' ? filesViewEl : pagesViewEl;
+  previewEntries[name].forEach(dropPreview);
+  previewEntries[name] = [];
+  el.innerHTML = '';
+}
+function renderView(name){
+  const el = name === 'files' ? filesViewEl : pagesViewEl;
+  const keepScroll = el.scrollTop; // the box scrolls on its own; stay where the user was
+  if(name === 'files') renderFilesView(); else renderPagesView();
+  el.scrollTop = keepScroll;
+  viewStale[name] = false;
+}
 function renderFilesView(){
-  filesViewEl.innerHTML = '';
-  previewEntries.files = [];
+  clearView('files');
   filesViewEl.classList.toggle('selecting', selectMode);
   const groups = computeGroups();
   groups.forEach((g, gi) => {
@@ -2841,7 +2864,7 @@ function renderFilesView(){
       schedulePreviewRefresh();
       scheduleDraftSave();
     });
-    previewEntries.files.push({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: g.start });
+    previewEntries.files.push(trackPreview({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: g.start }));
     // the + buttons live inside the cards, in the gap, so they never push a row out of line
     if(gi === 0) card.appendChild(makeInsertButton(0, true));
     card.appendChild(makeInsertButton(g.start + g.count));
@@ -2850,8 +2873,7 @@ function renderFilesView(){
 }
 
 function renderPagesView(){
-  pagesViewEl.innerHTML = '';
-  previewEntries.pages = [];
+  clearView('pages');
   pagesViewEl.classList.toggle('selecting', selectMode);
   order.forEach((ref, i) => {
     const src = sources[ref.sourceId];
@@ -2886,7 +2908,7 @@ function renderPagesView(){
       dragMode: 'page', dragFrom: i,
       onDrop: (from) => movePage(from, i)
     });
-    previewEntries.pages.push({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: i, badge: null });
+    previewEntries.pages.push(trackPreview({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: i, badge: null }));
     if(i === 0) card.appendChild(makeInsertButton(0, true));
     card.appendChild(makeInsertButton(i + 1));
     pagesViewEl.appendChild(card);
@@ -2901,6 +2923,7 @@ viewButtons.forEach(btn => {
     currentView = btn.dataset.view;
     filesViewEl.style.display = currentView === 'files' ? '' : 'none';
     pagesViewEl.style.display = currentView === 'pages' ? '' : 'none';
+    if(viewStale[currentView]){ renderView(currentView); previewDirty[currentView] = true; }
     lastSelIndex = null;
     refreshPreviews();
   });
@@ -3479,29 +3502,83 @@ function drawStampsCanvas(ctx, sheet, k, S, sheetIndex, totalSheets){
   ctx.restore();
 }
 
-function drawPreview(entry, st){
+/* Only the cards near the screen hold a drawn canvas. Hundreds of live canvases use up the
+   graphics memory and the browser starts dropping parts of the page, so a card that scrolls
+   far away gives its canvas back and is drawn again when it returns. */
+const PREVIEW_MARGIN = 700;
+let previewState = null; // settings and page plan shared by every card until something changes
+const previewBySheet = new WeakMap();
+const previewIO = ('IntersectionObserver' in window) ? new IntersectionObserver((items) => {
+  for(const it of items){
+    const entry = previewBySheet.get(it.target);
+    if(!entry) continue;
+    entry.near = it.isIntersecting;
+    if(!entry.near) releasePreview(entry);
+    else if(entry.dirty){
+      if(!previewState) previewState = previewSettings();
+      paintPreview(entry, previewState);
+    }
+  }
+}, { rootMargin: `${PREVIEW_MARGIN}px 0px`, scrollMargin: `${PREVIEW_MARGIN}px 0px` }) : null;
+function trackPreview(entry){
+  entry.dirty = true;
+  entry.near = previewIO ? null : true; // null: not measured yet
+  previewBySheet.set(entry.sheet, entry);
+  if(previewIO) previewIO.observe(entry.sheet);
+  return entry;
+}
+function releasePreview(entry){
+  if(entry.canvas.width || entry.canvas.height){ entry.canvas.width = 0; entry.canvas.height = 0; }
+  entry.dirty = true;
+}
+function dropPreview(entry){
+  if(previewIO) previewIO.unobserve(entry.sheet);
+  previewBySheet.delete(entry.sheet);
+  releasePreview(entry);
+}
+// sets the card's paper shape; cheap, done for every card
+function layoutPreview(entry, st){
   const si = st.refSheet[entry.index];
   const sheet = st.plan[si];
-  if(!sheet) return;
+  entry.dirty = true;
+  if(!sheet){ entry.W = 0; return; }
   const fit = Math.min(st.stageW / sheet.pw, st.stageH / sheet.ph);
-  const W = Math.max(8, Math.round(sheet.pw * fit));
-  const H = Math.max(8, Math.round(sheet.ph * fit));
-  entry.sheet.style.width = W + 'px';
-  entry.sheet.style.height = H + 'px';
+  entry.W = Math.max(8, Math.round(sheet.pw * fit));
+  entry.H = Math.max(8, Math.round(sheet.ph * fit));
+  entry.sheet.style.width = entry.W + 'px';
+  entry.sheet.style.height = entry.H + 'px';
+  if(entry.badge && st.S.perSheet > 1) entry.badge.textContent = `Page ${si + 1}`;
+}
+function paintPreview(entry, st){
+  const si = st.refSheet[entry.index];
+  const sheet = st.plan[si];
+  if(!sheet || !entry.W) return;
+  const W = entry.W, H = entry.H;
   const canvas = entry.canvas;
   if(canvas.width !== Math.round(W * st.dpr)) canvas.width = Math.round(W * st.dpr);
   if(canvas.height !== Math.round(H * st.dpr)) canvas.height = Math.round(H * st.dpr);
   const ctx = canvas.getContext('2d');
   ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
   drawSheetToCanvas(ctx, sheet, W, H, st.S, { highlight: entry.index, sheetIndex: si, totalSheets: st.plan.length, wmLayers: st.wmLayers, dpr: st.dpr });
-  if(entry.badge && st.S.perSheet > 1) entry.badge.textContent = `Page ${si + 1}`;
+  entry.dirty = false;
 }
 
 // redraws the visible view now; the hidden one is redrawn when it is shown
 function refreshPreviews(){
   if(!previewDirty[currentView]) return;
-  const st = previewSettings();
-  previewEntries[currentView].forEach(entry => drawPreview(entry, st));
+  const st = previewState = previewSettings();
+  const entries = previewEntries[currentView];
+  entries.forEach(entry => layoutPreview(entry, st));
+  // new cards haven't been measured by the observer yet: check them now so nothing flashes blank
+  const fresh = entries.filter(e => e.near === null);
+  if(fresh.length){
+    const el = currentView === 'files' ? filesViewEl : pagesViewEl;
+    const box = el.getBoundingClientRect();
+    const top = Math.max(0, box.top) - PREVIEW_MARGIN, bottom = Math.min(window.innerHeight, box.bottom) + PREVIEW_MARGIN;
+    const rects = fresh.map(e => e.sheet.getBoundingClientRect());
+    fresh.forEach((e, i) => { e.near = rects[i].bottom > top && rects[i].top < bottom; });
+  }
+  entries.forEach(entry => { if(entry.near) paintPreview(entry, st); });
   previewDirty[currentView] = false;
 }
 function schedulePreviewRefresh(imageOnly){
@@ -3849,7 +3926,7 @@ mergeFormatOptions.addEventListener('change', updateMergeFormatUI);
 
 async function getPdfJsDocFor(src){
   if(!src._pdfJsDoc){
-    const params = { data: src.arrayBuffer.slice(0) };
+    const params = { data: await src.file.arrayBuffer() };
     if(src.password) params.password = src.password;
     src._pdfJsDoc = await pdfjsLib.getDocument(params).promise;
   }
@@ -3857,7 +3934,7 @@ async function getPdfJsDocFor(src){
 }
 async function getPdfLibDocFor(src){
   if(!src._pdfLibDoc){
-    src._pdfLibDoc = await PDFDocument.load(src.arrayBuffer.slice(0), { ignoreEncryption: true });
+    src._pdfLibDoc = await PDFDocument.load(await src.file.arrayBuffer(), { ignoreEncryption: true });
   }
   return src._pdfLibDoc;
 }
