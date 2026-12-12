@@ -1,0 +1,28 @@
+# Publishes every push to main on pdf.hk721.com (Vercel), next to GitHub Pages.
+# Only the site files are uploaded, without git history, because the Vercel
+# project belongs to a different account than the one making commits.
+name: Deploy to Vercel
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: vercel
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: team_ZL1iRO3kM9ClDVE0woNhHvbj
+      VERCEL_PROJECT_ID: prj_bsmzZGuIcQ4v3HRyKqob5rCa2Ak9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Keep only the site files
+        run: rm -rf .git .github README.md .gitignore .vercelignore
+      - name: Deploy
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
