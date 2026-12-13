@@ -805,11 +805,22 @@
   .file-card, .pg-card{
     width:calc(var(--card-w) + 36px); padding:14px 14px 8px; border-radius:var(--r-lg);
     background:var(--surface-2); border:1px solid var(--line);
-    transition:border-color .15s ease, transform .15s ease;
+    transition:border-color .15s ease, transform .15s ease, box-shadow .3s ease;
   }
   .file-card:hover, .pg-card:hover{ border-color:var(--line-strong); }
   .sheet{ border-radius:6px; }
   .badge-count{ top:8px; right:8px; padding:2px 9px; background:rgba(20,16,44,.82); }
+  .badge-count.pos-edit{ cursor:text; z-index:3; transition:background .12s ease, box-shadow .12s ease; }
+  .badge-count.pos-edit:hover, .badge-count.pos-edit:focus-visible{ background:var(--accent); box-shadow:0 0 0 2px rgba(255,255,255,.35); outline:none; }
+  .badge-count:has(.pos-input){ padding:0; background:var(--accent); box-shadow:0 0 0 2px rgba(255,255,255,.5); }
+  .pos-input{
+    width:5ch; min-width:44px; height:24px; padding:0 6px; border:0; border-radius:999px; outline:none;
+    background:transparent; color:#fff; font:inherit; font-size:12px; font-weight:600; text-align:center;
+    -moz-appearance:textfield; appearance:textfield;
+  }
+  .pos-input::-webkit-outer-spin-button, .pos-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .selecting .badge-count.pos-edit{ cursor:default; }
+  .pg-card.just-moved{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft), 0 0 24px -4px var(--accent); }
   .fname{ margin-top:8px; font-size:13.5px; font-weight:600; }
   .move-controls{ gap:0; margin:6px 0 2px; }
   .move-controls .move-btn + .move-btn{ border-left:1px solid var(--line); border-radius:0; }
@@ -2908,11 +2919,63 @@ function renderPagesView(){
       dragMode: 'page', dragFrom: i,
       onDrop: (from) => movePage(from, i)
     });
+    wirePositionEdit(card, i);
     previewEntries.pages.push(trackPreview({ sheet: card.querySelector('.sheet'), canvas: card.querySelector('canvas'), index: i, badge: null }));
     if(i === 0) card.appendChild(makeInsertButton(0, true));
     card.appendChild(makeInsertButton(i + 1));
     pagesViewEl.appendChild(card);
   });
+}
+
+/* ---- type a new position into a page's number badge ---- */
+function wirePositionEdit(card, i){
+  const badge = card.querySelector('.badge-count');
+  badge.classList.add('pos-edit');
+  badge.title = 'Click to move this page to another position';
+  badge.setAttribute('role', 'button');
+  badge.tabIndex = 0;
+  const open = (e) => {
+    e.stopPropagation(); e.preventDefault();
+    if(selectMode || badge.querySelector('input')) return;
+    const input = document.createElement('input');
+    input.type = 'number'; input.min = 1; input.max = order.length; input.value = i + 1;
+    input.className = 'pos-input';
+    input.setAttribute('aria-label', `New position for page ${i + 1} (1 to ${order.length})`);
+    badge.textContent = '';
+    badge.appendChild(input);
+    card.draggable = false;
+    input.focus(); input.select();
+    let finished = false;
+    const finish = (save) => {
+      if(finished) return;
+      finished = true;
+      card.draggable = true;
+      const to = Math.round(Number(input.value));
+      if(!save || !Number.isFinite(to) || to - 1 === i){ badge.textContent = i + 1; return; }
+      const target = Math.min(order.length, Math.max(1, to)) - 1;
+      const snapshot = cloneOrder();
+      const ref = order[i];
+      movePage(i, target);
+      renderAll();
+      showUndoToast(`Moved page ${i + 1} to position ${target + 1}`, snapshot);
+      // bring the page into view at its new place and mark it for a moment
+      const moved = pagesViewEl.querySelectorAll('.pg-card')[order.indexOf(ref)];
+      if(moved){
+        moved.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        moved.classList.add('just-moved');
+        setTimeout(() => moved.classList.remove('just-moved'), 1600);
+      }
+    };
+    input.addEventListener('keydown', (ev) => {
+      ev.stopPropagation();
+      if(ev.key === 'Enter'){ ev.preventDefault(); finish(true); }
+      else if(ev.key === 'Escape'){ ev.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', () => finish(true));
+    ['click', 'mousedown', 'pointerdown', 'dblclick'].forEach(t => input.addEventListener(t, ev => ev.stopPropagation()));
+  };
+  badge.addEventListener('click', open);
+  badge.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' ') open(e); });
 }
 
 /* ---- view toggle ---- */
