@@ -1082,13 +1082,6 @@
 
       </div>
       <div class="workspace">
-        <div class="recover-banner" id="recoverBanner" style="display:none;">
-          <span id="recoverText">You have unsaved work from a previous session.</span>
-          <div class="recover-actions">
-            <button class="btn ghost sm" id="recoverDiscardBtn" type="button">Discard</button>
-            <button class="btn primary sm" id="recoverRestoreBtn" type="button">Restore</button>
-          </div>
-        </div>
 
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Add PDF or image files">
           <div class="dz-art" aria-hidden="true"><svg viewBox="0 0 96 76"><defs><linearGradient id="dzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A6FF"/><stop offset="1" stop-color="#7B5CF7"/></linearGradient><linearGradient id="dzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A48BFF"/><stop offset="1" stop-color="#6440F0"/></linearGradient></defs><rect x="30" y="2" width="44" height="34" rx="6" fill="#D9CEFF" opacity=".75" transform="rotate(8 52 19)"/><rect x="24" y="6" width="44" height="34" rx="6" fill="#EEE8FF" opacity=".9"/><path d="M6 20a7 7 0 0 1 7-7h19l7 7h44a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg1)"/><path d="M6 32a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg2)"/><path d="M48 60V40M40 47l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -5143,14 +5136,8 @@ function buildDraftSnapshot(){
   };
 }
 
-let draftSaveTimer = null;
-function scheduleDraftSave(){
-  if(draftSaveTimer) clearTimeout(draftSaveTimer);
-  draftSaveTimer = setTimeout(() => {
-    if(order.length === 0){ deleteDraftRecord(); return; }
-    saveDraftRecord(buildDraftSnapshot());
-  }, 1000);
-}
+// Work is no longer copied into the browser's storage: files stay where they are on the device.
+function scheduleDraftSave(){}
 
 async function restoreDraftRecord(draft){
   sources = {};
@@ -5193,29 +5180,8 @@ async function restoreDraftRecord(draft){
   }
 }
 
-const recoverBanner = document.getElementById('recoverBanner');
-const recoverText = document.getElementById('recoverText');
-const recoverRestoreBtn = document.getElementById('recoverRestoreBtn');
-const recoverDiscardBtn = document.getElementById('recoverDiscardBtn');
-
-(async () => {
-  const draft = await loadDraftRecord();
-  if(draft && draft.order && draft.order.length > 0){
-    const when = new Date(draft.savedAt);
-    recoverText.textContent = `You have unsaved work from ${when.toLocaleString()} (${draft.order.length} page${draft.order.length===1?'':'s'}).`;
-    recoverBanner.style.display = 'flex';
-  }
-})();
-
-recoverRestoreBtn.addEventListener('click', async () => {
-  recoverBanner.style.display = 'none';
-  const draft = await loadDraftRecord();
-  if(draft) await restoreDraftRecord(draft);
-});
-recoverDiscardBtn.addEventListener('click', () => {
-  recoverBanner.style.display = 'none';
-  deleteDraftRecord();
-});
+// clear copies that older versions saved, so they stop taking up space
+deleteDraftRecord();
 
 [outNameInput, wmText, wmOpacity, wmOpacityNum, wmSize, wmSizeNum].forEach(el => el.addEventListener('input', scheduleDraftSave));
 [wmEnable, pnEnable, wmImageInput].forEach(el => el.addEventListener('change', scheduleDraftSave));
