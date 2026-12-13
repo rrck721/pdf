@@ -609,6 +609,14 @@
   .overlay-layer{ position:absolute; inset:0; overflow:hidden; }
   .ov-item{ position:absolute; transform:translate(-50%, -50%); padding:2px; cursor:move; touch-action:none; white-space:nowrap; line-height:1.1; font-family:Helvetica, Arial, sans-serif; outline:1px dashed transparent; user-select:none; }
   .ov-item.selected{ outline-color:var(--accent); }
+  .tx-layer{ position:absolute; inset:0; overflow:hidden; }
+  .tx-box{ position:absolute; border-radius:3px; cursor:text; outline:1px dashed transparent; outline-offset:1px; transition:background .12s ease, outline-color .12s ease; }
+  .tx-layer:hover .tx-box{ outline-color:color-mix(in srgb, var(--accent) 35%, transparent); }
+  .tx-box:hover{ background:color-mix(in srgb, var(--accent) 14%, transparent); outline:1.5px solid var(--accent) !important; }
+  .tx-box.edited{ background:color-mix(in srgb, #22c55e 14%, transparent); outline:1.5px solid #22c55e !important; }
+  .tx-box.active{ background:color-mix(in srgb, var(--accent) 18%, transparent); outline:2px solid var(--accent) !important; }
+  .tx-box.locked{ cursor:not-allowed; }
+  .tx-warn{ color:var(--ink-2); background:var(--accent-soft); border-radius:10px; padding:8px 10px; }
   .ov-item img{ display:block; pointer-events:none; }
   .editor-panel{ display:flex; flex-direction:column; gap:12px; padding:16px; overflow:auto; border-left:1px solid var(--line); }
   #adjustControls, #annotatePanel, #annSelectedPanel{ display:flex; flex-direction:column; gap:12px; }
@@ -2081,7 +2089,8 @@
         <span class="modal-title" id="editorTitle">Edit page</span>
         <div class="seg" id="editorTabs" role="tablist">
           <label><input type="radio" name="editorTab" value="adjust" checked><span>Adjust image</span></label>
-          <label><input type="radio" name="editorTab" value="annotate"><span>Text and signature</span></label>
+          <label><input type="radio" name="editorTab" value="text"><span>Edit text</span></label>
+          <label><input type="radio" name="editorTab" value="annotate"><span>Add text and signature</span></label>
         </div>
         <button type="button" class="icon-btn" id="editorClose" aria-label="Close editor"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button>
       </div>
@@ -2091,6 +2100,7 @@
             <canvas id="editorCanvas"></canvas>
             <div class="crop-rect" id="cropRect" hidden></div>
             <div class="overlay-layer" id="overlayLayer"></div>
+            <div class="tx-layer" id="txLayer" hidden></div>
           </div>
           <div class="viewer-loading" id="editorLoading" hidden>Working…</div>
         </div>
@@ -2115,6 +2125,25 @@
               </div>
               <p class="field-note">Remove background keeps people and the clothes they wear. The first use downloads about 25 MB.</p>
             </div>
+          </div>
+          <div id="textPanel" hidden>
+            <p class="field-note" id="txNote">Click any text on the page to change it.</p>
+            <div id="txEditor" class="stack" hidden>
+              <label class="side-title" for="txInput" style="margin:0">Text</label>
+              <input type="text" class="text-input" id="txInput" spellcheck="false" autocomplete="off">
+              <div class="opt-row"><span class="opt-label">Line up</span>
+                <div class="seg" role="radiogroup" aria-label="Line up the new text">
+                  <label><input type="radio" name="txAlign" value="left"><span>Left</span></label>
+                  <label><input type="radio" name="txAlign" value="center" checked><span>Centre</span></label>
+                  <label><input type="radio" name="txAlign" value="right"><span>Right</span></label>
+                </div>
+              </div>
+              <p class="field-note" id="txFontInfo"></p>
+              <p class="field-note tx-warn" id="txWarn" hidden></p>
+              <button type="button" class="btn ghost sm" id="txUndoOne">Undo this change</button>
+            </div>
+            <p class="field-note" id="txSummary"></p>
+            <button type="button" class="btn ghost sm" id="txRestoreFile" hidden>Restore this file's original text</button>
           </div>
           <div id="annotatePanel" hidden>
             <div class="preset-save">
@@ -4615,7 +4644,7 @@ async function openEditor(refIndex){
     refIndex, ref, src, isImage: src.type === 'image',
     edits: JSON.parse(JSON.stringify(src.edits || DEFAULT_EDITS)),
     overlays: JSON.parse(JSON.stringify(ref.overlays || [])),
-    selected: -1, cropMode: false, tab: src.type === 'image' ? 'adjust' : 'annotate'
+    selected: -1, cropMode: false, tab: src.type === 'image' ? 'adjust' : src.type === 'file' ? 'text' : 'annotate'
   };
   editorTitle.textContent = src.type === 'blank' ? 'Edit blank page' : `Edit ${src.name}${src.numPages > 1 ? `, page ${ref.pageIndex + 1}` : ''}`;
   setRadio('editorTab', ed.tab);
@@ -4636,6 +4665,7 @@ async function openEditor(refIndex){
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
       await page.render({ canvasContext: x, viewport: vp }).promise;
       ed.pageCanvas = c;
+      ed.pageVp = vp;
     } else {
       const c = document.createElement('canvas'); c.width = 595; c.height = 842;
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 595, 842);
@@ -4654,6 +4684,8 @@ function showEditorTab(){
   ed.tab = getRadio('editorTab', 'adjust');
   adjustPanel.hidden = ed.tab !== 'adjust';
   annotatePanel.hidden = ed.tab !== 'annotate';
+  textPanel.hidden = ed.tab !== 'text';
+  if(ed.tab === 'text') loadTextTab().then(() => { if(ed) updateTextPanel(); });
   adjustControls.hidden = !ed.isImage;
   adjustUnavailable.hidden = ed.isImage;
   setCropMode(false);
@@ -4714,6 +4746,7 @@ function drawEditor(){
     paintAdjusted(editorCanvas.getContext('2d'), source, 0, 0, source.width, source.height, editorCanvas.width, editorCanvas.height, ed.edits);
     ed.display = { w, h };
     overlayLayer.hidden = true;
+    txLayer.hidden = true;
     const c = ed.edits.crop;
     cropRect.hidden = !c;
     if(c) Object.assign(cropRect.style, { left: c.x * w + 'px', top: c.y * h + 'px', width: c.w * w + 'px', height: c.h * h + 'px' });
@@ -4721,7 +4754,7 @@ function drawEditor(){
   }
   // the page as it will look: edited image (or PDF page) turned by the page rotation
   img = ed.isImage ? renderEditedImage(2000) : ed.pageCanvas;
-  r = normDeg(ed.ref.rotation);
+  r = ed.tab === 'text' ? 0 : normDeg(ed.ref.rotation);
   const sideways = r === 90 || r === 270;
   const vw = sideways ? img.height : img.width, vh = sideways ? img.width : img.height;
   const s = stageFit(vw, vh);
@@ -4738,8 +4771,10 @@ function drawEditor(){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ed.display = { w, h };
   cropRect.hidden = true;
-  overlayLayer.hidden = false;
+  overlayLayer.hidden = ed.tab === 'text';
+  txLayer.hidden = ed.tab !== 'text';
   renderOverlayItems();
+  if(ed.tab === 'text') renderTextBoxes();
 }
 
 function renderOverlayItems(){
@@ -5002,6 +5037,771 @@ document.getElementById('signAdd').addEventListener('click', () => {
   else renderOverlayItems();
 });
 
+/* =========================================================
+   EDIT TEXT: change words already in a PDF page, in the PDF's own font.
+   The page's drawing instructions are read, each piece of text is found with its
+   font, size and place, and an edit rewrites just that instruction with glyphs
+   from the same embedded font. Letters the font doesn't have are drawn with a
+   similar font instead.
+========================================================= */
+const PDFTEXT = (() => {
+  const { PDFName, PDFDict, PDFArray, PDFRef, PDFRawStream, PDFNumber } = PDFLib;
+  const N = (s) => PDFName.of(s);
+  const nm = (x) => x instanceof PDFName ? x.toString().replace(/^\//, '').replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))) : '';
+  const num = (x) => x instanceof PDFNumber ? x.asNumber() : (typeof x === 'number' ? x : 0);
+  const mul = (m, n) => [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3], m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]];
+  const pt = (m, x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]];
+  const ID = [1, 0, 0, 1, 0, 0];
+  const enc = new TextEncoder();
+
+  function streamBytes(s){
+    if(!s) return null;
+    if(s instanceof PDFRawStream) return PDFLib.decodePDFRawStream(s).decode();
+    if(typeof s.getUnencodedContents === 'function') return s.getUnencodedContents();
+    if(typeof s.getContents === 'function') return s.getContents();
+    return null;
+  }
+
+  /* ---- a streaming tokenizer for content streams ---- */
+  const isWS = (c) => c === 32 || c === 10 || c === 13 || c === 9 || c === 12 || c === 0;
+  const isDelim = (c) => c === 40 || c === 41 || c === 60 || c === 62 || c === 91 || c === 93 || c === 123 || c === 125 || c === 47 || c === 37;
+  function lexer(b){
+    let i = 0; const n = b.length;
+    return function next(){
+      while(i < n){
+        const c = b[i];
+        if(isWS(c)){ i++; continue; }
+        if(c === 37){ while(i < n && b[i] !== 10 && b[i] !== 13) i++; continue; }
+        const s = i;
+        if(c === 40){
+          let depth = 1; i++; const out = [];
+          while(i < n && depth){
+            const ch = b[i];
+            if(ch === 92){
+              const nx = b[i + 1];
+              if(nx >= 48 && nx <= 55){ let v = 0, k = 0; i++; while(k < 3 && b[i] >= 48 && b[i] <= 55){ v = v * 8 + b[i] - 48; i++; k++; } out.push(v & 255); continue; }
+              if(nx === 13){ i += 2; if(b[i] === 10) i++; continue; }
+              if(nx === 10){ i += 2; continue; }
+              const map = { 110: 10, 114: 13, 116: 9, 98: 8, 102: 12 };
+              out.push(map[nx] !== undefined ? map[nx] : nx); i += 2; continue;
+            }
+            if(ch === 40) depth++;
+            else if(ch === 41){ depth--; if(!depth){ i++; break; } }
+            out.push(ch); i++;
+          }
+          return { t: 'str', v: Uint8Array.from(out), s, e: i };
+        }
+        if(c === 60 && b[i + 1] === 60){ i += 2; return { t: '<<', s, e: i }; }
+        if(c === 62 && b[i + 1] === 62){ i += 2; return { t: '>>', s, e: i }; }
+        if(c === 60){
+          i++; const hex = [];
+          while(i < n && b[i] !== 62){ if(!isWS(b[i])) hex.push(b[i]); i++; }
+          i++;
+          if(hex.length % 2) hex.push(48);
+          const v = new Uint8Array(hex.length / 2);
+          const hv = (h) => h <= 57 ? h - 48 : (h | 32) - 87;
+          for(let k = 0; k < v.length; k++) v[k] = hv(hex[k * 2]) * 16 + hv(hex[k * 2 + 1]);
+          return { t: 'str', v, s, e: i };
+        }
+        if(c === 91){ i++; return { t: '[', s, e: i }; }
+        if(c === 93){ i++; return { t: ']', s, e: i }; }
+        if(c === 123 || c === 125 || c === 41 || c === 62){ i++; continue; }
+        if(c === 47){
+          i++; let w = '';
+          while(i < n && !isWS(b[i]) && !isDelim(b[i])){ w += String.fromCharCode(b[i]); i++; }
+          return { t: 'name', v: w.replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), s, e: i };
+        }
+        // a number or an operator
+        let j = i;
+        while(j < n && !isWS(b[j]) && !isDelim(b[j])) j++;
+        const isNum = (c >= 48 && c <= 57) || c === 43 || c === 45 || c === 46;
+        if(isNum){
+          let sign = 1, k = i, val = 0, frac = 0, div = 1, ok = true;
+          if(b[k] === 45){ sign = -1; k++; } else if(b[k] === 43) k++;
+          for(; k < j; k++){
+            const d = b[k];
+            if(d === 46){ if(frac) { ok = false; break; } frac = 1; continue; }
+            if(d < 48 || d > 57){ ok = false; break; }
+            if(frac){ div *= 10; val += (d - 48) / div; } else val = val * 10 + (d - 48);
+          }
+          if(ok){ i = j; return { t: 'num', v: sign * val, s, e: i }; }
+        }
+        let w = '';
+        for(let k = i; k < j && k - i < 12; k++) w += String.fromCharCode(b[k]);
+        i = Math.max(j, i + 1);
+        if(w === 'ID'){
+          i++;
+          while(i < n){ if(b[i] === 69 && b[i + 1] === 73 && isWS(b[i - 1]) && (i + 2 >= n || isWS(b[i + 2]) || isDelim(b[i + 2]))){ i += 2; break; } i++; }
+          return { t: 'op', v: 'EI', s, e: i };
+        }
+        return { t: 'op', v: w, s, e: i };
+      }
+      return null;
+    };
+  }
+
+  /* ---- fonts ---- */
+  const CP1252 = (() => { try{ return new TextDecoder('windows-1252'); }catch(e){ return new TextDecoder('latin1'); } })();
+  function utf16(hex){
+    const bytes = hex.match(/../g) || [];
+    let s = '';
+    for(let k = 0; k + 1 < bytes.length; k += 2) s += String.fromCharCode(parseInt(bytes[k] + bytes[k + 1], 16));
+    return s;
+  }
+  function parseCMap(text, f){
+    const body = (re) => { const out = []; let m; while((m = re.exec(text))) out.push(m[1]); return out; };
+    for(const blk of body(/beginbfchar([\s\S]*?)endbfchar/g)){
+      const re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]*)>/g; let m;
+      while((m = re.exec(blk))) f.toU.set(parseInt(m[1], 16), utf16(m[2]));
+    }
+    for(const blk of body(/beginbfrange([\s\S]*?)endbfrange/g)){
+      const re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<[0-9A-Fa-f]*>|\[[^\]]*\])/g; let m;
+      while((m = re.exec(blk))){
+        const lo = parseInt(m[1], 16), hi = parseInt(m[2], 16);
+        if(hi - lo > 65535) continue;
+        if(m[3][0] === '['){
+          const items = m[3].match(/<([0-9A-Fa-f]*)>/g) || [];
+          items.forEach((h, k) => f.toU.set(lo + k, utf16(h.slice(1, -1))));
+        } else {
+          const base = utf16(m[3].slice(1, -1));
+          for(let c = lo; c <= hi; c++){
+            const off = c - lo;
+            f.toU.set(c, base.slice(0, -1) + String.fromCharCode(base.charCodeAt(base.length - 1) + off));
+          }
+        }
+      }
+    }
+  }
+  function loadFont(fdict){
+    const sub = nm(fdict.get(N('Subtype')));
+    const base = nm(fdict.get(N('BaseFont'))).replace(/^[A-Z]{6}\+/, '');
+    const f = { base, sub, two: false, widths: new Map(), dw: 1000, toU: new Map(), ok: true, why: '', bold: /bold|black|heavy|semibold|demi/i.test(base) };
+    if(sub === 'Type0'){
+      f.two = true;
+      const e = fdict.get(N('Encoding'));
+      if(!(e instanceof PDFName) || nm(e) !== 'Identity-H'){ f.ok = false; f.why = 'custom'; }
+      const ds = fdict.lookup(N('DescendantFonts'));
+      const desc = ds instanceof PDFArray ? ds.lookup(0) : null;
+      if(desc instanceof PDFDict){
+        const dw = desc.lookup(N('DW')); if(dw instanceof PDFNumber) f.dw = dw.asNumber();
+        const W = desc.lookup(N('W'));
+        if(W instanceof PDFArray){
+          let i = 0; const n = W.size();
+          while(i < n){
+            const first = num(W.lookup(i)); const nx = W.lookup(i + 1);
+            if(nx instanceof PDFArray){ for(let k = 0; k < nx.size(); k++) f.widths.set(first + k, num(nx.lookup(k))); i += 2; }
+            else { const last = num(nx), w = num(W.lookup(i + 2)); for(let c = first; c <= last && c - first < 65536; c++) f.widths.set(c, w); i += 3; }
+          }
+        }
+      }
+    } else if(sub === 'Type3'){
+      f.ok = false; f.why = 'type3';
+    } else {
+      f.dw = 500;
+      const fc = num(fdict.lookup(N('FirstChar')));
+      const Ws = fdict.lookup(N('Widths'));
+      if(Ws instanceof PDFArray) for(let k = 0; k < Ws.size(); k++) f.widths.set(fc + k, num(Ws.lookup(k)));
+    }
+    const tu = fdict.lookup(N('ToUnicode'));
+    if(tu && tu.dict){
+      try{ parseCMap(new TextDecoder('latin1').decode(streamBytes(tu)), f); }catch(e){ console.warn('ToUnicode', e); }
+    }
+    if(!f.two){
+      // simple fonts: codes without a ToUnicode entry read as Windows-1252
+      for(let c = 32; c < 256; c++) if(!f.toU.has(c)) f.toU.set(c, CP1252.decode(Uint8Array.of(c)));
+    } else if(!f.toU.size){ f.ok = false; f.why = 'unreadable'; }
+    return f;
+  }
+
+  /* ---- reading a page ---- */
+  function read(doc, pageIndex){
+    const ctx = doc.context;
+    const page = doc.getPage(pageIndex);
+    const streams = new Map();   // key -> { kind, bytes, ref, obj }
+    const runs = [], blocks = [];
+    const fontCache = new Map();
+    const fontFor = (res, name) => {
+      const fonts = res && res.lookup(N('Font'));
+      if(!(fonts instanceof PDFDict)) return null;
+      const raw = fonts.get(N(name));
+      if(!raw) return null;
+      const key = raw instanceof PDFRef ? raw.toString() : null;
+      if(key && fontCache.has(key)) return fontCache.get(key);
+      const fd = ctx.lookup(raw);
+      if(!(fd instanceof PDFDict)) return null;
+      const f = loadFont(fd);
+      f.key = key || ('inline:' + name);
+      if(key) fontCache.set(key, f);
+      return f;
+    };
+
+    // page content: one or more streams, read as one
+    const contents = page.node.Contents();
+    const parts = [];
+    if(contents instanceof PDFArray){ for(let k = 0; k < contents.size(); k++){ const s = contents.lookup(k); const b = streamBytes(s); if(b) parts.push(b); } }
+    else if(contents){ const b = streamBytes(contents); if(b) parts.push(b); }
+    const total = parts.reduce((a, p) => a + p.length + 1, 0);
+    const pageBytes = new Uint8Array(total);
+    let off = 0; for(const p of parts){ pageBytes.set(p, off); off += p.length; pageBytes[off++] = 10; }
+    streams.set('page', { kind: 'page', bytes: pageBytes });
+    const pageRes = page.node.Resources() || page.node.getInheritableAttribute?.(N('Resources'));
+
+    const visiting = new Set();
+    function run(bytes, sk, res, gs0, depth){
+      const next = lexer(bytes);
+      let gs = { ...gs0, ctm: gs0.ctm.slice(), color: gs0.color.slice() };
+      const stack = [];
+      let ops = [];        // operand tokens
+      let arr = null;      // building an array
+      let dictDepth = 0;
+      let tm = ID, tlm = ID, bt = null;
+      const setTm = (m) => { tm = m; tlm = m; };
+      const show = (opTok, operandToks, kind) => {
+        const f = gs.font;
+        if(!f || !bt) return;
+        const items = [];
+        if(kind === 'TJ'){ const a = operandToks[0]; if(!a || a.t !== 'arr') return; for(const it of a.items) items.push(it); }
+        else { const s = operandToks[operandToks.length - 1]; if(!s || s.t !== 'str') return; items.push(s); }
+        const elems = [];
+        let w = 0;
+        const th = gs.th, size = gs.size;
+        for(const it of items){
+          if(it.t === 'num'){ elems.push({ k: it.v }); w -= it.v / 1000 * size * th; continue; }
+          if(it.t !== 'str') continue;
+          const v = it.v, step = f.two ? 2 : 1;
+          for(let p = 0; p + step - 1 < v.length; p += step){
+            const code = f.two ? (v[p] << 8) | v[p + 1] : v[p];
+            const gw = f.widths.has(code) ? f.widths.get(code) : f.dw;
+            elems.push({ code, str: f.toU.has(code) ? f.toU.get(code) : '�', w: gw });
+            w += (gw / 1000 * size + gs.tc + (!f.two && code === 32 ? gs.tw : 0)) * th;
+          }
+        }
+        const start = mul([1, 0, 0, 1, 0, gs.rise], mul(tm, gs.ctm));
+        const r = {
+          id: runs.length, sk, opS: operandToks[0].s, opE: opTok.e, kind, font: f, size, tc: gs.tc, tw: gs.tw, th, rise: gs.rise, tr: gs.tr,
+          color: gs.color.slice(), tm: tm.slice(), ctm: gs.ctm.slice(), start, width: w, elems, block: bt, editable: f.ok && !!streams.get(sk).editable,
+          quoteArgs: kind === '"' ? [operandToks[0].v, operandToks[1].v] : null
+        };
+        r.text = textOf(r);
+        runs.push(r); bt.runs.push(r);
+        tm = mul([1, 0, 0, 1, w, 0], tm);
+      };
+      const finishArr = (tok) => { const a = { t: 'arr', items: arr.items, s: arr.s, e: tok.e }; arr = arr.parent; if(arr) arr.items.push(a); else ops.push(a); };
+      let tok;
+      while((tok = next())){
+        if(tok.t === '<<'){ dictDepth++; continue; }
+        if(tok.t === '>>'){ dictDepth = Math.max(0, dictDepth - 1); if(!dictDepth) ops.push({ t: 'dict', s: tok.s, e: tok.e }); continue; }
+        if(dictDepth) continue;
+        if(tok.t === '['){ arr = { items: [], s: tok.s, parent: arr }; continue; }
+        if(tok.t === ']'){ if(arr) finishArr(tok); continue; }
+        if(arr){ arr.items.push(tok); continue; }
+        if(tok.t !== 'op'){ ops.push(tok); continue; }
+        const o = tok.v, a = ops, nv = (k) => (a[k] && a[k].t === 'num') ? a[k].v : 0;
+        switch(o){
+          case 'q': stack.push(gs); gs = { ...gs, ctm: gs.ctm.slice(), color: gs.color.slice() }; break;
+          case 'Q': if(stack.length) gs = stack.pop(); break;
+          case 'cm': if(a.length >= 6) gs.ctm = mul([nv(a.length - 6), nv(a.length - 5), nv(a.length - 4), nv(a.length - 3), nv(a.length - 2), nv(a.length - 1)], gs.ctm); break;
+          case 'BT': setTm(ID); bt = { id: blocks.length, sk, runs: [], posOps: [], absCount: 0 }; blocks.push(bt); break;
+          case 'ET': bt = null; break;
+          case 'Tf': { const nameTok = a[a.length - 2]; gs.size = nv(a.length - 1); gs.font = nameTok && nameTok.t === 'name' ? fontFor(res, nameTok.v) : null; break; }
+          case 'Tc': gs.tc = nv(a.length - 1); break;
+          case 'Tw': gs.tw = nv(a.length - 1); break;
+          case 'Tz': gs.th = nv(a.length - 1) / 100; break;
+          case 'TL': gs.tl = nv(a.length - 1); break;
+          case 'Ts': gs.rise = nv(a.length - 1); break;
+          case 'Tr': gs.tr = nv(a.length - 1); break;
+          case 'Td': case 'TD': {
+            const tx = nv(a.length - 2), ty = nv(a.length - 1);
+            if(o === 'TD') gs.tl = -ty;
+            if(bt) bt.posOps.push({ kind: 'Td', s: a[a.length - 2].s, e: tok.e, vals: [tx, ty], tlmBefore: tlm.slice(), runsBefore: bt.runs.length });
+            setTm(mul([1, 0, 0, 1, tx, ty], tlm)); break;
+          }
+          case 'Tm': {
+            const m = [nv(a.length - 6), nv(a.length - 5), nv(a.length - 4), nv(a.length - 3), nv(a.length - 2), nv(a.length - 1)];
+            if(bt){ bt.absCount++; bt.posOps.push({ kind: 'Tm', s: a[a.length - 6].s, e: tok.e, vals: m, runsBefore: bt.runs.length }); }
+            setTm(m); break;
+          }
+          case 'T*': if(bt) bt.lineBreaks = (bt.lineBreaks || 0) + 1; setTm(mul([1, 0, 0, 1, 0, -gs.tl], tlm)); break;
+          case 'Tj': show(tok, a, 'Tj'); break;
+          case 'TJ': show(tok, a, 'TJ'); break;
+          case "'": if(bt) bt.lineBreaks = (bt.lineBreaks || 0) + 1; setTm(mul([1, 0, 0, 1, 0, -gs.tl], tlm)); show(tok, a, "'"); break;
+          case '"': gs.tw = nv(0); gs.tc = nv(1); if(bt) bt.lineBreaks = (bt.lineBreaks || 0) + 1; setTm(mul([1, 0, 0, 1, 0, -gs.tl], tlm)); show(tok, a, '"'); break;
+          case 'g': gs.color = [nv(a.length - 1), nv(a.length - 1), nv(a.length - 1)]; break;
+          case 'rg': gs.color = [nv(a.length - 3), nv(a.length - 2), nv(a.length - 1)]; break;
+          case 'k': { const c = nv(a.length - 4), m = nv(a.length - 3), y = nv(a.length - 2), k = nv(a.length - 1); gs.color = [(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k)]; break; }
+          case 'sc': case 'scn': {
+            const ns = a.filter(x => x.t === 'num').map(x => x.v);
+            if(ns.length === 1) gs.color = [ns[0], ns[0], ns[0]];
+            else if(ns.length === 3) gs.color = ns;
+            else if(ns.length === 4){ const [c, m, y, k] = ns; gs.color = [(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k)]; }
+            break;
+          }
+          case 'cs': gs.color = [0, 0, 0]; break;
+          case 'Do': {
+            const nameTok = a[a.length - 1];
+            if(!nameTok || nameTok.t !== 'name' || depth > 10) break;
+            const xo = res && res.lookup(N('XObject'));
+            if(!(xo instanceof PDFDict)) break;
+            const raw = xo.get(N(nameTok.v));
+            const obj = raw && ctx.lookup(raw);
+            if(!obj || !obj.dict || nm(obj.dict.get(N('Subtype'))) !== 'Form') break;
+            const key = raw instanceof PDFRef ? raw.toString() : null;
+            if(key && visiting.has(key)) break;
+            const fb = streamBytes(obj);
+            if(!fb) break;
+            const mArr = obj.dict.lookup(N('Matrix'));
+            const fm = mArr instanceof PDFArray && mArr.size() === 6 ? [0, 1, 2, 3, 4, 5].map(k => num(mArr.lookup(k))) : ID;
+            const fres = obj.dict.lookup(N('Resources'));
+            const fsk = key || ('anon' + streams.size);
+            if(!streams.has(fsk)) streams.set(fsk, { kind: 'form', bytes: fb, ref: raw instanceof PDFRef ? raw : null, obj, editable: !!key });
+            if(key) visiting.add(key);
+            run(streams.get(fsk).bytes, fsk, fres instanceof PDFDict ? fres : res, { ...gs, ctm: mul(fm, gs.ctm) }, depth + 1);
+            if(key) visiting.delete(key);
+            break;
+          }
+        }
+        ops = [];
+      }
+    }
+    streams.get('page').editable = true;
+    run(pageBytes, 'page', pageRes, { ctm: ID, color: [0, 0, 0], font: null, size: 0, tc: 0, tw: 0, th: 1, tl: 0, rise: 0, tr: 0 }, 0);
+
+    // a block whose text all sits on one baseline, placed by a single Tm or Td, can be moved as a whole
+    for(const b of blocks){
+      const ys = b.runs.map(r => pt(r.start, 0, 0)[1]);
+      const one = ys.length > 0 && ys.every(y => Math.abs(y - ys[0]) < 0.5) && !b.lineBreaks;
+      const first = b.posOps[0];
+      b.movable = one && first && first.runsBefore === 0 && b.absCount <= 1 && (b.posOps.length === 1 || first.kind === 'Tm' || b.posOps.every(p => p.kind === 'Td'));
+    }
+    return { page, streams, runs, blocks };
+  }
+
+  // the text of a run, with wide gaps read as spaces
+  function units(r){
+    const out = []; let cur = null;
+    r.elems.forEach((el, i) => {
+      if(el.k !== undefined){
+        if(el.k <= -200){
+          // a big gap between letters stands for a space in many PDFs
+          if(cur && cur.str !== ' ' && !(r.elems[i + 1] && r.elems[i + 1].str === ' ')){ cur = { str: ' ', from: i, to: i + 1, gap: el.k }; out.push(cur); return; }
+        }
+        if(cur) cur.to = i + 1;
+        return;
+      }
+      cur = { str: el.str, from: i, to: i + 1, code: el.code };
+      out.push(cur);
+    });
+    return out;
+  }
+  function textOf(r){ return units(r).map(u => u.str).join(''); }
+
+  // turns typed text into the font's own glyphs; returns null for letters the font lacks
+  function encode(f, text, spaceGap){
+    const rev = f._rev || (f._rev = (() => {
+      const m = new Map(); let max = 1;
+      f.toU.forEach((s, c) => { if(s && s !== '\uFFFD' && !m.has(s)) { m.set(s, c); max = Math.max(max, s.length); } });
+      m.maxLen = max; return m;
+    })());
+    const out = [], missing = [];
+    let i = 0;
+    while(i < text.length){
+      let hit = false;
+      for(let L = Math.min(rev.maxLen, text.length - i); L >= 1; L--){
+        const s = text.substr(i, L);
+        if(rev.has(s)){ out.push({ str: s, code: rev.get(s) }); i += L; hit = true; break; }
+      }
+      if(hit) continue;
+      if(text[i] === ' '){ out.push({ str: ' ', gap: spaceGap }); i++; continue; }
+      missing.push(text[i]); i++;
+    }
+    return { units: out, missing: [...new Set(missing)] };
+  }
+
+  const fmt = (v) => { const s = (Math.round(v * 1000) / 1000).toString(); return s === '-0' ? '0' : s; };
+  const hex = (codes, two) => '<' + codes.map(c => c.toString(16).padStart(two ? 4 : 2, '0')).join('') + '>';
+
+  // the new show-text instruction for an edited run
+  function rebuild(r, newText, lead){
+    const f = r.font;
+    const old = units(r);
+    const gaps = old.filter(u => u.str === ' ' && u.gap !== undefined).map(u => u.gap);
+    const spaceGap = gaps.length ? gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : -Math.round((f.widths.get(32) || 250));
+    // keep the untouched start and end of the old text exactly as they were
+    let p = 0, pc = 0;
+    while(p < old.length && newText.startsWith(old[p].str, pc)){ pc += old[p].str.length; p++; }
+    let s = 0, sc = 0;
+    while(s < old.length - p && newText.length - sc - old[old.length - 1 - s].str.length >= pc && newText.endsWith(old[old.length - 1 - s].str, newText.length - sc)){ sc += old[old.length - 1 - s].str.length; s++; }
+    const enc2 = encode(f, newText.slice(pc, newText.length - sc), spaceGap);
+    if(enc2.missing.length) return { missing: enc2.missing };
+    const nu = [...old.slice(0, p), ...enc2.units, ...old.slice(old.length - s)];
+    // small letter-spacing kerns inside the old text, reused between new letters
+    const kerns = r.elems.filter(e => e.k !== undefined && e.k > -150 && e.k < 150).map(e => e.k).sort((a, b) => a - b);
+    const midKern = kerns.length > 2 ? kerns[Math.floor(kerns.length / 2)] : 0;
+    const items = [];
+    if(lead) items.push({ k: lead });
+    const pushOld = (from, to) => { for(let i = from; i < to; i++) items.push(r.elems[i]); };
+    if(p) pushOld(0, old[p - 1].to);
+    nu.slice(p, nu.length - s).forEach((u, i, all) => {
+      if(u.code === undefined) items.push({ k: u.gap });
+      else { items.push({ code: u.code, w: f.widths.has(u.code) ? f.widths.get(u.code) : f.dw }); if(midKern && i < all.length - 1) items.push({ k: midKern }); }
+    });
+    if(s) pushOld(old[old.length - s].from, r.elems.length);
+    // width along the baseline, as the PDF will lay it out
+    let w = 0;
+    for(const it of items){
+      if(it.k !== undefined){ if(it !== items[0] || !lead) w -= it.k / 1000 * r.size * r.th; continue; }
+      w += ((it.w !== undefined ? it.w : f.dw) / 1000 * r.size + r.tc + (!f.two && it.code === 32 ? r.tw : 0)) * r.th;
+    }
+    // write it out, joining neighbouring letters into one string
+    let outStr = '[', codes = [];
+    const flush = () => { if(codes.length){ outStr += hex(codes, f.two); codes = []; } };
+    for(const it of items){
+      if(it.k !== undefined){ flush(); outStr += ' ' + fmt(it.k) + ' '; }
+      else codes.push(it.code);
+    }
+    flush(); outStr += '] TJ';
+    let pre = '';
+    if(r.kind === "'") pre = 'T* ';
+    if(r.kind === '"') pre = `${fmt(r.quoteArgs[0])} Tw ${fmt(r.quoteArgs[1])} Tc T* `;
+    return { op: pre + outStr, width: w };
+  }
+  const spacer = (r, width) => {
+    let pre = r.kind === "'" ? 'T* ' : r.kind === '"' ? `${fmt(r.quoteArgs[0])} Tw ${fmt(r.quoteArgs[1])} Tc T* ` : '';
+    return pre + `[${fmt(-width / (r.size * r.th) * 1000)}] TJ`;
+  };
+
+  // a similar web font for letters the PDF font doesn't have
+  function cssFontFor(f, text){
+    const b = f.base || '';
+    let fam;
+    if(/[઀-૿]/.test(text)) fam = '"Noto Sans Gujarati", sans-serif';
+    else if(/[ऀ-ॿ]/.test(text)) fam = '"Noto Sans Devanagari", sans-serif';
+    else if(/serif|times|georgia|garamond|playfair|roman|book|minion|cambria/i.test(b) && !/sans/i.test(b)) fam = '"Playfair Display", Georgia, serif';
+    else fam = '"Geist", "Noto Sans Devanagari", Arial, sans-serif';
+    const weight = /black|heavy|extrabold/i.test(b) ? 800 : /bold/i.test(b) ? 700 : /semi|demi|medium/i.test(b) ? 600 : 400;
+    const italic = /italic|oblique/i.test(b) ? 'italic ' : '';
+    return { fam, weight, italic };
+  }
+  async function textImage(r, text){
+    const { fam, weight, italic } = cssFontFor(r.font, text);
+    const m = mul([r.size * r.th, 0, 0, r.size, 0, r.rise], mul(r.tm, r.ctm));
+    const fontPt = Math.hypot(m[2], m[3]);          // letter height on the page
+    const S = 6;                                    // pixels per point, for a sharp result
+    const px = fontPt * S;
+    const font = `${italic}${weight} ${px}px ${fam}`;
+    try{ await document.fonts.load(font, text); }catch(e){}
+    const c = document.createElement('canvas');
+    const x = c.getContext('2d');
+    x.font = font;
+    const tw = Math.ceil(x.measureText(text).width) + 4;
+    c.width = Math.max(4, tw); c.height = Math.ceil(px * 1.5);
+    x.font = font; x.textBaseline = 'alphabetic';
+    x.fillStyle = `rgb(${r.color.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255)).join(',')})`;
+    x.fillText(text, 2, Math.round(px * 1.15));
+    const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), wPt: c.width / S, hPt: c.height / S, baseFromBottom: (c.height - px * 1.15) / S, widthPt: (tw - 4) / S };
+  }
+
+  /* ---- public: describe a page's text ---- */
+  async function describe(bytes, pageIndex){
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    if(doc.isEncrypted) return { encrypted: true, runs: [] };
+    const { runs } = read(doc, pageIndex);
+    return {
+      runs: runs.map(r => {
+        const m = mul([r.th, 0, 0, 1, 0, 0], r.start);
+        const asc = 0.9 * r.size, desc = -0.25 * r.size;
+        const corners = [pt(m, 0, desc), pt(m, r.width / r.th, desc), pt(m, r.width / r.th, asc), pt(m, 0, asc)];
+        return { id: r.id, text: r.text, font: r.font.base || 'Unknown font', bold: r.font.bold, size: Math.hypot(...mul(r.tm, r.ctm).slice(2, 4)) * r.size, editable: r.editable, why: r.font.why, invisible: r.tr === 3 || r.tr === 7, corners };
+      })
+    };
+  }
+
+  /* ---- public: write edits into the PDF ----
+     edits: Map(runId -> { text, align }) */
+  async function apply(bytes, pageIndex, edits){
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const { page, streams, runs } = read(doc, pageIndex);
+    const splices = new Map();  // stream key -> [{ s, e, text }]
+    const add = (sk, s, e, text) => { if(!splices.has(sk)) splices.set(sk, []); splices.get(sk).push({ s, e, text }); };
+    const blockShift = new Map(); // block -> total shift along the baseline
+    const images = [];
+    const report = { native: 0, drawn: 0, missing: new Set() };
+    const done = new Set();
+    for(const [id, edit] of edits){
+      const r = runs[id];
+      if(!r || !r.editable) continue;
+      const tag = r.sk + ':' + r.opS;
+      if(done.has(tag)) continue;   // the same drawing reused twice on the page
+      done.add(tag);
+      const text = edit.text;
+      const align = edit.align || 'center';
+      const res = rebuild(r, text, 0);
+      const factor = align === 'center' ? 0.5 : align === 'right' ? 1 : 0;
+      if(res.missing){
+        // draw these words with a similar font, and keep the old words' spacing for anything after them
+        res.missing.forEach(ch => report.missing.add(ch));
+        add(r.sk, r.opS, r.opE, spacer(r, r.width));
+        images.push({ r, text, factor });
+        report.drawn++;
+        continue;
+      }
+      const shift = (r.width - res.width) * factor;
+      let op = res.op;
+      if(shift && r.block.movable){
+        blockShift.set(r.block, (blockShift.get(r.block) || 0) + shift);
+      } else if(shift){
+        op = rebuild(r, text, -shift / (r.size * r.th) * 1000).op;
+      }
+      add(r.sk, r.opS, r.opE, op);
+      report.native++;
+    }
+    // move whole one-line blocks so they stay lined up
+    for(const [b, dx] of blockShift){
+      const p = b.posOps[0];
+      let text;
+      if(p.kind === 'Tm'){ const m = p.vals; text = [m[0], m[1], m[2], m[3], m[4] + dx * m[0], m[5] + dx * m[1]].map(fmt).join(' ') + ' Tm'; }
+      else { const t = p.tlmBefore; const nx = p.vals[0] + dx * t[0] / (Math.hypot(t[0], t[1]) || 1); text = `${fmt(nx)} ${fmt(p.vals[1])} Td`; }
+      add(b.sk, p.s, p.e, text);
+    }
+    // write the changed streams back
+    for(const [sk, list] of splices){
+      const st = streams.get(sk);
+      list.sort((a, b) => b.s - a.s);
+      let bytesOut = st.bytes;
+      for(const sp of list){
+        const ins = enc.encode(' ' + sp.text + ' ');
+        const out = new Uint8Array(bytesOut.length - (sp.e - sp.s) + ins.length);
+        out.set(bytesOut.subarray(0, sp.s), 0); out.set(ins, sp.s); out.set(bytesOut.subarray(sp.e), sp.s + ins.length);
+        bytesOut = out;
+      }
+      if(st.kind === 'page'){
+        const s = doc.context.flateStream(bytesOut);
+        page.node.set(N('Contents'), doc.context.register(s));
+      } else {
+        const s = doc.context.flateStream(bytesOut);
+        for(const [k, v] of st.obj.dict.entries()){
+          const key = nm(k);
+          if(key === 'Length' || key === 'Filter' || key === 'DecodeParms') continue;
+          s.dict.set(k, v);
+        }
+        doc.context.assign(st.ref, s);
+      }
+    }
+    // words the font couldn't write, drawn on top as sharp pictures
+    for(const im of images){
+      const r = im.r;
+      const m = mul([r.th, 0, 0, 1, 0, 0], r.start);
+      const t = await textImage(r, im.text);
+      const scaleX = Math.hypot(m[0], m[1]);
+      const oldW = r.width / r.th * scaleX;
+      const [x0, y0] = pt(m, 0, 0);
+      const png = await doc.embedPng(t.bytes);
+      const x = x0 + (oldW - t.widthPt) * im.factor - 2 / 6;
+      page.drawImage(png, { x, y: y0 - t.baseFromBottom, width: t.wPt, height: t.hPt });
+    }
+    const out = await doc.save();
+    return { bytes: out, report: { native: report.native, drawn: report.drawn, missing: [...report.missing] } };
+  }
+
+  return { describe, apply };
+})();
+
+/* ---- the Edit text tab ---- */
+const txLayer = document.getElementById('txLayer');
+const textPanel = document.getElementById('textPanel');
+const txNote = document.getElementById('txNote');
+const txEditor = document.getElementById('txEditor');
+const txInput = document.getElementById('txInput');
+const txFontInfo = document.getElementById('txFontInfo');
+const txWarn = document.getElementById('txWarn');
+const txSummary = document.getElementById('txSummary');
+const txRestoreFile = document.getElementById('txRestoreFile');
+
+async function loadTextTab(){
+  const { src, ref } = ed;
+  if(src.type !== 'file'){ txNote.textContent = 'Edit text works on PDF pages. To add words to a photo, use Add text and signature.'; return; }
+  if(src.password){ txNote.textContent = 'This PDF is password-protected, so its text can\'t be changed here.'; return; }
+  if(ed.tx) return;
+  ed.tx = { loading: true, edits: new Map(), active: -1 };
+  editorLoading.hidden = false; editorLoading.textContent = 'Reading the text on this page…';
+  try{
+    const bytes = new Uint8Array(await src.file.arrayBuffer());
+    const info = await PDFTEXT.describe(bytes, ref.pageIndex);
+    if(!ed || !ed.tx) return;
+    ed.tx.bytes = bytes;
+    ed.tx.runs = info.runs.filter(r => !r.invisible && r.text.trim());
+    ed.tx.encrypted = info.encrypted;
+  }catch(err){
+    console.error(err);
+    if(ed && ed.tx) ed.tx.failed = true;
+  }
+  if(!ed || !ed.tx) return;
+  ed.tx.loading = false;
+  editorLoading.hidden = true;
+  updateTextPanel();
+  drawEditor();
+}
+
+function updateTextPanel(){
+  const tx = ed.tx;
+  txRestoreFile.hidden = !(ed.src.originalFile && ed.src.textEdited);
+  if(!tx || tx.loading){ txEditor.hidden = true; return; }
+  if(tx.failed){ txNote.textContent = 'Couldn\'t read the text on this page.'; txEditor.hidden = true; return; }
+  if(tx.encrypted){ txNote.textContent = 'This PDF is protected, so its text can\'t be changed here.'; txEditor.hidden = true; return; }
+  if(!tx.runs.length){ txNote.textContent = 'No text was found on this page. It may be a scan or a picture of text, which can\'t be edited here.'; txEditor.hidden = true; return; }
+  txNote.textContent = 'Click any text on the page to change it. Changes use the PDF\'s own font.';
+  const r = tx.runs.find(x => x.id === tx.active);
+  txEditor.hidden = !r;
+  if(r){
+    const e = tx.edits.get(r.id);
+    if(document.activeElement !== txInput) txInput.value = e ? e.text : r.text;
+    setRadio('txAlign', e ? e.align : (tx.lastAlign || 'center'));
+    txFontInfo.textContent = `${r.font.replace(/[-_,]+/g, ' ')}, ${Math.round(r.size * 10) / 10} pt`;
+    document.getElementById('txUndoOne').hidden = !e;
+  }
+  const n = tx.edits.size;
+  txSummary.textContent = n ? `${n} change${n === 1 ? '' : 's'} on this page. Press Apply to keep ${n === 1 ? 'it' : 'them'}.` : '';
+  const rep = tx.report;
+  if(rep && rep.missing.length && r && tx.edits.has(r.id) && tx.missingFor && tx.missingFor.has(r.id)){
+    txWarn.hidden = false;
+    txWarn.textContent = `This PDF's font doesn't include ${rep.missing.map(c => `"${c}"`).join(', ')}, so this text is drawn with a similar font.`;
+  } else txWarn.hidden = true;
+}
+
+function renderTextBoxes(){
+  txLayer.innerHTML = '';
+  const tx = ed.tx;
+  if(!tx || !tx.runs || !ed.pageVp) return;
+  const vp = ed.pageVp;
+  for(const r of tx.runs){
+    const ps = r.corners.map(([x, y]) => vp.convertToViewportPoint(x, y));
+    const xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const el = document.createElement('div');
+    el.className = 'tx-box' + (tx.edits.has(r.id) ? ' edited' : '') + (r.id === tx.active ? ' active' : '') + (r.editable ? '' : ' locked');
+    el.style.left = (x0 / vp.width * 100) + '%';
+    el.style.top = (y0 / vp.height * 100) + '%';
+    el.style.width = Math.max(0.4, (x1 - x0) / vp.width * 100) + '%';
+    el.style.height = Math.max(0.6, (y1 - y0) / vp.height * 100) + '%';
+    el.title = r.editable ? (tx.edits.has(r.id) ? `Changed to: ${tx.edits.get(r.id).text}` : r.text) : 'This text uses a kind of font that can\'t be edited here.';
+    if(r.editable) el.addEventListener('click', (ev) => { ev.stopPropagation(); selectTextRun(r.id); });
+    txLayer.appendChild(el);
+  }
+}
+
+function selectTextRun(id){
+  ed.tx.active = id;
+  const r = ed.tx.runs.find(x => x.id === id);
+  const e = ed.tx.edits.get(id);
+  txInput.value = e ? e.text : r.text;
+  updateTextPanel();
+  renderTextBoxes();
+  txInput.focus(); txInput.select();
+}
+
+let txTimer = null, txBuildToken = 0;
+function onTextEdited(){
+  const tx = ed.tx; const r = tx && tx.runs.find(x => x.id === tx.active);
+  if(!r) return;
+  const align = getRadio('txAlign', 'center');
+  tx.lastAlign = align;
+  if(txInput.value === r.text && (!tx.edits.has(r.id) || true)) tx.edits.delete(r.id);
+  if(txInput.value !== r.text) tx.edits.set(r.id, { text: txInput.value, align });
+  updateTextPanel();
+  renderTextBoxes();
+  clearTimeout(txTimer);
+  txTimer = setTimeout(rebuildTextPreview, 450);
+}
+txInput.addEventListener('input', onTextEdited);
+txInput.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); txInput.blur(); } e.stopPropagation(); });
+document.querySelectorAll('input[name="txAlign"]').forEach(el => el.addEventListener('change', onTextEdited));
+document.getElementById('txUndoOne').addEventListener('click', () => {
+  const tx = ed.tx; if(!tx) return;
+  tx.edits.delete(tx.active);
+  const r = tx.runs.find(x => x.id === tx.active);
+  if(r) txInput.value = r.text;
+  updateTextPanel(); renderTextBoxes();
+  rebuildTextPreview();
+});
+
+// makes the edited page and shows it
+async function rebuildTextPreview(){
+  const tx = ed && ed.tx; if(!tx || !tx.bytes) return;
+  const token = ++txBuildToken;
+  try{
+    let bytes = tx.bytes, report = { native: 0, drawn: 0, missing: [] };
+    tx.missingFor = new Set();
+    if(tx.edits.size){
+      const out = await PDFTEXT.apply(tx.bytes, ed.ref.pageIndex, tx.edits);
+      bytes = out.bytes; report = out.report;
+      // which edits needed the stand-in font
+      for(const [id, e] of tx.edits){
+        const single = await PDFTEXT.apply(tx.bytes, ed.ref.pageIndex, new Map([[id, e]])).catch(() => null);
+        if(single && single.report.drawn) tx.missingFor.add(id);
+        if(token !== txBuildToken) return;
+      }
+    }
+    if(token !== txBuildToken || !ed || ed.tx !== tx) return;
+    tx.outBytes = tx.edits.size ? bytes : null;
+    tx.report = report;
+    const doc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+    const page = await doc.getPage(ed.ref.pageIndex + 1);
+    const vp = ed.pageVp;
+    const c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: page.getViewport({ scale: vp.scale }) }).promise;
+    doc.destroy();
+    if(token !== txBuildToken || !ed || ed.tx !== tx) return;
+    ed.pageCanvas = c;
+    updateTextPanel();
+    drawEditor();
+  }catch(err){
+    console.error(err);
+    txWarn.hidden = false; txWarn.textContent = 'Couldn\'t make that change. Try different text.';
+  }
+}
+
+// keeps text edits: the PDF file itself is replaced with the edited one
+async function commitTextEdits(){
+  const tx = ed.tx;
+  if(!tx || !tx.edits.size) return;
+  clearTimeout(txTimer);
+  const out = await PDFTEXT.apply(tx.bytes, ed.ref.pageIndex, tx.edits);
+  const src = ed.src;
+  if(!src.originalFile) src.originalFile = src.file;
+  src.file = new File([out.bytes], src.file.name, { type: 'application/pdf', lastModified: Date.now() });
+  src.textEdited = true;
+  await refreshPdfSourcePages(src, [ed.ref.pageIndex]);
+  if(typeof STATS !== 'undefined') STATS.textEdit();
+}
+async function refreshPdfSourcePages(src, pages){
+  if(src._pdfJsDoc){ try{ src._pdfJsDoc.destroy(); }catch(e){} }
+  delete src._pdfJsDoc; delete src._pdfLibDoc; delete src._estCache;
+  const doc = await getPdfJsDocFor(src);
+  const c = document.createElement('canvas'); const x = c.getContext('2d');
+  for(const p of pages){
+    const page = await doc.getPage(p + 1);
+    const vp = page.getViewport({ scale: 0.3 });
+    c.width = Math.max(1, Math.floor(vp.width)); c.height = Math.max(1, Math.floor(vp.height));
+    await page.render({ canvasContext: x, viewport: vp }).promise;
+    src.thumbs[p] = c.toDataURL('image/jpeg', 0.7);
+    if(src._thumbImgs) src._thumbImgs[p] = null;
+  }
+  c.width = c.height = 0;
+}
+txRestoreFile.addEventListener('click', async () => {
+  const src = ed.src;
+  if(!src.originalFile) return;
+  src.file = src.originalFile;
+  delete src.originalFile; delete src.textEdited;
+  await refreshPdfSourcePages(src, Array.from({ length: src.numPages }, (_, i) => i));
+  const idx = ed.refIndex;
+  closeEditor(); renderAll();
+  openEditor(idx).then(() => { setRadio('editorTab', 'text'); showEditorTab(); });
+});
+
 /* apply / cancel */
 function closeEditor(){ editorModal.hidden = true; ed = null; }
 document.getElementById('editorClose').addEventListener('click', closeEditor);
@@ -5009,6 +5809,12 @@ document.getElementById('editorCancel').addEventListener('click', closeEditor);
 document.getElementById('editorApply').addEventListener('click', async () => {
   if(!ed) return;
   const { ref, src } = ed;
+  if(ed.tx && ed.tx.edits.size){
+    editorLoading.hidden = false;
+    editorLoading.textContent = 'Saving your text changes…';
+    try{ await commitTextEdits(); }
+    catch(err){ console.error(err); editorLoading.textContent = 'Couldn\'t save the text changes.'; return; }
+  }
   if(ed.overlays.length) ref.overlays = ed.overlays; else delete ref.overlays;
   if(ed.isImage && !editsEqual(ed.edits, src.edits)){
     editorLoading.hidden = false;
@@ -7924,7 +8730,7 @@ const STATS = (() => {
       if(t === 'merge' || t === 'images-pdf') mergeOptions().forEach(o => hit('o-' + o));
     }catch(e){}
   }
-  return { use, share: () => hit('share') };
+  return { use, share: () => hit('share'), textEdit: () => hit('o-edittext') };
 })();
 </script>
 

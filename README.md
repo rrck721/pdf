@@ -15,6 +15,7 @@ Live: https://pdf.hk721.com/
 - Watermark (text or logo, repeated, centred or in a corner), header, footer and page numbers in four styles
 - Cover page with title, subtitle and logo
 - Per-page editing: crop, brightness, contrast, colour, auto enhance, background removal (people and clothing), text and signatures
+- Edit text: click words on a PDF page and change them, written with the PDF's own embedded font (letters the font lacks are drawn with a similar font)
 - Select many cards to rotate, move or delete; sort by name or date; undo
 - Compression levels and an optional size limit
 - Password protection and searchable text (OCR: English, Hindi, Gujarati)
