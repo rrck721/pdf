@@ -595,9 +595,10 @@
   .viewer-loading[hidden]{ display:none; }
   .viewer-note{ margin:0; padding:10px 16px; text-align:center; font-size:12px; color:var(--muted); }
 
-  .editor-card{ max-width:1120px; height:calc(100vh - 40px); }
-  .editor-body{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 300px; }
-  .editor-stage{ position:relative; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--surface-2); }
+  #editorModal{ padding:14px; }
+  .editor-card{ width:100%; max-width:none; height:calc(100vh - 28px); max-height:calc(100vh - 28px); }
+  .editor-body{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 340px; }
+  .editor-stage{ position:relative; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:12px; background:var(--surface-2); }
   .editor-canvas-wrap{
     position:relative; box-shadow:var(--paper-shadow); touch-action:none;
     background:#fff repeating-conic-gradient(#e9ebef 0 25%, #fff 0 50%) 0 0 / 16px 16px;
@@ -4659,7 +4660,7 @@ async function openEditor(refIndex){
       const doc = await getPdfJsDocFor(src);
       const page = await doc.getPage(ref.pageIndex + 1);
       const b = page.getViewport({ scale: 1 });
-      const vp = page.getViewport({ scale: Math.min(3, 1800 / Math.max(b.width, b.height)) });
+      const vp = page.getViewport({ scale: Math.min(4, Math.max(1800, Math.min(3200, window.innerWidth * Math.min(2, window.devicePixelRatio || 1))) / Math.max(b.width, b.height)) });
       const c = document.createElement('canvas');
       c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
@@ -4728,8 +4729,8 @@ function renderEditedImage(maxDim){
 }
 
 function stageFit(w, h){
-  const maxW = Math.max(120, editorStage.clientWidth - 48), maxH = Math.max(120, editorStage.clientHeight - 48);
-  return Math.min(maxW / w, maxH / h, 1.5);
+  const maxW = Math.max(120, editorStage.clientWidth - 24), maxH = Math.max(120, editorStage.clientHeight - 24);
+  return Math.min(maxW / w, maxH / h, 3);
 }
 
 function drawEditor(){
@@ -5656,7 +5657,7 @@ function updateTextPanel(){
   if(r){
     const e = tx.edits.get(r.id);
     if(document.activeElement !== txInput) txInput.value = e ? e.text : r.text;
-    setRadio('txAlign', e ? e.align : (tx.lastAlign || 'center'));
+    setRadio('txAlign', e ? e.align : (r.align || (r.align = guessAlign(r))));
     txFontInfo.textContent = `${r.font.replace(/[-_,]+/g, ' ')}, ${Math.round(r.size * 10) / 10} pt`;
     document.getElementById('txUndoOne').hidden = !e;
   }
@@ -5688,6 +5689,26 @@ function renderTextBoxes(){
     if(r.editable) el.addEventListener('click', (ev) => { ev.stopPropagation(); selectTextRun(r.id); });
     txLayer.appendChild(el);
   }
+}
+
+// how the text was lined up: compare it with the lines just above and below
+function guessAlign(r){
+  const box = (x) => { const xs = x.corners.map(p => p[0]), ys = x.corners.map(p => p[1]); const l = Math.min(...xs), rr = Math.max(...xs); return { l, r: rr, c: (l + rr) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, h: Math.max(...ys) - Math.min(...ys) }; };
+  const b = box(r);
+  const tol = Math.max(1.2, b.h * 0.08);
+  const score = { left: 0, center: 0, right: 0 };
+  for(const o of ed.tx.runs){
+    if(o === r) continue;
+    const q = box(o);
+    const dy = Math.abs(q.y - b.y);
+    if(dy < b.h * 0.4 || dy > b.h * 5) continue;   // other lines nearby, not the same line
+    if(Math.abs(q.l - b.l) < tol) score.left++;
+    if(Math.abs(q.c - b.c) < tol) score.center++;
+    if(Math.abs(q.r - b.r) < tol) score.right++;
+  }
+  const best = Math.max(score.left, score.center, score.right);
+  if(!best) return 'center';   // a lone heading or label usually sits in the middle of its box
+  return score.left === best ? 'left' : score.center === best ? 'center' : 'right';
 }
 
 function selectTextRun(id){
