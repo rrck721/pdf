@@ -1021,6 +1021,29 @@
   .sg-saved span{ font-size:11px; color:#555; }
   .sg-saved.active{ border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
   .sg-saved button{ position:absolute; top:2px; right:4px; border:0; background:none; color:#888; cursor:pointer; font-size:15px; }
+  .mk-toolbar{ display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+  .mk-tools{ display:flex; gap:5px; flex-wrap:wrap; }
+  .mk-tools .btn{ min-width:38px; justify-content:center; padding-left:9px; padding-right:9px; }
+  .mk-tools .btn.active{ background:var(--accent); color:#fff; border-color:transparent; }
+  .mk-glyph{ font-weight:700; font-size:15px; line-height:1; width:16px; text-align:center; }
+  .mk-style{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .mk-swatches{ display:flex; align-items:center; gap:6px; }
+  .mk-sw{ width:22px; height:22px; padding:0; border-radius:50%; border:2px solid color-mix(in srgb, var(--ink) 22%, transparent); background:var(--c); cursor:pointer; }
+  .mk-sw.active{ box-shadow:0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--accent); }
+  #mkColor{ width:26px; height:26px; padding:0; border:0; background:none; cursor:pointer; }
+  .mk-width{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .mk-width input{ width:110px; }
+  .mk-undo{ display:flex; gap:4px; margin-left:auto; }
+  .mk-page{ touch-action:pan-x pan-y pinch-zoom; user-select:none; -webkit-user-select:none; }
+  .mk-pages.drawing .mk-page{ cursor:crosshair; touch-action:none; }
+  .mk-pages.erasing .mk-page{ cursor:cell; touch-action:none; }
+  .mk-pages.texting .mk-page{ cursor:text; touch-action:none; }
+  .mk-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .mk-svg.under{ mix-blend-mode:multiply; }
+  .mk-sel{ fill:none; stroke:var(--accent); stroke-width:1; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }
+  .mk-pop{ position:absolute; z-index:3; width:min(240px, 70%); display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:10px; background:#fffbe0; border:1px solid #e6d36a; box-shadow:0 10px 30px -10px rgba(0,0,0,.4); }
+  .mk-pop textarea{ width:100%; min-height:76px; resize:vertical; border:1px solid #e3d78a; border-radius:6px; padding:6px; font:13px/1.35 "Geist", "Noto Sans Devanagari", "Noto Sans Gujarati", Arial, sans-serif; color:#222; background:#fff; }
+  .mk-pop div{ display:flex; gap:6px; justify-content:flex-end; }
   @media (max-width: 980px){ .sg-pages{ height:70vh; } }
 
   .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
@@ -1129,6 +1152,7 @@
     <button type="button" class="tab" data-tab="split" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M5.4 10.6 12.5 2M10.6 10.6 3.5 2"/></svg><span>Split</span></button>
     <button type="button" class="tab" data-tab="convert" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h10l-2.5-2.5M13.5 10.5h-10l2.5 2.5"/></svg><span>Convert</span></button>
     <button type="button" class="tab" data-tab="sign" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5c2-.2 3.2-1.6 4-3.3.9-2 1.7-3.6 3-3.6 1.6 0 .6 3.6 2 3.6.7 0 1.2-.7 1.6-1.4"/><path d="M2 15h12"/></svg><span>Sign</span></button>
+    <button type="button" class="tab" data-tab="markup" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l3.5 3.5-6.2 6.2H3.8V8.7z"/><path d="M2 14.5h12"/></svg><span>Mark up</span></button>
     <button type="button" class="tab" data-tab="create" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.6 3.6 3.9.4-2.9 2.6.8 3.8L8 10.3l-3.4 1.9.8-3.8L2.5 5.8l3.9-.4z"/></svg><span>Create</span></button>
   </nav>
 
@@ -1896,6 +1920,88 @@
     </div>
   </section>
 
+  <!-- MARK UP PANEL -->
+  <section class="panel" id="markupPanel">
+    <div class="studio">
+      <div class="ws-col">
+        <div class="glass toolbar-card mk-toolbar">
+          <div class="mk-tools" role="toolbar" aria-label="Mark up tools">
+            <button type="button" class="btn sm mk-tool" data-mktool="select" title="Select and move" aria-label="Select and move"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5l9 5.2-3.9 1.1-1.9 3.9z"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="highlight" title="Highlight text" aria-label="Highlight text"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l3.5 3.5-6.2 6.2H3.8V8.7z"/><path d="M2 14.5h12" stroke-width="2.4" stroke="#f5c400"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="underline" title="Underline text" aria-label="Underline text"><span class="mk-glyph" style="text-decoration:underline">U</span></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="strike" title="Strike out text" aria-label="Strike out text"><span class="mk-glyph" style="text-decoration:line-through">S</span></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="pen" title="Pen" aria-label="Pen"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L5 13l-3 1 1-3z"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="marker" title="Marker" aria-label="Marker"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 11.5c2.5-4 4.5-6.5 6-6.5 1.8 0 0 4.5 2 4.5 1 0 2-1.2 3-3" stroke-width="3" opacity=".75"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="rect" title="Box" aria-label="Box"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="ellipse" title="Circle" aria-label="Circle"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="8" rx="6" ry="4.8"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="arrow" title="Arrow" aria-label="Arrow"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13L13 3M7.5 3H13v5.5"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="note" title="Sticky note" aria-label="Sticky note"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 2.5h11v7.5l-3.5 3.5h-7.5z"/><path d="M10 13.5V10h3.5M5 6h6M5 8.5h3.5"/></svg></button>
+            <button type="button" class="btn sm mk-tool" data-mktool="eraser" title="Eraser" aria-label="Eraser"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.5h8M2.8 9.7l6-6a1.4 1.4 0 0 1 2 0l2.5 2.5a1.4 1.4 0 0 1 0 2L8.5 13H5.6z"/></svg></button>
+          </div>
+          <div class="mk-style">
+            <div class="mk-swatches" role="radiogroup" aria-label="Colour">
+              <button type="button" class="mk-sw" data-mkcolor="#ffd400" style="--c:#ffd400" aria-label="Yellow"></button>
+              <button type="button" class="mk-sw" data-mkcolor="#5fd35f" style="--c:#5fd35f" aria-label="Green"></button>
+              <button type="button" class="mk-sw" data-mkcolor="#ff7eb6" style="--c:#ff7eb6" aria-label="Pink"></button>
+              <button type="button" class="mk-sw" data-mkcolor="#4fc3f7" style="--c:#4fc3f7" aria-label="Light blue"></button>
+              <button type="button" class="mk-sw" data-mkcolor="#e5383b" style="--c:#e5383b" aria-label="Red"></button>
+              <button type="button" class="mk-sw" data-mkcolor="#1d3fbf" style="--c:#1d3fbf" aria-label="Blue"></button>
+              <button type="button" class="mk-sw" data-mkcolor="#161a26" style="--c:#161a26" aria-label="Black"></button>
+              <input type="color" id="mkColor" value="#ffd400" aria-label="Any colour">
+            </div>
+            <label class="mk-width" id="mkWidthRow"><span>Size</span><input type="range" id="mkWidth" min="1" max="24" value="2"><span class="num-out" id="mkWidthOut">2</span></label>
+            <div class="mk-undo">
+              <button type="button" class="btn sm ghost" id="mkUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3L2.5 6l3 3"/><path d="M2.5 6h7a3.8 3.8 0 0 1 0 7.6H6"/></svg></button>
+              <button type="button" class="btn sm ghost" id="mkRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3l3 3-3 3"/><path d="M13.5 6h-7a3.8 3.8 0 0 0 0 7.6H10"/></svg></button>
+            </div>
+          </div>
+          <span class="field-note" id="mkHint" aria-live="polite"></span>
+        </div>
+        <div class="workspace sg-work">
+          <input type="file" id="mkFile" accept="application/pdf">
+          <div class="dropzone" id="mkEmpty" role="button" tabindex="0" aria-label="Choose a PDF to mark up">
+            <div class="dz-art small" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l3.5 3.5-6.2 6.2H3.8V8.7z"/><path d="M2 14.5h12"/></svg></div>
+            <div>
+              <div class="dz-main">Drop a PDF to mark up</div>
+              <div class="dz-sub">Highlight, underline or strike out text, draw with a pen or marker, add boxes, circles and arrows, and leave sticky notes.</div>
+            </div>
+            <button type="button" class="btn primary dz-btn" id="mkBrowse">Choose a PDF</button>
+          </div>
+          <div id="mkWork" hidden>
+            <div class="sg-pages mk-pages" id="mkPages"></div>
+          </div>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="side-section" id="mkProps" hidden>
+          <span class="side-title">Selected</span>
+          <p class="field-note" id="mkPropsNote"></p>
+          <button type="button" class="btn ghost sm danger" id="mkDelete">Remove</button>
+        </div>
+        <div class="side-section">
+          <span class="side-title">Save the marks as</span>
+          <div class="seg seg-full" role="radiogroup" aria-label="How to save the marks">
+            <label><input type="radio" name="mkSave" value="comments" checked><span>Comments</span></label>
+            <label><input type="radio" name="mkSave" value="flat"><span>Part of the page</span></label>
+          </div>
+          <p class="field-note" id="mkSaveNote"></p>
+          <label class="side-title" for="mkName" style="margin-top:12px">Save as</label>
+          <div class="input-suffix"><input type="text" id="mkName" placeholder="marked" spellcheck="false"><span class="ext-label">.pdf</span></div>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="btn primary big" id="mkDownload" disabled>Download marked PDF</button>
+          <button type="button" class="btn" id="mkShare" hidden>Share…</button>
+          <span class="field-note" id="mkCount"></span>
+          <div class="studio-status" id="mkStatus" role="status" aria-live="polite"></div>
+          <div class="tool-group center">
+            <button type="button" class="btn ghost sm" id="mkReplace">Open another PDF</button>
+            <button type="button" class="btn ghost sm" id="mkClear">Start over</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <!-- CREATE PANEL -->
   <section class="panel" id="createPanel">
     <nav class="sub-tabs" role="tablist" aria-label="What to create">
@@ -2445,6 +2551,7 @@
         <div><b>Merge</b><span>Join PDFs and photos into one file. Set page size, pages per sheet, watermark, page numbers, cover, password and compression on the right.</span></div>
         <div><b>Split</b><span>Take pages out of a PDF, by range or every few pages, as PDF, JPG or PNG.</span></div>
         <div><b>Sign</b><span>Fill in PDF forms and add your signature, initials, text, dates and ticks.</span></div>
+        <div><b>Mark up</b><span>Highlight, underline or strike out text, draw with a pen or marker, add boxes, circles and arrows, and leave sticky notes.</span></div>
         <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
@@ -11546,6 +11653,633 @@ const SIGN = (() => {
 })();
 
 /* =========================================================
+   MARK UP: highlight, underline and strike out text, pen, marker, boxes,
+   circles, arrows and sticky notes. Saved as real PDF comments, each with
+   its own drawing so every reader shows it, or fixed into the page.
+========================================================= */
+const MARKUP = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('mkStatus'));
+  const box = $('mkPages');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const TEXT_TOOLS = ['highlight', 'underline', 'strike'];
+  const DRAW_TOOLS = ['pen', 'marker', 'rect', 'ellipse', 'arrow', 'note'];
+  const NOTE = 18;   // sticky-note icon size, in points
+  const STYLE = {    // each tool keeps its own colour and size
+    highlight: { color: '#ffd400' }, underline: { color: '#e5383b' }, strike: { color: '#e5383b' },
+    pen: { color: '#1d3fbf', width: 2 }, marker: { color: '#ffd400', width: 12 },
+    rect: { color: '#e5383b', width: 2 }, ellipse: { color: '#e5383b', width: 2 }, arrow: { color: '#e5383b', width: 2 },
+    note: { color: '#ffd400' }, select: {}, eraser: {}
+  };
+  const HINTS = {
+    select: 'Tap a mark to select it, then drag to move it.',
+    highlight: 'Drag across the words to highlight them. On a scanned page, drag a box instead.',
+    underline: 'Drag across the words to underline them.',
+    strike: 'Drag across the words to strike them out.',
+    pen: 'Draw on the page.', marker: 'Draw over the page with a see-through marker.',
+    rect: 'Drag on the page to draw a box.', ellipse: 'Drag on the page to draw a circle.', arrow: 'Drag from where the arrow starts to where it points.',
+    note: 'Tap the page where the note should go.', eraser: 'Tap or drag over a mark to remove it.'
+  };
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let file = null, pdf = null, pages = [], items = [];
+  let tool = 'highlight', selected = 0, uid = 0, popFor = 0, popBefore = null, newNote = 0;
+  let undoStack = [], redoStack = [];
+
+  const snapshot = () => JSON.stringify(items);
+  const remember = (before) => { undoStack.push(before); if(undoStack.length > 200) undoStack.shift(); redoStack = []; sync(); };
+  const byId = (id) => items.find(x => x.id === id);
+
+  /* ---- opening ---- */
+  async function open(f){
+    reset();
+    status('Opening the PDF…');
+    try{
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      try{ pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise; }
+      catch(err){
+        if(err && err.name === 'PasswordException'){ status('This PDF is password-protected. Remove the password first (Merge → Password and search), then mark it up.', true); return; }
+        throw err;
+      }
+      file = f;
+      $('mkName').value = f.name.replace(/\.pdf$/i, '') + '-marked';
+      $('mkEmpty').hidden = true; $('mkWork').hidden = false;
+      for(let i = 1; i <= pdf.numPages; i++){
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale: 1 });
+        const el = document.createElement('div');
+        el.className = 'sg-page mk-page';
+        el.style.aspectRatio = `${vp.width} / ${vp.height}`;
+        const svg = (cls) => `<svg class="mk-svg ${cls}" xmlns="${SVGNS}" viewBox="0 0 ${vp.width} ${vp.height}" preserveAspectRatio="none"></svg>`;
+        el.innerHTML = `<canvas></canvas>${svg('under')}${svg('over')}<span class="sg-pnum">${i} / ${pdf.numPages}</span>`;
+        box.appendChild(el);
+        const info = { index: i - 1, w: vp.width, h: vp.height, vp, el, canvas: el.querySelector('canvas'), under: el.querySelector('.under'), over: el.querySelector('.over'), drawn: 0, words: null };
+        pages.push(info);
+        el.addEventListener('pointerdown', (e) => down(e, info));
+        io.observe(el);
+        if(i % 10 === 0) status(`Opening the PDF… ${i} of ${pdf.numPages} pages`);
+      }
+      status('');
+      sync();
+    }catch(err){ console.error(err); status('Couldn\'t open this PDF. It may be damaged.', true); }
+  }
+  function reset(){
+    closePop();
+    items = []; undoStack = []; redoStack = []; selected = 0;
+    pages.forEach(p => { io.unobserve(p.el); p.canvas.width = p.canvas.height = 0; });
+    pages = []; box.innerHTML = '';
+    if(pdf){ try{ pdf.destroy(); }catch(e){} }
+    pdf = null; file = null;
+    $('mkEmpty').hidden = false; $('mkWork').hidden = true;
+    sync();
+  }
+
+  /* ---- drawing pages near the screen only ---- */
+  const io = new IntersectionObserver((entries) => {
+    for(const en of entries){
+      const info = pages.find(p => p.el === en.target);
+      if(!info) continue;
+      info.near = en.isIntersecting;
+      if(en.isIntersecting){ drawPage(info); loadWords(info); }
+      else if(info.drawn){ info.canvas.width = info.canvas.height = 0; info.drawn = 0; }
+    }
+  }, { root: box, rootMargin: '800px 0px' });
+  async function drawPage(info){
+    const cssW = info.el.clientWidth;
+    if(!cssW) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const want = Math.round(cssW * dpr);
+    if(info.drawn === want || info.busy) return;
+    info.busy = true;
+    try{
+      const page = await pdf.getPage(info.index + 1);
+      const vp = page.getViewport({ scale: want / info.w });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: x, viewport: vp }).promise;
+      if(!info.near){ c.width = c.height = 0; return; }
+      info.canvas.width = c.width; info.canvas.height = c.height;
+      info.canvas.getContext('2d').drawImage(c, 0, 0);
+      c.width = c.height = 0;
+      info.drawn = want;
+    }catch(e){ console.error(e); }
+    finally{ info.busy = false; }
+  }
+  // where each piece of text sits, so highlights snap to the words
+  function loadWords(info){
+    if(info.wordsP) return info.wordsP;
+    return info.wordsP = (async () => {
+      const out = [];
+      try{
+        const page = await pdf.getPage(info.index + 1);
+        const tc = await page.getTextContent();
+        for(const t of tc.items){
+          if(!t.str) continue;
+          const m = pdfjsLib.Util.transform(info.vp.transform, t.transform);
+          const fh = Math.hypot(m[2], m[3]);
+          if(fh < 1 || m[0] <= 0 || Math.abs(m[1]) > m[0] * 0.2) continue;   // only text running left to right on screen
+          const w = t.width * Math.hypot(m[0], m[1]) / Math.hypot(t.transform[0], t.transform[1]) || t.width;
+          if(!(w > 0)) continue;
+          out.push({ x: m[4], y: m[5] - fh * 0.84, w, h: fh * 1.1, n: t.str.length, s: t.str });
+        }
+      }catch(e){ console.warn(e); }
+      info.words = out;
+      return out;
+    })();
+  }
+
+  /* ---- what each mark looks like on screen ---- */
+  const el = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const norm = (it) => ({ x: Math.min(it.x, it.x + it.w), y: Math.min(it.y, it.y + it.h), w: Math.abs(it.w), h: Math.abs(it.h) });
+  function arrowHead(it){
+    const len = Math.max(7, it.width * 3.6), a = Math.atan2(it.y2 - it.y1, it.x2 - it.x1), s = 0.5;
+    return [[it.x2 - len * Math.cos(a - s), it.y2 - len * Math.sin(a - s)], [it.x2 - len * Math.cos(a + s), it.y2 - len * Math.sin(a + s)]];
+  }
+  const lineY = (r, type) => r[1] + r[3] * (type === 'underline' ? 0.9 : 0.56);
+  const lineW = (r) => Math.max(0.7, r[3] * 0.075);
+  function draw(it){
+    const c = it.color;
+    const line = { fill: 'none', stroke: c, 'stroke-width': it.width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    if(it.type === 'highlight'){
+      const g = el('g', { fill: c });
+      it.rects.forEach(r => g.appendChild(el('rect', { x: r[0], y: r[1], width: r[2], height: r[3] })));
+      return g;
+    }
+    if(it.type === 'underline' || it.type === 'strike'){
+      const g = el('g', { stroke: c, 'stroke-linecap': 'butt' });
+      it.rects.forEach(r => g.appendChild(el('line', { x1: r[0], x2: r[0] + r[2], y1: lineY(r, it.type), y2: lineY(r, it.type), 'stroke-width': lineW(r) })));
+      return g;
+    }
+    if(it.type === 'ink') return el('path', { ...line, d: 'M' + it.pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') });
+    if(it.type === 'rect'){ const n = norm(it); return el('rect', { ...line, x: n.x, y: n.y, width: n.w, height: n.h }); }
+    if(it.type === 'ellipse'){ const n = norm(it); return el('ellipse', { ...line, cx: n.x + n.w / 2, cy: n.y + n.h / 2, rx: n.w / 2, ry: n.h / 2 }); }
+    if(it.type === 'arrow'){
+      const [a, b] = arrowHead(it);
+      return el('path', { ...line, d: `M${it.x1} ${it.y1}L${it.x2} ${it.y2}M${a[0]} ${a[1]}L${it.x2} ${it.y2}L${b[0]} ${b[1]}` });
+    }
+    if(it.type === 'note'){
+      const g = el('g', { transform: `translate(${it.x} ${it.y})` });
+      g.appendChild(el('rect', { x: 0.5, y: 0.5, width: NOTE - 1, height: NOTE - 1, rx: 2.5, fill: c, stroke: '#3a3a3a', 'stroke-width': 0.8 }));
+      [5.5, 9, 12.5].forEach((y, k) => g.appendChild(el('line', { x1: 4, x2: k === 2 ? 10 : 14, y1: y, y2: y, stroke: '#3a3a3a', 'stroke-width': 1, 'stroke-linecap': 'round' })));
+      const t = el('title', {}); t.textContent = it.text || 'Note'; g.appendChild(t);
+      return g;
+    }
+  }
+  const isUnder = (it) => it.type === 'highlight' || (it.type === 'ink' && it.marker);
+  function bounds(it){
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    if(it.rects) it.rects.forEach(r => { add(r[0], r[1]); add(r[0] + r[2], r[1] + r[3]); });
+    else if(it.pts) it.pts.forEach(p => add(p[0], p[1]));
+    else if(it.type === 'arrow'){ add(it.x1, it.y1); add(it.x2, it.y2); arrowHead(it).forEach(p => add(p[0], p[1])); }
+    else if(it.type === 'note'){ add(it.x, it.y); add(it.x + NOTE, it.y + NOTE); }
+    else { add(it.x, it.y); add(it.x + it.w, it.y + it.h); }
+    const pad = (it.width || 0) / 2;
+    return [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
+  }
+  function render(info){
+    if(!info) return;
+    info.under.replaceChildren(); info.over.replaceChildren();
+    for(const it of items){
+      if(it.page !== info.index) continue;
+      const n = draw(it);
+      if(n) (isUnder(it) ? info.under : info.over).appendChild(n);
+    }
+    const s = byId(selected);
+    if(s && s.page === info.index){
+      const b = bounds(s), p = 3;
+      info.over.appendChild(el('rect', { class: 'mk-sel', x: b[0] - p, y: b[1] - p, width: b[2] - b[0] + 2 * p, height: b[3] - b[1] + 2 * p }));
+    }
+  }
+  const renderAll = () => pages.forEach(render);
+  let rafs = new Map();
+  const renderSoon = (info) => { if(rafs.has(info)) return; rafs.set(info, requestAnimationFrame(() => { rafs.delete(info); render(info); })); };
+
+  /* ---- finding the mark under a finger ---- */
+  function segDist(p, a, b){
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  }
+  function hits(it, p, pad){
+    const lw = (it.width || 0) / 2 + pad;
+    if(it.rects) return it.rects.some(r => p[0] >= r[0] - pad && p[0] <= r[0] + r[2] + pad && p[1] >= r[1] - pad && p[1] <= r[1] + r[3] + pad);
+    if(it.type === 'ink'){ if(it.pts.length === 1) return Math.hypot(p[0] - it.pts[0][0], p[1] - it.pts[0][1]) <= lw; for(let k = 1; k < it.pts.length; k++) if(segDist(p, it.pts[k - 1], it.pts[k]) <= lw) return true; return false; }
+    if(it.type === 'arrow') return segDist(p, [it.x1, it.y1], [it.x2, it.y2]) <= lw + 2;
+    if(it.type === 'note') return p[0] >= it.x - pad && p[0] <= it.x + NOTE + pad && p[1] >= it.y - pad && p[1] <= it.y + NOTE + pad;
+    const n = norm(it);
+    if(it.type === 'rect'){
+      const inOuter = p[0] >= n.x - lw && p[0] <= n.x + n.w + lw && p[1] >= n.y - lw && p[1] <= n.y + n.h + lw;
+      const inInner = p[0] > n.x + lw && p[0] < n.x + n.w - lw && p[1] > n.y + lw && p[1] < n.y + n.h - lw;
+      return inOuter && !inInner;
+    }
+    if(it.type === 'ellipse'){
+      const rx = n.w / 2 || 1, ry = n.h / 2 || 1, d = Math.hypot((p[0] - n.x - rx) / rx, (p[1] - n.y - ry) / ry);
+      return Math.abs(d - 1) * Math.min(rx, ry) <= lw + 2;
+    }
+    return false;
+  }
+  function hitTest(page, p, pad){
+    for(let k = items.length - 1; k >= 0; k--){ const it = items[k]; if(it.page === page && hits(it, p, pad)) return it; }
+    return null;
+  }
+  function moveBy(it, dx, dy){
+    if(it.rects) it.rects.forEach(r => { r[0] += dx; r[1] += dy; });
+    else if(it.pts) it.pts.forEach(p => { p[0] += dx; p[1] += dy; });
+    else if(it.type === 'arrow'){ it.x1 += dx; it.x2 += dx; it.y1 += dy; it.y2 += dy; }
+    else { it.x += dx; it.y += dy; }
+  }
+
+  /* ---- text selection for highlight, underline and strike out ---- */
+  function nearestChar(words, p){
+    let best = -1, bd = Infinity;
+    for(let i = 0; i < words.length; i++){
+      const t = words[i];
+      const dx = p[0] < t.x ? t.x - p[0] : p[0] > t.x + t.w ? p[0] - t.x - t.w : 0;
+      const dy = p[1] < t.y ? t.y - p[1] : p[1] > t.y + t.h ? p[1] - t.y - t.h : 0;
+      const d = dx + dy * 3;
+      if(d < bd){ bd = d; best = i; }
+    }
+    if(best < 0) return null;
+    const t = words[best];
+    return { i: best, c: Math.max(0, Math.min(t.n, Math.round((p[0] - t.x) / t.w * t.n))), d: bd };
+  }
+  function textRects(words, a, b){
+    if(b.i < a.i || (b.i === a.i && b.c < a.c)) [a, b] = [b, a];
+    // widen to whole words, since letter widths are only estimated
+    const sa = words[a.i].s, sb = words[b.i].s;
+    a = { ...a }; b = { ...b };
+    while(a.c > 0 && !/\s/.test(sa[a.c - 1])) a.c--;
+    while(b.c < sb.length && !/\s/.test(sb[b.c])) b.c++;
+    const out = [];
+    for(let k = a.i; k <= b.i; k++){
+      const t = words[k];
+      const from = k === a.i ? a.c : 0, to = k === b.i ? b.c : t.n;
+      if(to <= from) continue;
+      const x0 = t.x + t.w * from / t.n, x1 = t.x + t.w * to / t.n;
+      const last = out[out.length - 1];
+      // join pieces on the same line into one box
+      if(last && Math.abs(last[1] - t.y) < t.h * 0.4 && Math.abs(last[3] - t.h) < t.h * 0.5 && x0 - (last[0] + last[2]) < t.h * 1.2 && x0 >= last[0] - 1){
+        const top = Math.min(last[1], t.y), bot = Math.max(last[1] + last[3], t.y + t.h);
+        last[2] = Math.max(last[0] + last[2], x1) - last[0]; last[1] = top; last[3] = bot - top;
+      } else out.push([x0, t.y, x1 - x0, t.h]);
+    }
+    return out;
+  }
+
+  /* ---- pointer handling ---- */
+  function pointOf(e, info){
+    const r = info.el.getBoundingClientRect(), s = r.width / info.w;
+    return [(e.clientX - r.left) / s, (e.clientY - r.top) / s];
+  }
+  function down(e, info){
+    if(e.button > 0 || e.target.closest('.mk-pop')) return;
+    const p0 = pointOf(e, info);
+    let g = null;
+    if(tool === 'select'){
+      const hit = hitTest(info.index, p0, touch ? 8 : 4);
+      if(!hit){ select(0); return; }
+      e.preventDefault();
+      select(hit.id);
+      if(hit.type === 'note') openPop(hit);
+      const before = snapshot(); let last = p0, moved = false;
+      g = { move(p){ const dx = p[0] - last[0], dy = p[1] - last[1]; if(!moved && Math.hypot(p[0] - p0[0], p[1] - p0[1]) < 2) return; moved = true; last = p; moveBy(hit, dx, dy); renderSoon(info); placePop(); },
+            end(){ if(moved) remember(before); } };
+    } else if(tool === 'eraser'){
+      const before = snapshot(); let changed = false;
+      const rub = (p) => { const h = hitTest(info.index, p, touch ? 8 : 5); if(h){ items = items.filter(x => x !== h); if(h.id === popFor) closePop(true); changed = true; renderSoon(info); } };
+      rub(p0);
+      g = { move: rub, end(){ if(changed){ remember(before); } } };
+    } else if(tool === 'note'){
+      const hit = hitTest(info.index, p0, 4);
+      if(hit && hit.type === 'note'){ select(hit.id); openPop(hit); e.preventDefault(); return; }
+      const before = snapshot();
+      const it = { id: ++uid, page: info.index, type: 'note', color: STYLE.note.color, text: '', x: Math.max(0, Math.min(info.w - NOTE, p0[0] - NOTE / 2)), y: Math.max(0, Math.min(info.h - NOTE, p0[1] - NOTE / 2)) };
+      items.push(it); remember(before); newNote = it.id;
+      select(it.id); openPop(it);
+      e.preventDefault();
+      return;
+    } else if(TEXT_TOOLS.includes(tool)){
+      const before = snapshot();
+      const words = info.words || [];
+      const start = words.length ? nearestChar(words, p0) : null;
+      const it = { id: ++uid, page: info.index, type: tool, color: STYLE[tool].color, rects: [] };
+      items.push(it);
+      const free = !start || start.d > 6;   // not on any text: draw a box instead
+      g = { move(p){
+              it.rects = free ? [[Math.min(p0[0], p[0]), Math.min(p0[1], p[1]), Math.abs(p[0] - p0[0]), Math.abs(p[1] - p0[1])]]
+                              : textRects(words, start, nearestChar(words, p));
+              renderSoon(info);
+            },
+            end(){
+              it.rects = it.rects.filter(r => r[2] > 1 && r[3] > 1);
+              if(!it.rects.length){ items = items.filter(x => x !== it); render(info); if(free && !words.length) hint(info.wordsP ? 'This page has no text to select, so drag a box over the part to mark.' : ''); return; }
+              remember(before); render(info);
+            } };
+    } else {
+      const before = snapshot(), st = STYLE[tool];
+      const it = { id: ++uid, page: info.index, color: st.color, width: st.width };
+      if(tool === 'pen' || tool === 'marker') Object.assign(it, { type: 'ink', marker: tool === 'marker', pts: [p0] });
+      else if(tool === 'arrow') Object.assign(it, { type: 'arrow', x1: p0[0], y1: p0[1], x2: p0[0], y2: p0[1] });
+      else Object.assign(it, { type: tool, x: p0[0], y: p0[1], w: 0, h: 0 });
+      items.push(it);
+      g = { move(p){
+              if(it.pts){ const q = it.pts[it.pts.length - 1]; if(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 0.7) it.pts.push(p); }
+              else if(it.type === 'arrow'){ it.x2 = p[0]; it.y2 = p[1]; }
+              else { it.w = p[0] - it.x; it.h = p[1] - it.y; }
+              renderSoon(info);
+            },
+            end(){
+              if(it.pts){ if(it.pts.length === 1) it.pts.push([p0[0] + 0.1, p0[1] + 0.1]); }
+              else if(it.type === 'arrow'){ if(Math.hypot(it.x2 - it.x1, it.y2 - it.y1) < 4){ items = items.filter(x => x !== it); render(info); return; } }
+              else { Object.assign(it, norm(it)); if(it.w < 3 || it.h < 3){ items = items.filter(x => x !== it); render(info); return; } }
+              remember(before); render(info);
+            } };
+    }
+    e.preventDefault();
+    try{ info.el.setPointerCapture(e.pointerId); }catch(err){}
+    const move = (ev) => { if(ev.pointerId !== e.pointerId) return; const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]; (evs.length ? evs : [ev]).forEach(x => g.move(pointOf(x, info))); };
+    const up = (ev) => {
+      if(ev.pointerId !== e.pointerId) return;
+      info.el.removeEventListener('pointermove', move); info.el.removeEventListener('pointerup', up); info.el.removeEventListener('pointercancel', up);
+      g.end(); sync();
+    };
+    info.el.addEventListener('pointermove', move); info.el.addEventListener('pointerup', up); info.el.addEventListener('pointercancel', up);
+  }
+
+  /* ---- selection and the note editor ---- */
+  function select(id){
+    const before = byId(selected);
+    selected = id;
+    if(popFor && popFor !== id) closePop();
+    if(before) render(pages[before.page]);
+    const it = byId(id);
+    if(it && (!before || before.page !== it.page)) render(pages[it.page]);
+    showProps();
+  }
+  function showProps(){
+    const it = byId(selected);
+    $('mkProps').hidden = !it;
+    if(!it) return;
+    const names = { highlight: 'Highlight', underline: 'Underline', strike: 'Strike out', ink: it.marker ? 'Marker' : 'Pen', rect: 'Box', ellipse: 'Circle', arrow: 'Arrow', note: 'Sticky note' };
+    $('mkPropsNote').textContent = `${names[it.type]} on page ${it.page + 1}. Pick a colour${it.width ? ' or size' : ''} above to change it.`;
+    markSwatch(it.color);
+    if(it.width){ $('mkWidthRow').hidden = false; $('mkWidth').value = it.width; $('mkWidthOut').textContent = it.width; }
+  }
+  function openPop(it){
+    if(popFor === it.id) return;
+    closePop();
+    const info = pages[it.page];
+    const pop = document.createElement('div');
+    pop.className = 'mk-pop';
+    pop.innerHTML = '<textarea placeholder="Write a note…" aria-label="Note"></textarea><div><button type="button" class="btn ghost sm danger">Remove</button><button type="button" class="btn sm primary">Done</button></div>';
+    const ta = pop.querySelector('textarea');
+    ta.value = it.text || '';
+    popBefore = snapshot();
+    ta.addEventListener('input', () => { it.text = ta.value; render(info); });
+    pop.querySelector('.danger').addEventListener('click', () => { const b = popBefore; items = items.filter(x => x !== it); popFor = 0; pop.remove(); remember(b); select(0); render(info); });
+    pop.querySelector('.primary').addEventListener('click', () => select(0));
+    pop.addEventListener('pointerdown', (e) => e.stopPropagation());
+    info.el.appendChild(pop);
+    popFor = it.id;
+    placePop();
+    setTimeout(() => ta.focus({ preventScroll: true }), 0);
+  }
+  function placePop(){
+    const it = byId(popFor); if(!it) return;
+    const info = pages[it.page], pop = info.el.querySelector('.mk-pop'); if(!pop) return;
+    const right = it.x + NOTE + 4 < info.w * 0.62;
+    pop.style.top = Math.min(it.y, info.h * 0.8) / info.h * 100 + '%';
+    if(right){ pop.style.left = (it.x + NOTE + 4) / info.w * 100 + '%'; pop.style.right = ''; }
+    else { pop.style.right = (info.w - it.x + 4) / info.w * 100 + '%'; pop.style.left = ''; }
+  }
+  function closePop(gone){
+    if(!popFor) return;
+    const it = byId(popFor);
+    box.querySelectorAll('.mk-pop').forEach(n => n.remove());
+    if(it && !gone){
+      // a new note left empty is dropped; changed text becomes one undo step
+      if(!it.text.trim() && it.id === newNote){ items = items.filter(x => x !== it); undoStack.pop(); render(pages[it.page]); }
+      else if(popBefore && popBefore !== snapshot() && it.id !== newNote) remember(popBefore);
+    }
+    popFor = 0; popBefore = null; newNote = 0;
+    sync();
+  }
+
+  /* ---- toolbar ---- */
+  function markSwatch(c){
+    document.querySelectorAll('[data-mkcolor]').forEach(b => b.classList.toggle('active', b.dataset.mkcolor.toLowerCase() === String(c).toLowerCase()));
+    $('mkColor').value = c;
+  }
+  function setTool(t){
+    tool = t;
+    if(t !== 'select') select(0);
+    document.querySelectorAll('[data-mktool]').forEach(b => b.classList.toggle('active', b.dataset.mktool === t));
+    box.classList.toggle('drawing', DRAW_TOOLS.includes(t));
+    box.classList.toggle('erasing', t === 'eraser');
+    box.classList.toggle('texting', TEXT_TOOLS.includes(t));
+    const st = STYLE[t];
+    $('mkColor').closest('.mk-swatches').style.visibility = st.color ? '' : 'hidden';
+    if(st.color) markSwatch(st.color);
+    $('mkWidthRow').hidden = !st.width;
+    if(st.width){ $('mkWidth').value = st.width; $('mkWidthOut').textContent = st.width; }
+    hint();
+  }
+  function hint(extra){
+    $('mkHint').textContent = extra || (HINTS[tool] + (touch && tool !== 'select' ? ' To scroll with a finger, pick Select first.' : ''));
+  }
+  function setColor(c){
+    const it = byId(selected);
+    if(it){ const b = snapshot(); it.color = c; remember(b); render(pages[it.page]); }
+    else if(STYLE[tool].color) STYLE[tool].color = c;
+    markSwatch(c);
+  }
+  document.querySelectorAll('[data-mktool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.mktool)));
+  document.querySelectorAll('[data-mkcolor]').forEach(b => b.addEventListener('click', () => setColor(b.dataset.mkcolor)));
+  $('mkColor').addEventListener('change', () => setColor($('mkColor').value));
+  let widthBefore = null;
+  $('mkWidth').addEventListener('input', () => {
+    const v = Number($('mkWidth').value);
+    $('mkWidthOut').textContent = v;
+    const it = byId(selected);
+    if(it && it.width){ if(widthBefore === null) widthBefore = snapshot(); it.width = v; render(pages[it.page]); }
+    else if(STYLE[tool].width) STYLE[tool].width = v;
+  });
+  $('mkWidth').addEventListener('change', () => { if(widthBefore !== null){ remember(widthBefore); widthBefore = null; } });
+  function undo(){
+    if(!undoStack.length) return;
+    closePop(true);
+    redoStack.push(snapshot()); items = JSON.parse(undoStack.pop());
+    selected = 0; renderAll(); showProps(); sync();
+  }
+  function redo(){
+    if(!redoStack.length) return;
+    closePop(true);
+    undoStack.push(snapshot()); items = JSON.parse(redoStack.pop());
+    selected = 0; renderAll(); showProps(); sync();
+  }
+  function removeSelected(){
+    const it = byId(selected); if(!it) return;
+    if(popFor === it.id) closePop(true);
+    const b = snapshot(); items = items.filter(x => x !== it); remember(b); selected = 0; render(pages[it.page]); showProps();
+  }
+  $('mkUndo').addEventListener('click', undo);
+  $('mkRedo').addEventListener('click', redo);
+  $('mkDelete').addEventListener('click', removeSelected);
+  document.addEventListener('keydown', (e) => {
+    if(!$('markupPanel').classList.contains('active') || !pdf) return;
+    if(e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const k = e.key.toLowerCase();
+    if((e.ctrlKey || e.metaKey) && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if((e.ctrlKey || e.metaKey) && k === 'y'){ e.preventDefault(); redo(); return; }
+    if((k === 'delete' || k === 'backspace') && selected){ e.preventDefault(); removeSelected(); }
+    if(k === 'escape') select(0);
+  });
+
+  /* ---- saving ---- */
+  const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  function saveNote(){
+    $('mkSaveNote').textContent = getRadio('mkSave', 'comments') === 'flat'
+      ? 'Fixed into the page, so nobody can remove them. Sticky notes stay as notes.'
+      : 'Others can still move, edit or delete them in Acrobat, Edge, Chrome or Preview.';
+  }
+  onRadios(['mkSave'], saveNote); saveNote();
+  // the drawing operators for one mark, in the PDF's own coordinates
+  function shapeOf(it, info){
+    const L = PDFLib, P = (x, y) => info.vp.convertToPdfPoint(x, y);
+    const [r, g, b] = rgb(it.color);
+    const ops = [], pts = [];
+    const mv = (x, y) => { const q = P(x, y); pts.push(q); ops.push(L.moveTo(q[0], q[1])); };
+    const ln = (x, y) => { const q = P(x, y); pts.push(q); ops.push(L.lineTo(q[0], q[1])); };
+    const curve = (a, c, d) => { const A = P(...a), C = P(...c), D = P(...d); pts.push(A, C, D); ops.push(L.appendBezierCurve(A[0], A[1], C[0], C[1], D[0], D[1])); };
+    const stroked = (w) => { ops.unshift(L.setStrokingRgbColor(r, g, b), L.setLineWidth(w), L.setLineCap(L.LineCapStyle.Round), L.setLineJoin(L.LineJoinStyle.Round)); ops.push(L.stroke()); };
+    let subtype, extra = {}, multiply = false, lw = it.width || 0;
+    const quads = () => it.rects.flatMap(q => [...P(q[0], q[1]), ...P(q[0] + q[2], q[1]), ...P(q[0], q[1] + q[3]), ...P(q[0] + q[2], q[1] + q[3])]);
+    if(it.type === 'highlight'){
+      subtype = 'Highlight'; multiply = true;
+      it.rects.forEach(q => { mv(q[0], q[1]); ln(q[0] + q[2], q[1]); ln(q[0] + q[2], q[1] + q[3]); ln(q[0], q[1] + q[3]); ops.push(L.closePath()); });
+      ops.unshift(L.setFillingRgbColor(r, g, b)); ops.push(L.fill());
+      extra.QuadPoints = quads();
+    } else if(it.type === 'underline' || it.type === 'strike'){
+      subtype = it.type === 'underline' ? 'Underline' : 'StrikeOut';
+      it.rects.forEach(q => {
+        const y = lineY(q, it.type);
+        ops.push(L.setLineWidth(lineW(q))); mv(q[0], y); ln(q[0] + q[2], y); ops.push(L.stroke());
+        const top = P(q[0], q[1]), bot = P(q[0] + q[2], q[1] + q[3]); pts.push(top, bot);
+        lw = Math.max(lw, lineW(q));
+      });
+      ops.unshift(L.setStrokingRgbColor(r, g, b));
+      extra.QuadPoints = quads();
+    } else if(it.type === 'ink'){
+      subtype = 'Ink'; multiply = it.marker;
+      it.pts.forEach((p, k) => k ? ln(p[0], p[1]) : mv(p[0], p[1]));
+      stroked(it.width);
+      extra.InkList = [it.pts.flatMap(p => P(p[0], p[1]))];
+      extra.BS = { W: it.width };
+    } else if(it.type === 'rect'){
+      subtype = 'Square';
+      mv(it.x, it.y); ln(it.x + it.w, it.y); ln(it.x + it.w, it.y + it.h); ln(it.x, it.y + it.h); ops.push(L.closePath());
+      stroked(it.width); extra.BS = { W: it.width };
+    } else if(it.type === 'ellipse'){
+      subtype = 'Circle';
+      const k = 0.5523, rx = it.w / 2, ry = it.h / 2, cx = it.x + rx, cy = it.y + ry;
+      mv(cx + rx, cy);
+      curve([cx + rx, cy + ry * k], [cx + rx * k, cy + ry], [cx, cy + ry]);
+      curve([cx - rx * k, cy + ry], [cx - rx, cy + ry * k], [cx - rx, cy]);
+      curve([cx - rx, cy - ry * k], [cx - rx * k, cy - ry], [cx, cy - ry]);
+      curve([cx + rx * k, cy - ry], [cx + rx, cy - ry * k], [cx + rx, cy]);
+      ops.push(L.closePath());
+      stroked(it.width); extra.BS = { W: it.width };
+    } else if(it.type === 'arrow'){
+      subtype = 'Line';
+      const [a, c] = arrowHead(it);
+      mv(it.x1, it.y1); ln(it.x2, it.y2); mv(a[0], a[1]); ln(it.x2, it.y2); ln(c[0], c[1]);
+      stroked(it.width);
+      extra.L = [...P(it.x1, it.y1), ...P(it.x2, it.y2)];
+      extra.LE = ['None', 'OpenArrow'];
+      extra.BS = { W: it.width };
+    } else if(it.type === 'note'){
+      // readers always show note icons upright, hung from their top-left corner,
+      // so the icon is drawn on its own upright square at the spot the user tapped
+      const [ux, uy] = P(it.x, it.y), N = NOTE;
+      const icon = [L.pushGraphicsState(), L.setFillingRgbColor(r, g, b), L.setStrokingRgbColor(0.23, 0.23, 0.23), L.setLineWidth(0.8),
+        L.moveTo(0.5, 0.5), L.lineTo(N - 0.5, 0.5), L.lineTo(N - 0.5, N - 0.5), L.lineTo(0.5, N - 0.5), L.closePath(), L.fillAndStroke(),
+        L.setLineWidth(1), L.setLineCap(L.LineCapStyle.Round)];
+      [5.5, 9, 12.5].forEach((y, k) => icon.push(L.moveTo(4, N - y), L.lineTo(k === 2 ? 10 : 14, N - y)));
+      icon.push(L.stroke(), L.popGraphicsState());
+      return { subtype: 'Text', ops: icon, bbox: [0, 0, N, N], rect: [ux, uy - N, ux + N, uy], extra: { Name: 'Comment', Open: false }, color: [r, g, b] };
+    }
+    if(multiply) ops.unshift(L.setGraphicsState('PBMul'));
+    ops.unshift(L.pushGraphicsState()); ops.push(L.popGraphicsState());
+    const pad = lw / 2 + 1.5;
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const rect = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+    return { subtype, ops, rect, extra, multiply, color: [r, g, b] };
+  }
+  async function build(){
+    const L = PDFLib;
+    const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
+    const ctx = doc.context;
+    const flat = getRadio('mkSave', 'comments') === 'flat';
+    const now = L.PDFString.fromDate(new Date());
+    items.forEach((it, k) => {
+      const info = pages[it.page], page = doc.getPage(it.page);
+      const s = shapeOf(it, info);
+      const res = s.multiply ? { ExtGState: { PBMul: { Type: 'ExtGState', BM: 'Multiply' } } } : {};
+      const ap = ctx.register(ctx.formXObject(s.ops, { BBox: s.bbox || s.rect, Resources: res }));
+      if(flat && it.type !== 'note'){
+        const name = page.node.newXObject('PBMark', ap);
+        page.pushOperators(L.pushGraphicsState(), L.drawObject(name), L.popGraphicsState());
+        return;
+      }
+      const annot = ctx.obj({ Type: 'Annot', Subtype: s.subtype, Rect: s.rect, C: s.color, F: 4, M: now, NM: L.PDFString.of(`pb-${Date.now().toString(36)}-${k}`), AP: { N: ap }, ...s.extra });
+      if(it.type === 'note' || it.type === 'highlight') annot.set(L.PDFName.of('CA'), L.PDFNumber.of(1));
+      if(it.text) annot.set(L.PDFName.of('Contents'), L.PDFHexString.fromText(it.text));
+      annot.set(L.PDFName.of('P'), page.ref);
+      page.node.addAnnot(ctx.register(annot));
+    });
+    return await doc.save();
+  }
+  $('mkDownload').addEventListener('click', async () => {
+    const btn = $('mkDownload'); btn.disabled = true;
+    closePop();
+    try{
+      status('Saving your marked PDF…');
+      const out = await build();
+      const name = sanitizeFilename($('mkName').value.trim() || 'marked') + '.pdf';
+      const f = new File([out], name, { type: 'application/pdf' });
+      downloadBlob(f, name);
+      status(`Downloaded ${name} (${formatSize(f.size)}).`);
+      offerShare($('mkShare'), [f], name.replace(/\.pdf$/, ''));
+    }catch(err){
+      console.error(err);
+      status(/encrypt/i.test(err.message || '') ? 'This PDF is locked against changes, so it can\'t be marked up here.' : 'Couldn\'t save the PDF. Try again.', true);
+    }finally{ sync(); }
+  });
+  $('mkShare').addEventListener('click', () => shareFrom($('mkShare'), status));
+
+  function sync(){
+    $('mkDownload').disabled = !pdf || !items.length;
+    $('mkUndo').disabled = !undoStack.length;
+    $('mkRedo').disabled = !redoStack.length;
+    $('mkCount').textContent = pdf ? (items.length ? `${items.length} mark${items.length === 1 ? '' : 's'}` : 'Nothing marked yet') : '';
+  }
+
+  /* ---- wiring ---- */
+  fileButton('mkBrowse', 'mkFile', ([f]) => open(f));
+  fileButton('mkReplace', 'mkFile', ([f]) => open(f));
+  const dz = $('mkEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) open(f); else status('Drop a PDF here.', true); });
+  dz.addEventListener('click', (e) => { if(!e.target.closest('button')) $('mkFile').click(); });
+  $('mkClear').addEventListener('click', reset);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(pdf){ pages.forEach(p => { if(p.near) drawPage(p); }); placePop(); } }, 200); });
+  setTool('highlight');
+  return { open, get items(){ return items; }, set items(v){ items = v; renderAll(); sync(); }, build, setTool, pages: () => pages };
+})();
+
+/* =========================================================
    USAGE COUNTS (anonymous): which tool was used, never files or personal details.
    Read on the /admin page. Skipped when the browser asks not to be tracked.
 ========================================================= */
@@ -11576,6 +12310,7 @@ const STATS = (() => {
     if(t === 'split'){ const f = getSplitFormat(); return f === 'jpg' ? 'pdf-jpg' : f === 'png' ? 'pdf-png' : 'split'; }
     if(t === 'convert') return convertMode === 'pdf2' ? (getRadio('p2Out', 'word') === 'excel' ? 'pdf-excel' : 'pdf-word') : convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : 'text-pdf';
     if(t === 'sign') return 'sign';
+    if(t === 'markup') return 'markup';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
   }
