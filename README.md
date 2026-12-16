@@ -28,6 +28,7 @@ Live: https://pdf.hk721.com/
 
 ## Convert
 - Images to PDF, PDF to JPG or PNG (shortcuts into Merge and Split)
+- Scan to PDF: photograph paper with a phone; corners found automatically (or dragged), pages straightened, shadows lifted; clean colour, black and white, grey or original; A4, Letter or photo size; send to Merge for OCR, compression or a password
 - Text to PDF: title, page size, font, size, spacing, margins, page numbers; Gujarati and Hindi supported
 
 ## Create

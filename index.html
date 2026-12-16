@@ -939,6 +939,27 @@
   .quick-card span:not(.qc-ico){ font-size:12.5px; line-height:1.45; color:var(--muted); }
   .qc-ico{ width:38px; height:38px; display:grid; place-items:center; margin-bottom:4px; border-radius:11px; background:var(--accent-soft); color:var(--accent); }
   .qc-ico svg{ width:22px; height:22px; }
+  .quick-grid{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+  .sc-work{ display:flex; flex-direction:column; gap:14px; }
+  .sc-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:48px 16px; border:1.5px dashed var(--line-strong); border-radius:var(--r-lg); }
+  .sc-empty .dz-sub{ max-width:460px; }
+  .sc-bar{ gap:10px; flex-wrap:wrap; }
+  .sc-view{ position:relative; display:flex; justify-content:center; align-items:center; min-height:260px; padding:8px; border-radius:var(--r-md); background:var(--surface-2); }
+  .sc-stage{ position:relative; line-height:0; }
+  .sc-stage canvas{ display:block; border-radius:4px; box-shadow:var(--paper-shadow); background:#fff; }
+  .sc-handles{ position:absolute; left:0; top:0; }
+  .sc-poly{ position:absolute; inset:0; pointer-events:none; overflow:visible; }
+  .sc-poly polygon{ fill:color-mix(in srgb, var(--accent) 16%, transparent); stroke:var(--accent); stroke-width:2; }
+  .sc-handle{ position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; padding:0; border-radius:50%; border:3px solid #fff; background:var(--accent); box-shadow:0 2px 10px rgba(0,0,0,.45); cursor:grab; touch-action:none; }
+  .sc-handle:active{ cursor:grabbing; transform:scale(1.15); }
+  .sc-tools{ display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
+  .sc-strip{ display:flex; gap:10px; overflow-x:auto; padding:4px 2px 8px; }
+  .sc-thumb{ position:relative; flex:none; width:84px; height:112px; display:grid; place-items:center; padding:4px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface-2); cursor:pointer; }
+  .sc-thumb img{ max-width:100%; max-height:100%; border-radius:3px; background:#fff; }
+  .sc-thumb.active{ border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .sc-thumb .badge-count{ top:4px; right:4px; }
+  .sc-more{ margin-top:-4px; }
+  .side-actions #scToMerge{ width:100%; }
 
   .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
   .sub-tab{
@@ -1011,7 +1032,8 @@
   .entry-tools .icon-btn{ width:30px; height:30px; }
   .side-actions .tool-group.center{ gap:6px; }
 
-  @media (max-width: 1100px){ .studio{ grid-template-columns:minmax(0,1fr) 340px; } .quick-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 1100px){ .studio{ grid-template-columns:minmax(0,1fr) 340px; } .quick-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width: 640px){ .quick-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 980px){ .studio{ grid-template-columns:1fr; } }
   @media (max-width: 720px){
     .form-grid{ grid-template-columns:1fr; }
@@ -1444,6 +1466,10 @@
   <!-- CONVERT PANEL -->
   <section class="panel" id="convertPanel">
     <div class="quick-grid">
+      <button type="button" class="glass quick-card" data-go="scan">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg></span>
+        <b>Scan to PDF</b><span>Photograph paper with your phone. Pages are straightened and cleaned up like a scanner.</span>
+      </button>
       <button type="button" class="glass quick-card" data-go="images-pdf">
         <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="11" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="m3.5 14 4-3.5 3 2.5 2-1.5 3.5 3"/><path d="M14 20h6M17 17l3 3-3 3"/></svg></span>
         <b>Images → PDF</b><span>Turn photos into one PDF. Opens Merge, where page size, layout and watermark are set.</span>
@@ -1462,6 +1488,85 @@
       </button>
     </div>
 
+    <div id="convScan" hidden>
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace sc-work">
+            <input type="file" id="scCamera" accept="image/*" capture="environment">
+            <input type="file" id="scPhotos" accept="image/*,.heic,.heif" multiple>
+            <div class="sc-empty" id="scEmpty">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></div>
+              <div class="dz-main">Scan paper with your camera</div>
+              <div class="dz-sub">Lay the page on a darker surface, fit all four corners in the photo, and take one photo per page. Photos you already have work too.</div>
+              <div class="tool-group center">
+                <button type="button" class="btn primary" id="scCameraBtn">Take a photo</button>
+                <button type="button" class="btn" id="scPhotosBtn">Choose photos</button>
+              </div>
+            </div>
+            <div id="scWork" hidden>
+              <div class="row-between sc-bar">
+                <span class="field-note" id="scPageLabel"></span>
+                <div class="tool-group">
+                  <button type="button" class="btn ghost sm" id="scAutoBtn" hidden>Find edges again</button>
+                  <button type="button" class="btn ghost sm" id="scWholeBtn" hidden>Use the whole photo</button>
+                  <button type="button" class="btn sm" id="scModeBtn">Adjust corners</button>
+                </div>
+              </div>
+              <div class="sc-view" id="scView">
+                <div class="sc-stage"><canvas id="scCanvas"></canvas><div class="sc-handles" id="scHandles"></div></div>
+                <div class="viewer-loading" id="scBusy" hidden>Working…</div>
+              </div>
+              <div class="sc-tools">
+                <button type="button" class="btn ghost sm" id="scLeft" aria-label="Move page earlier">‹ Earlier</button>
+                <button type="button" class="btn ghost sm" id="scRotate">Rotate</button>
+                <button type="button" class="btn ghost sm danger" id="scDelete">Delete page</button>
+                <button type="button" class="btn ghost sm" id="scRight" aria-label="Move page later">Later ›</button>
+              </div>
+              <div class="sc-strip" id="scStrip"></div>
+              <div class="tool-group center sc-more">
+                <button type="button" class="btn sm" id="scCameraBtn2">Take another photo</button>
+                <button type="button" class="btn ghost sm" id="scPhotosBtn2">Add photos</button>
+                <button type="button" class="btn ghost sm" id="scClear">Start over</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section">
+            <span class="side-title">Look</span>
+            <div class="chips" role="radiogroup" aria-label="How the pages look">
+              <label class="chip"><input type="radio" name="scFilter" value="clean" checked><span>Clean colour</span></label>
+              <label class="chip"><input type="radio" name="scFilter" value="bw"><span>Black and white</span></label>
+              <label class="chip"><input type="radio" name="scFilter" value="gray"><span>Grey</span></label>
+              <label class="chip"><input type="radio" name="scFilter" value="color"><span>Original</span></label>
+            </div>
+            <p class="field-note">Clean colour and Black and white lift shadows and make the paper white.</p>
+          </div>
+          <div class="side-section">
+            <span class="side-title">Page size</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="Page size">
+              <label><input type="radio" name="scSize" value="a4"><span>A4</span></label>
+              <label><input type="radio" name="scSize" value="letter"><span>Letter</span></label>
+              <label><input type="radio" name="scSize" value="fit"><span>Same as photo</span></label>
+            </div>
+          </div>
+          <div class="side-section">
+            <label class="side-title" for="scName">Save as</label>
+            <div class="input-suffix"><input type="text" id="scName" placeholder="scan" spellcheck="false"><span class="ext-label" data-for="scFormat">.pdf</span></div>
+            <div class="seg seg-full"><label><input type="radio" name="scFormat" value="pdf" checked><span>PDF</span></label><label><input type="radio" name="scFormat" value="jpg"><span>JPG</span></label><label><input type="radio" name="scFormat" value="png"><span>PNG</span></label></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="scDownload" disabled>Download</button>
+            <button type="button" class="btn" id="scShare" hidden>Share…</button>
+            <button type="button" class="btn" id="scToMerge" disabled>Open in Merge</button>
+            <span class="field-note" id="scCount"></span>
+            <div class="studio-status" id="scStatus" role="status" aria-live="polite"></div>
+            <p class="field-note">Open in Merge to make the text searchable, compress the file, add a password or join other PDFs.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <div id="convText">
     <div class="studio">
       <div class="ws-col">
         <div class="workspace">
@@ -1508,6 +1613,7 @@
           <div class="studio-status" id="tpStatus" role="status" aria-live="polite"></div>
         </div>
       </aside>
+    </div>
     </div>
   </section>
 
@@ -2059,7 +2165,7 @@
       <div class="help-list">
         <div><b>Merge</b><span>Join PDFs and photos into one file. Set page size, pages per sheet, watermark, page numbers, cover, password and compression on the right.</span></div>
         <div><b>Split</b><span>Take pages out of a PDF, by range or every few pages, as PDF, JPG or PNG.</span></div>
-        <div><b>Convert</b><span>Images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
+        <div><b>Convert</b><span>Scan paper with your phone camera, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
       </div>
@@ -6757,9 +6863,15 @@ document.querySelectorAll('.quick-card').forEach(card => card.addEventListener('
     splitFormatOptions.dispatchEvent(new Event('change', { bubbles: true }));
     if(!splitSource) fileInputSplit.click();
   } else {
-    document.getElementById('tpBody').focus();
+    convertMode = go === 'scan' ? 'scan' : 'text';
+    document.querySelectorAll('.quick-card').forEach(c => c.classList.toggle('active', c.dataset.go === go));
+    document.getElementById('convScan').hidden = convertMode !== 'scan';
+    document.getElementById('convText').hidden = convertMode !== 'text';
+    if(convertMode === 'text'){ document.getElementById('tpBody').focus(); TP.render(); }
+    else SCAN.show();
   }
 }));
+let convertMode = 'text';
 
 const TP = (() => {
   const $ = (id) => document.getElementById(id);
@@ -6851,6 +6963,8 @@ const TP = (() => {
   $('tpShare').addEventListener('click', () => shareFrom($('tpShare'), status));
   return { render: sync };
 })();
+
+
 
 /* =========================================================
    CREATE: sub-tool switching
@@ -8694,6 +8808,488 @@ function setSpacing(ctx, px){ if('letterSpacing' in ctx) ctx.letterSpacing = px 
 })();
 
 /* =========================================================
+   CONVERT: Scan to PDF
+   Photos of paper become clean, straight pages: the paper's corners are found,
+   the page is flattened, shadows are lifted and the result is saved as a PDF.
+========================================================= */
+const SCAN = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('scStatus'));
+  const pages = [];     // { id, file, w, h, small, corners:[[x,y]x4] (0..1), rot }
+  let sel = -1, mode = 'result', uidN = 0;
+  const filter = () => getRadio('scFilter', 'clean');
+
+  /* ---- finding the paper ---- */
+  function detect(bmp){
+    const W = bmp.width, H = bmp.height;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
+    const d = x.getImageData(0, 0, W, H).data;
+    const g = new Float32Array(W * H);
+    for(let i = 0; i < W * H; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+    // soften twice
+    const b = new Float32Array(W * H);
+    for(let pass = 0; pass < 2; pass++){
+      for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
+        let s = 0, n = 0;
+        for(let dy = -2; dy <= 2; dy++){ const yy = y + dy; if(yy < 0 || yy >= H) continue; for(let dx = -2; dx <= 2; dx++){ const x2 = xx + dx; if(x2 < 0 || x2 >= W) continue; s += g[yy * W + x2]; n++; } }
+        b[y * W + xx] = s / n;
+      }
+      g.set(b);
+    }
+    // Otsu threshold
+    const hist = new Array(256).fill(0);
+    for(let i = 0; i < g.length; i++) hist[Math.min(255, g[i] | 0)]++;
+    let sum = 0; for(let i = 0; i < 256; i++) sum += i * hist[i];
+    let sB = 0, wB = 0, best = 0, th = 128;
+    for(let t = 0; t < 256; t++){
+      wB += hist[t]; if(!wB) continue;
+      const wF = g.length - wB; if(!wF) break;
+      sB += t * hist[t];
+      const mB = sB / wB, mF = (sum - sB) / wF;
+      const v = wB * wF * (mB - mF) * (mB - mF);
+      if(v > best){ best = v; th = t; }
+    }
+    const tryMask = (bright) => {
+      const lab = new Int32Array(W * H).fill(-1);
+      let bestId = -1, bestArea = 0, bestPx = null;
+      const qx = new Int32Array(W * H);
+      let id = 0;
+      for(let i = 0; i < W * H; i++){
+        if(lab[i] !== -1 || ((g[i] > th) !== bright)) continue;
+        let head = 0, tail = 0; qx[tail++] = i; lab[i] = id;
+        const px = [];
+        while(head < tail){
+          const p = qx[head++]; px.push(p);
+          const py = (p / W) | 0, pxx = p - py * W;
+          const nb = [pxx > 0 ? p - 1 : -1, pxx < W - 1 ? p + 1 : -1, py > 0 ? p - W : -1, py < H - 1 ? p + W : -1];
+          for(const q of nb) if(q >= 0 && lab[q] === -1 && ((g[q] > th) === bright)){ lab[q] = id; qx[tail++] = q; }
+        }
+        if(px.length > bestArea){ bestArea = px.length; bestId = id; bestPx = px; }
+        id++;
+      }
+      return { area: bestArea, px: bestPx };
+    };
+    let comp = tryMask(true);
+    const frac = comp.area / (W * H);
+    if(!comp.px || frac < 0.12 || frac > 0.97) return null;
+    // the four corners are the extreme points of the paper area
+    let tl, tr, br, bl, a = Infinity, bb = -Infinity, cc = -Infinity, dd = Infinity;
+    for(const p of comp.px){
+      const y = (p / W) | 0, xx = p - y * W;
+      const s = xx + y, df = xx - y;
+      if(s < a){ a = s; tl = [xx, y]; }
+      if(s > bb){ bb = s; br = [xx, y]; }
+      if(df > cc){ cc = df; tr = [xx, y]; }
+      if(df < dd){ dd = df; bl = [xx, y]; }
+    }
+    const quad = [tl, tr, br, bl].map(([px, py]) => [(px + 0.5) / W, (py + 0.5) / H]);
+    // reject shapes that aren't much like a page
+    const area = Math.abs(quad.reduce((s, p, i) => { const q = quad[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    if(area < 0.1) return null;
+    return quad;
+  }
+  const FULL = [[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]];
+
+  /* ---- flattening the page ---- */
+  // the transform that takes the output rectangle to the four points on the photo
+  function homography(dst, src){
+    const A = [], B = [];
+    for(let i = 0; i < 4; i++){
+      const [x, y] = dst[i], [u, v] = src[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
+    }
+    // Gaussian elimination
+    for(let c = 0; c < 8; c++){
+      let piv = c; for(let r = c + 1; r < 8; r++) if(Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+      [A[c], A[piv]] = [A[piv], A[c]]; [B[c], B[piv]] = [B[piv], B[c]];
+      for(let r = 0; r < 8; r++){
+        if(r === c) continue;
+        const f = A[r][c] / A[c][c];
+        for(let k = c; k < 8; k++) A[r][k] -= f * A[c][k];
+        B[r] -= f * B[c];
+      }
+    }
+    return B.map((v, i) => v / A[i][i]).concat([1]);
+  }
+  function outSize(pg, maxSide){
+    const P = pg.corners.map(([x, y]) => [x * pg.w, y * pg.h]);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    let w = Math.max(dist(P[0], P[1]), dist(P[3], P[2]));
+    let h = Math.max(dist(P[0], P[3]), dist(P[1], P[2]));
+    const k = Math.min(1, maxSide / Math.max(w, h));
+    return [Math.max(8, Math.round(w * k)), Math.max(8, Math.round(h * k))];
+  }
+  function warp(img, pg, maxSide){
+    const [OW, OH] = outSize(pg, maxSide);
+    const SW = img.width, SH = img.height;
+    const sc = document.createElement('canvas'); sc.width = SW; sc.height = SH;
+    const sx = sc.getContext('2d', { willReadFrequently: true }); sx.drawImage(img, 0, 0);
+    const src = sx.getImageData(0, 0, SW, SH).data;
+    sc.width = sc.height = 0;
+    const P = pg.corners.map(([x, y]) => [x * SW, y * SH]);
+    const m = homography([[0, 0], [OW, 0], [OW, OH], [0, OH]], P);
+    const out = new ImageData(OW, OH);
+    const o = out.data;
+    for(let y = 0; y < OH; y++){
+      for(let x = 0; x < OW; x++){
+        const den = m[6] * (x + 0.5) + m[7] * (y + 0.5) + 1;
+        let u = (m[0] * (x + 0.5) + m[1] * (y + 0.5) + m[2]) / den - 0.5;
+        let v = (m[3] * (x + 0.5) + m[4] * (y + 0.5) + m[5]) / den - 0.5;
+        u = Math.max(0, Math.min(SW - 1.001, u)); v = Math.max(0, Math.min(SH - 1.001, v));
+        const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0;
+        const i00 = (y0 * SW + x0) * 4, i10 = i00 + 4, i01 = i00 + SW * 4, i11 = i01 + 4;
+        const k = (y * OW + x) * 4;
+        for(let ch = 0; ch < 3; ch++){
+          const top = src[i00 + ch] + (src[i10 + ch] - src[i00 + ch]) * fx;
+          const bot = src[i01 + ch] + (src[i11 + ch] - src[i01 + ch]) * fx;
+          o[k + ch] = top + (bot - top) * fy;
+        }
+        o[k + 3] = 255;
+      }
+    }
+    return out;
+  }
+
+  /* ---- making it look like a scan ---- */
+  // the paper's own brightness across the page (letters removed), so shadows can be lifted
+  function backgroundOf(img){
+    const W = img.width, H = img.height;
+    const sw = Math.max(8, Math.round(W / 14)), sh = Math.max(8, Math.round(H / 14));
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').putImageData(img, 0, 0);
+    const s = document.createElement('canvas'); s.width = sw; s.height = sh;
+    const sx = s.getContext('2d', { willReadFrequently: true });
+    sx.imageSmoothingQuality = 'high'; sx.drawImage(c, 0, 0, sw, sh);
+    let d = sx.getImageData(0, 0, sw, sh);
+    // spread the brightest nearby value to drop the ink, twice
+    for(let pass = 0; pass < 3; pass++){
+      const src = d.data, out = new Uint8ClampedArray(src);
+      for(let y = 0; y < sh; y++) for(let x = 0; x < sw; x++){
+        const k = (y * sw + x) * 4;
+        for(let ch = 0; ch < 3; ch++){
+          let mx = 0;
+          for(let dy = -1; dy <= 1; dy++){ const yy = Math.min(sh - 1, Math.max(0, y + dy)); for(let dx = -1; dx <= 1; dx++){ const xx = Math.min(sw - 1, Math.max(0, x + dx)); mx = Math.max(mx, src[(yy * sw + xx) * 4 + ch]); } }
+          out[k + ch] = mx;
+        }
+      }
+      d = new ImageData(out, sw, sh);
+    }
+    // a smooth surface fitted to the bright paper: shadows change slowly across a page,
+    // so this follows them while ignoring big coloured or dark areas
+    {
+      const D = d.data, fit = [];
+      for(let ch = 0; ch < 3; ch++){
+        const M = Array.from({ length: 6 }, () => new Float64Array(6)), V = new Float64Array(6);
+        let mx = 0; for(let i = ch; i < D.length; i += 4) mx = Math.max(mx, D[i]);
+        for(let y = 0; y < sh; y++) for(let x = 0; x < sw; x++){
+          const v = D[(y * sw + x) * 4 + ch];
+          const w = Math.pow(v / Math.max(1, mx), 8);        // trust bright (paper) points most
+          const u = x / sw - 0.5, t = y / sh - 0.5;
+          const f = [1, u, t, u * u, u * t, t * t];
+          for(let a = 0; a < 6; a++){ V[a] += w * f[a] * v; for(let b = 0; b < 6; b++) M[a][b] += w * f[a] * f[b]; }
+        }
+        for(let c = 0; c < 6; c++){                          // solve M·k = V
+          let pv = c; for(let r = c + 1; r < 6; r++) if(Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r;
+          [M[c], M[pv]] = [M[pv], M[c]]; [V[c], V[pv]] = [V[pv], V[c]];
+          if(Math.abs(M[c][c]) < 1e-9) continue;
+          for(let r = 0; r < 6; r++){ if(r === c) continue; const q = M[r][c] / M[c][c]; for(let b = c; b < 6; b++) M[r][b] -= q * M[c][b]; V[r] -= q * V[c]; }
+        }
+        fit.push(V.map((v, i) => Math.abs(M[i][i]) < 1e-9 ? 0 : v / M[i][i]));
+      }
+      for(let y = 0; y < sh; y++) for(let x = 0; x < sw; x++){
+        const u = x / sw - 0.5, t = y / sh - 0.5, f = [1, u, t, u * u, u * t, t * t];
+        for(let ch = 0; ch < 3; ch++){
+          const k = fit[ch]; let v = 0; for(let a = 0; a < 6; a++) v += k[a] * f[a];
+          const i = (y * sw + x) * 4 + ch;
+          D[i] = Math.max(D[i], Math.min(255, v * 0.92));   // never darker than the smooth paper
+        }
+      }
+    }
+    sx.putImageData(d, 0, 0);
+    const big = document.createElement('canvas'); big.width = W; big.height = H;
+    const bx = big.getContext('2d', { willReadFrequently: true });
+    bx.imageSmoothingQuality = 'high'; bx.filter = 'blur(2px)';
+    bx.drawImage(s, 0, 0, W, H);
+    const bg = bx.getImageData(0, 0, W, H).data;
+    c.width = c.height = s.width = s.height = big.width = big.height = 0;
+    // the paper's normal brightness; a shadow never makes it darker than about half of that,
+    // so big dark areas (photos, filled boxes) stay dark instead of turning white
+    const paper = [0, 1, 2].map(ch => {
+      const hst = new Uint32Array(256);
+      for(let i = ch; i < bg.length; i += 16) hst[bg[i]]++;
+      let total = 0; for(let v = 0; v < 256; v++) total += hst[v];
+      let acc = 0; for(let v = 255; v >= 0; v--){ acc += hst[v]; if(acc >= total * 0.1) return v; }
+      return 255;
+    });
+    for(let i = 0; i < bg.length; i += 4) for(let ch = 0; ch < 3; ch++){ const floor = paper[ch] * 0.58; if(bg[i + ch] < floor) bg[i + ch] = floor; }
+    return bg;
+  }
+  function applyFilter(img, f){
+    if(f === 'color') return img;
+    const d = img.data, bg = backgroundOf(img);
+    for(let i = 0; i < d.length; i += 4){
+      let r = d[i] / Math.max(24, bg[i]), g = d[i + 1] / Math.max(24, bg[i + 1]), b = d[i + 2] / Math.max(24, bg[i + 2]);
+      if(f === 'clean'){
+        // even, white paper with the colours kept
+        const lift = (v) => Math.min(1, Math.max(0, (v - 0.08) / 0.84));
+        r = lift(r); g = lift(g); b = lift(b);
+        const curve = (v) => v < 0.92 ? Math.pow(v / 0.92, 1.25) * 0.92 : 1;
+        d[i] = curve(r) * 255; d[i + 1] = curve(g) * 255; d[i + 2] = curve(b) * 255;
+      } else {
+        const l = Math.min(1, 0.299 * r + 0.587 * g + 0.114 * b);
+        let v;
+        if(f === 'gray') v = l < 0.92 ? Math.pow(Math.max(0, (l - 0.06) / 0.86), 1.2) : 1;
+        else v = Math.min(1, Math.max(0, (l - 0.6) / 0.22));       // black and white, with soft edges
+        d[i] = d[i + 1] = d[i + 2] = v * 255;
+      }
+    }
+    return img;
+  }
+
+  // one finished page as a canvas, up to maxSide pixels
+  async function render(pg, maxSide, f = filter()){
+    const need = Math.min(Math.max(pg.w, pg.h), Math.round(maxSide * 1.25));
+    let bmp;
+    if(need <= Math.max(pg.small.width, pg.small.height)) bmp = pg.small;
+    else {
+      const k = need / Math.max(pg.w, pg.h);
+      bmp = await createImageBitmap(pg.file, { resizeWidth: Math.round(pg.w * k), resizeHeight: Math.round(pg.h * k), resizeQuality: 'high', imageOrientation: 'from-image' });
+    }
+    const img = applyFilter(warp(bmp, pg, maxSide), f);
+    if(bmp !== pg.small) bmp.close();
+    const flat = document.createElement('canvas'); flat.width = img.width; flat.height = img.height;
+    flat.getContext('2d').putImageData(img, 0, 0);
+    const r = ((pg.rot % 360) + 360) % 360;
+    if(!r) return flat;
+    const side = r === 90 || r === 270;
+    const out = document.createElement('canvas'); out.width = side ? flat.height : flat.width; out.height = side ? flat.width : flat.height;
+    const x = out.getContext('2d'); x.translate(out.width / 2, out.height / 2); x.rotate(r * Math.PI / 180); x.drawImage(flat, -flat.width / 2, -flat.height / 2);
+    flat.width = flat.height = 0;
+    return out;
+  }
+
+  /* ---- adding photos ---- */
+  async function addPhotos(list){
+    const files = Array.from(list).filter(f => /^image\//.test(f.type) || isHeic(f));
+    if(!files.length){ status('Choose photos of your pages.', true); return; }
+    status(`Reading ${files.length} photo${files.length === 1 ? '' : 's'}…`);
+    let added = 0;
+    for(let f of files){
+      try{
+        if(isHeic(f)) f = await heicToJpeg(f);
+        const full = await createImageBitmap(f, { imageOrientation: 'from-image' });
+        const w = full.width, h = full.height; full.close();
+        const k = Math.min(1, 900 / Math.max(w, h));
+        const small = await createImageBitmap(f, { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: 'high', imageOrientation: 'from-image' });
+        const dk = Math.min(1, 360 / Math.max(w, h));
+        const tiny = await createImageBitmap(small, { resizeWidth: Math.max(1, Math.round(w * dk)), resizeHeight: Math.max(1, Math.round(h * dk)) });
+        const found = detect(tiny); tiny.close();
+        pages.push({ id: ++uidN, file: f, w, h, small, corners: found || FULL.map(p => p.slice()), auto: !!found, rot: 0 });
+        added++;
+        if(sel < 0) sel = 0;
+        renderStrip(); if(added === 1) showSelected();
+      }catch(err){ console.error(err); status(`Couldn't open "${f.name}".`, true); }
+    }
+    sel = pages.length - added >= 0 ? pages.length - added : 0;
+    if(pages.length) sel = Math.max(0, Math.min(sel, pages.length - 1));
+    status(added ? `${pages.length} page${pages.length === 1 ? '' : 's'} ready. Check the corners if a page looks cut off.` : '');
+    sync();
+  }
+
+  /* ---- the page strip ---- */
+  const thumbCache = new Map();
+  async function thumbFor(pg){
+    const key = pg.id + '|' + pg.corners.flat().map(v => v.toFixed(3)).join(',') + '|' + pg.rot + '|' + filter();
+    if(thumbCache.get(pg.id)?.key === key) return thumbCache.get(pg.id).url;
+    const c = await render(pg, 260);
+    const url = c.toDataURL('image/jpeg', 0.8); c.width = c.height = 0;
+    thumbCache.set(pg.id, { key, url });
+    return url;
+  }
+  let stripToken = 0;
+  async function renderStrip(){
+    const strip = $('scStrip');
+    const token = ++stripToken;
+    strip.innerHTML = '';
+    pages.forEach((pg, i) => {
+      const card = document.createElement('div');
+      card.className = 'sc-thumb' + (i === sel ? ' active' : '');
+      card.innerHTML = `<img alt="Page ${i + 1}"><span class="badge-count">${i + 1}</span>`;
+      card.addEventListener('click', () => { sel = i; mode = 'result'; renderStrip(); showSelected(); });
+      strip.appendChild(card);
+    });
+    $('scEmpty').hidden = pages.length > 0;
+    $('scWork').hidden = pages.length === 0;
+    for(let i = 0; i < pages.length; i++){
+      const url = await thumbFor(pages[i]);
+      if(token !== stripToken) return;
+      const im = strip.children[i] && strip.children[i].querySelector('img');
+      if(im) im.src = url;
+    }
+  }
+
+  /* ---- the big view: result, or the photo with draggable corners ---- */
+  let viewToken = 0;
+  async function showSelected(){
+    const pg = pages[sel];
+    const view = $('scView'), cv = $('scCanvas'), handles = $('scHandles');
+    $('scModeBtn').textContent = mode === 'corners' ? 'Done' : 'Adjust corners';
+    $('scAutoBtn').hidden = $('scWholeBtn').hidden = mode !== 'corners';
+    $('scPageLabel').textContent = pg ? `Page ${sel + 1} of ${pages.length}` : '';
+    if(!pg){ cv.width = cv.height = 0; handles.innerHTML = ''; return; }
+    const token = ++viewToken;
+    const box = view.getBoundingClientRect();
+    const maxW = Math.max(200, box.width - 16), maxH = Math.max(240, Math.min(window.innerHeight * 0.62, 760));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if(mode === 'corners'){
+      const k = Math.min(maxW / pg.w, maxH / pg.h);
+      const w = Math.round(pg.w * k), h = Math.round(pg.h * k);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.getContext('2d').drawImage(pg.small, 0, 0, cv.width, cv.height);
+      drawHandles(w, h);
+    } else {
+      handles.innerHTML = '';
+      $('scBusy').hidden = false;
+      const c = await render(pg, Math.round(Math.max(maxW, maxH) * dpr));
+      $('scBusy').hidden = true;
+      if(token !== viewToken){ c.width = c.height = 0; return; }
+      const k = Math.min(maxW / c.width * dpr, maxH / c.height * dpr, 1) / dpr;
+      const w = Math.round(c.width * k), h = Math.round(c.height * k);
+      cv.width = c.width; cv.height = c.height;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.getContext('2d').drawImage(c, 0, 0);
+      c.width = c.height = 0;
+    }
+  }
+  function drawHandles(w, h){
+    const pg = pages[sel], layer = $('scHandles');
+    layer.style.width = w + 'px'; layer.style.height = h + 'px';
+    const pts = () => pg.corners.map(([x, y]) => `${x * w},${y * h}`).join(' ');
+    layer.innerHTML = `<svg class="sc-poly" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="${pts()}"/></svg>`;
+    const poly = layer.querySelector('polygon');
+    pg.corners.forEach((c, i) => {
+      const hd = document.createElement('button');
+      hd.type = 'button'; hd.className = 'sc-handle';
+      hd.setAttribute('aria-label', ['Top left', 'Top right', 'Bottom right', 'Bottom left'][i] + ' corner');
+      hd.style.left = c[0] * w + 'px'; hd.style.top = c[1] * h + 'px';
+      hd.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); hd.setPointerCapture(e.pointerId);
+        const r = layer.getBoundingClientRect();
+        const move = (ev) => {
+          c[0] = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+          c[1] = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+          hd.style.left = c[0] * w + 'px'; hd.style.top = c[1] * h + 'px';
+          poly.setAttribute('points', pts());
+        };
+        const up = () => { hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); pg.auto = false; renderStrip(); };
+        hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up);
+      });
+      layer.appendChild(hd);
+    });
+  }
+
+  function sync(){
+    const n = pages.length;
+    $('scCount').textContent = n ? `${n} page${n === 1 ? '' : 's'}` : '';
+    ['scDownload', 'scToMerge'].forEach(id => $(id).disabled = !n);
+    ['scLeft', 'scRight', 'scRotate', 'scDelete', 'scModeBtn'].forEach(id => $(id).disabled = sel < 0);
+    $('scLeft').disabled = sel <= 0; $('scRight').disabled = sel < 0 || sel >= n - 1;
+  }
+
+  /* ---- controls ---- */
+  fileButton('scCameraBtn', 'scCamera', addPhotos);
+  fileButton('scPhotosBtn', 'scPhotos', addPhotos);
+  $('scCameraBtn2').addEventListener('click', () => $('scCamera').click());
+  $('scPhotosBtn2').addEventListener('click', () => $('scPhotos').click());
+  $('scModeBtn').addEventListener('click', () => { mode = mode === 'corners' ? 'result' : 'corners'; showSelected(); });
+  $('scAutoBtn').addEventListener('click', () => {
+    const pg = pages[sel]; if(!pg) return;
+    const dk = Math.min(1, 360 / Math.max(pg.small.width, pg.small.height));
+    createImageBitmap(pg.small, { resizeWidth: Math.round(pg.small.width * dk), resizeHeight: Math.round(pg.small.height * dk) }).then(t => {
+      const q = detect(t); t.close();
+      if(q){ pg.corners = q; pg.auto = true; status(''); } else status('Couldn\'t find the page edges in this photo. Drag the corners instead.', true);
+      showSelected(); renderStrip();
+    });
+  });
+  $('scWholeBtn').addEventListener('click', () => { const pg = pages[sel]; if(!pg) return; pg.corners = [[0, 0], [1, 0], [1, 1], [0, 1]]; showSelected(); renderStrip(); });
+  $('scRotate').addEventListener('click', () => { const pg = pages[sel]; if(!pg) return; pg.rot = (pg.rot + 90) % 360; mode = 'result'; showSelected(); renderStrip(); });
+  $('scDelete').addEventListener('click', () => {
+    if(sel < 0) return;
+    const [gone] = pages.splice(sel, 1); gone.small.close(); thumbCache.delete(gone.id);
+    sel = Math.min(sel, pages.length - 1); mode = 'result';
+    renderStrip(); showSelected(); sync();
+  });
+  const move = (dir) => { const to = sel + dir; if(sel < 0 || to < 0 || to >= pages.length) return; [pages[sel], pages[to]] = [pages[to], pages[sel]]; sel = to; renderStrip(); showSelected(); sync(); };
+  $('scLeft').addEventListener('click', () => move(-1));
+  $('scRight').addEventListener('click', () => move(1));
+  onRadios(['scFilter'], () => { renderStrip(); if(mode === 'result') showSelected(); });
+  $('scClear').addEventListener('click', () => { pages.splice(0).forEach(p => p.small.close()); thumbCache.clear(); sel = -1; mode = 'result'; renderStrip(); showSelected(); sync(); status(''); });
+  window.addEventListener('resize', () => { if(!$('convScan').hidden && pages.length) showSelected(); });
+
+  async function finished(onEach){
+    const out = [];
+    for(let i = 0; i < pages.length; i++){
+      out.push(await render(pages[i], 2200));
+      if(onEach) onEach(i + 1, pages.length);
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return out;
+  }
+
+  $('scDownload').addEventListener('click', async () => {
+    const btn = $('scDownload'); btn.disabled = true;
+    try{
+      status('Making your PDF…');
+      const canvases = await finished((i, n) => status(`Preparing page ${i} of ${n}…`));
+      const size = getRadio('scSize', DEFAULT_PAPER);
+      const base = $('scName').value.trim() || 'scan';
+      const pagesOut = canvases.map((c, i) => {
+        let pw, ph;
+        if(size === 'fit'){ pw = 595.28; ph = pw * c.height / c.width; }
+        else { [pw, ph] = pageDims(size, c.width > c.height ? 'landscape' : 'portrait'); }
+        return { size: [pw, ph], name: `${base}-${i + 1}`, paint: (ctx) => {
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pw, ph);
+          const k = Math.min(pw / c.width, ph / c.height);
+          const w = c.width * k, h = c.height * k;
+          ctx.drawImage(c, (pw - w) / 2, (ph - h) / 2, w, h);
+        } };
+      });
+      const r = await exportPages({ pages: pagesOut, format: getRadio('scFormat', 'pdf'), baseName: base, dpi: 200, pdfImage: 'jpg' });
+      canvases.forEach(c => { c.width = c.height = 0; });
+      status(savedLabel(r));
+      offerShare($('scShare'), r.files, base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the PDF. Try again.', true); }
+    finally{ btn.disabled = !pages.length; }
+  });
+  $('scShare').addEventListener('click', () => shareFrom($('scShare'), status));
+  $('scToMerge').addEventListener('click', async () => {
+    const btn = $('scToMerge'); btn.disabled = true;
+    try{
+      status('Sending the pages to Merge…');
+      const canvases = await finished();
+      const files = [];
+      const base = $('scName').value.trim() || 'scan';
+      for(let i = 0; i < canvases.length; i++){
+        const blob = await new Promise(r => canvases[i].toBlob(r, 'image/jpeg', 0.9));
+        files.push(new File([blob], `${base}-${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+        canvases[i].width = canvases[i].height = 0;
+      }
+      status('');
+      goToTab('bind');
+      await addFilesAtIndex(files, null);
+    }catch(err){ console.error(err); status('Couldn\'t send the pages to Merge.', true); }
+    finally{ btn.disabled = !pages.length; }
+  });
+
+  setRadio('scSize', DEFAULT_PAPER);
+  sync();
+  return { addPhotos, pages, detect, show: () => { if(pages.length) showSelected(); } };
+})();
+
+/* =========================================================
    USAGE COUNTS (anonymous): which tool was used, never files or personal details.
    Read on the /admin page. Skipped when the browser asks not to be tracked.
 ========================================================= */
@@ -8722,7 +9318,7 @@ const STATS = (() => {
       return list.length && list.every(x => x.type === 'image') ? 'images-pdf' : 'merge';
     }
     if(t === 'split'){ const f = getSplitFormat(); return f === 'jpg' ? 'pdf-jpg' : f === 'png' ? 'pdf-png' : 'split'; }
-    if(t === 'convert') return 'text-pdf';
+    if(t === 'convert') return convertMode === 'scan' ? 'scan' : 'text-pdf';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
   }
