@@ -947,7 +947,20 @@
   .quick-card span:not(.qc-ico){ font-size:12.5px; line-height:1.45; color:var(--muted); }
   .qc-ico{ width:38px; height:38px; display:grid; place-items:center; margin-bottom:4px; border-radius:11px; background:var(--accent-soft); color:var(--accent); }
   .qc-ico svg{ width:22px; height:22px; }
-  .quick-grid{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+  .quick-grid{ grid-template-columns:repeat(6, minmax(0,1fr)); }
+  @media (max-width: 1400px){ .quick-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  .of-drop.drag{ border-color:var(--accent); background:var(--accent-soft); }
+  .of-pages{ height:calc(100vh - 260px); min-height:420px; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); align-content:start; gap:18px 16px; padding:6px 4px 24px; }
+  .of-file{ grid-column:1 / -1; display:flex; align-items:center; gap:10px; padding:6px 2px 0; font-size:13.5px; font-weight:600; }
+  .of-file{ flex-wrap:wrap; }
+  .of-file small{ flex:1 1 220px; font-weight:400; color:var(--muted); }
+  .of-file .of-x{ margin-left:auto; }
+  .of-file.error small{ color:var(--danger, #d33); }
+  .of-page{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .of-page img, .of-page .of-ph{ width:100%; border-radius:3px; background:#fff; box-shadow:var(--paper-shadow); }
+  .of-page .of-ph{ aspect-ratio:1 / 1.414; display:grid; place-items:center; color:#888; font-size:12px; }
+  .of-page span{ font-size:12px; color:var(--muted); }
+  @media (max-width: 980px){ .of-pages{ height:70vh; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); } }
   .sc-work{ display:flex; flex-direction:column; gap:14px; }
   .sc-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:48px 16px; border:1.5px dashed var(--line-strong); border-radius:var(--r-lg); }
   .sc-empty .dz-sub{ max-width:460px; }
@@ -1157,14 +1170,14 @@
           <div class="dz-art" aria-hidden="true"><svg viewBox="0 0 96 76"><defs><linearGradient id="dzg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A6FF"/><stop offset="1" stop-color="#7B5CF7"/></linearGradient><linearGradient id="dzg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A48BFF"/><stop offset="1" stop-color="#6440F0"/></linearGradient></defs><rect x="30" y="2" width="44" height="34" rx="6" fill="#D9CEFF" opacity=".75" transform="rotate(8 52 19)"/><rect x="24" y="6" width="44" height="34" rx="6" fill="#EEE8FF" opacity=".9"/><path d="M6 20a7 7 0 0 1 7-7h19l7 7h44a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg1)"/><path d="M6 32a7 7 0 0 1 7-7h70a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z" fill="url(#dzg2)"/><path d="M48 60V40M40 47l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div>
             <div class="dz-main">Drop PDFs or images here</div>
-            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP and iPhone HEIC photos all work. Folders work too.</div>
+            <div class="dz-sub">or <b>browse your files</b>. PDF, JPG, PNG, WebP, iPhone HEIC photos, and Word, Excel and PowerPoint files all work. Folders work too.</div>
           </div>
-          <div class="dz-actions browse-wrap"><button type="button" class="btn primary dz-btn" id="browseBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>Browse files<svg class="ico chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></button><div class="browse-menu" id="browseMenu" role="menu" hidden><button type="button" role="menuitem" data-pick="files"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg><span><b>Files</b><small>PDFs and photos</small></span></button><button type="button" role="menuitem" data-pick="folder"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/></svg><span><b>Folder</b><small>Everything inside, folders too</small></span></button></div></div>
-          <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
+          <div class="dz-actions browse-wrap"><button type="button" class="btn primary dz-btn" id="browseBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>Browse files<svg class="ico chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></button><div class="browse-menu" id="browseMenu" role="menu" hidden><button type="button" role="menuitem" data-pick="files"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.8H4.5a1.5 1.5 0 0 0-1.5 1.5v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg><span><b>Files</b><small>PDFs, photos and Office files</small></span></button><button type="button" role="menuitem" data-pick="folder"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.3a1.3 1.3 0 0 1 1.3-1.3h3l1.5 1.6h5.3a1.3 1.3 0 0 1 1.3 1.3v6.3a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3z"/></svg><span><b>Folder</b><small>Everything inside, folders too</small></span></button></div></div>
+          <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,.docx,.xlsx,.xls,.csv,.pptx" multiple>
         </div>
 
         <input type="file" id="folderInput" webkitdirectory multiple>
-        <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
+        <input type="file" id="insertFileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,.docx,.xlsx,.xls,.csv,.pptx" multiple>
 
         <div class="loading-note" id="loadingNote">Reading pages…</div>
 
@@ -1509,6 +1522,10 @@
         <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg></span>
         <b>Scan to PDF</b><span>Photograph paper with your phone. Pages are straightened and cleaned up like a scanner.</span>
       </button>
+      <button type="button" class="glass quick-card" data-go="office">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5l1.2 5 1.8-3.6 1.8 3.6 1.2-5"/></svg></span>
+        <b>Word, Excel, PowerPoint → PDF</b><span>Turn documents, spreadsheets and slides into PDF, right on this device.</span>
+      </button>
       <button type="button" class="glass quick-card" data-go="images-pdf">
         <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="11" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="m3.5 14 4-3.5 3 2.5 2-1.5 3.5 3"/><path d="M14 20h6M17 17l3 3-3 3"/></svg></span>
         <b>Images → PDF</b><span>Turn photos into one PDF. Opens Merge, where page size, layout and watermark are set.</span>
@@ -1601,6 +1618,67 @@
             <span class="field-note" id="scCount"></span>
             <div class="studio-status" id="scStatus" role="status" aria-live="polite"></div>
             <p class="field-note">Open in Merge to make the text searchable, compress the file, add a password or join other PDFs.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <div id="convOffice" hidden>
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace sc-work">
+            <input type="file" id="ofFile" accept=".docx,.docm,.dotx,.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.pptx,.ppsx,.potx,.doc,.ppt" multiple>
+            <div class="sc-empty of-drop" id="ofEmpty">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></div>
+              <div class="dz-main">Drop Word, Excel or PowerPoint files here</div>
+              <div class="dz-sub">.docx, .xlsx, .xls, .csv and .pptx. Everything is made on this device; your files are never uploaded.</div>
+              <div class="tool-group center">
+                <button type="button" class="btn primary" id="ofChoose">Choose files</button>
+              </div>
+            </div>
+            <div id="ofWork" hidden>
+              <div class="row-between sc-bar">
+                <span class="field-note" id="ofLabel"></span>
+                <div class="tool-group">
+                  <button type="button" class="btn sm" id="ofAdd">Add files</button>
+                  <button type="button" class="btn ghost sm" id="ofClear">Start over</button>
+                </div>
+              </div>
+              <div class="of-pages" id="ofPages"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section" id="ofSheetOpts" hidden>
+            <span class="side-title">Spreadsheets</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="Spreadsheet page direction">
+              <label><input type="radio" name="ofOrient" value="auto" checked><span>Auto</span></label>
+              <label><input type="radio" name="ofOrient" value="portrait"><span>Portrait</span></label>
+              <label><input type="radio" name="ofOrient" value="landscape"><span>Landscape</span></label>
+            </div>
+            <div class="seg seg-full" role="radiogroup" aria-label="Spreadsheet paper size">
+              <label><input type="radio" name="ofPaper" value="a4"><span>A4</span></label>
+              <label><input type="radio" name="ofPaper" value="letter"><span>Letter</span></label>
+            </div>
+            <label class="check-label sub">
+              <span>Grid lines<small>Thin lines between the cells.</small></span>
+              <input type="checkbox" id="ofGrid" checked>
+            </label>
+            <p class="field-note">Columns are shrunk to fit the page width, and the first row repeats at the top of every page.</p>
+          </div>
+          <div class="side-section">
+            <label class="side-title" for="ofName">Save as</label>
+            <div class="input-suffix"><input type="text" id="ofName" placeholder="document" spellcheck="false"><span class="ext-label" id="ofExt">.pdf</span></div>
+            <div class="seg seg-full" id="ofSplitRow" hidden role="radiogroup" aria-label="How many PDFs">
+              <label><input type="radio" name="ofSplit" value="one" checked><span>One PDF</span></label>
+              <label><input type="radio" name="ofSplit" value="each"><span>A PDF per file</span></label>
+            </div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="ofDownload" disabled>Download PDF</button>
+            <button type="button" class="btn" id="ofShare" hidden>Share…</button>
+            <button type="button" class="btn" id="ofToMerge" disabled>Open in Merge</button>
+            <div class="studio-status" id="ofStatus" role="status" aria-live="polite"></div>
+            <p class="field-note">Each page is saved as a picture, so it looks the same on every phone and computer. English text stays searchable. Fonts this device doesn't have are swapped for close matches.</p>
           </div>
         </aside>
       </div>
@@ -2276,7 +2354,7 @@
         <div><b>Merge</b><span>Join PDFs and photos into one file. Set page size, pages per sheet, watermark, page numbers, cover, password and compression on the right.</span></div>
         <div><b>Split</b><span>Take pages out of a PDF, by range or every few pages, as PDF, JPG or PNG.</span></div>
         <div><b>Sign</b><span>Fill in PDF forms and add your signature, initials, text, dates and ticks.</span></div>
-        <div><b>Convert</b><span>Scan paper with your phone camera, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
+        <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
       </div>
@@ -2795,8 +2873,9 @@ function askPasswordSerial(name, msg){ // one password box at a time while files
   return p;
 }
 const isPdfFile = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const isOfficeFile = (f) => /\.(docx|docm|dotx|xlsx|xlsm|xls|ods|csv|tsv|pptx|ppsx|potx)$/i.test(f.name);
 const isImportable = (f) => !/^\./.test(f.name) &&
-  (isPdfFile(f) || f.type.startsWith('image/') || isHeic(f) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+  (isPdfFile(f) || f.type.startsWith('image/') || isHeic(f) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name) || isOfficeFile(f));
 // loose files first, then each folder, names in natural order (2 before 10)
 function comparePaths(a, b){
   const A = a.split('/'), B = b.split('/');
@@ -2856,9 +2935,19 @@ const IMPORT_WORKERS = Math.max(2, Math.min(8, navigator.hardwareConcurrency || 
 let importing = 0;
 
 async function addFilesAtIndex(fileList, atIndex){
-  const all = Array.from(fileList);
+  let all = Array.from(fileList);
+  if(all.some(f => !/^\./.test(f.name) && isOfficeFile(f))){
+    // Word, Excel and PowerPoint files are turned into PDFs first, in their place in the order
+    loadingNote.style.display = 'block';
+    loadingNote.textContent = 'Turning documents into PDF…';
+    const out = await OFFICE.toPdf(all.filter(f => !/^\./.test(f.name) && isOfficeFile(f)), (name, n) => { loadingNote.textContent = `Turning ${name} into PDF… page ${n}`; });
+    if(out.failed.length) setStatus(`Couldn't read ${out.failed.join(', ')}. It may be damaged or password-protected.`, true);
+    all = all.map(f => isOfficeFile(f) ? out.map.get(f) : f).filter(Boolean);
+    if(!importing) loadingNote.style.display = 'none';
+    if(!all.length) return;
+  }
   const accepted = all.filter(isImportable);
-  if(accepted.length === 0){ setStatus(all.length ? 'Only PDFs and images can be added.' : 'That folder has no PDFs or images.', true); return; }
+  if(accepted.length === 0){ setStatus(all.length ? 'Only PDFs, images and Office files can be added.' : 'That folder has no PDFs or images.', true); return; }
 
   importing++;
   loadingNote.style.display = 'block';
@@ -7080,12 +7169,13 @@ document.querySelectorAll('.quick-card').forEach(card => card.addEventListener('
     splitFormatOptions.dispatchEvent(new Event('change', { bubbles: true }));
     if(!splitSource) fileInputSplit.click();
   } else {
-    convertMode = go === 'scan' ? 'scan' : 'text';
+    convertMode = go === 'scan' || go === 'office' ? go : 'text';
     document.querySelectorAll('.quick-card').forEach(c => c.classList.toggle('active', c.dataset.go === go));
     document.getElementById('convScan').hidden = convertMode !== 'scan';
+    document.getElementById('convOffice').hidden = convertMode !== 'office';
     document.getElementById('convText').hidden = convertMode !== 'text';
     if(convertMode === 'text'){ document.getElementById('tpBody').focus(); TP.render(); }
-    else SCAN.show();
+    else if(convertMode === 'scan') SCAN.show();
   }
 }));
 let convertMode = 'text';
@@ -7582,7 +7672,7 @@ document.querySelectorAll('.sub-tab').forEach(t => t.addEventListener('click', (
     pv.render();
   }
   async function addPhotos(files){
-    const imgs = [...files].filter(f => isImportable(f) && !isPdfFile(f));
+    const imgs = [...files].filter(f => isImportable(f) && !isPdfFile(f) && !isOfficeFile(f));
     if(!imgs.length){ status('Those aren\'t photos. Add JPG, PNG, WebP or HEIC.', true); return; }
     status(`Adding ${imgs.length} photo${imgs.length === 1 ? '' : 's'}…`);
     let failed = 0, next = 0, done = 0;
@@ -9507,6 +9597,640 @@ const SCAN = (() => {
 })();
 
 /* =========================================================
+   WORD, EXCEL, POWERPOINT → PDF: every page is drawn on this
+   device and saved as a picture, with an invisible text layer.
+========================================================= */
+LIBS.docx = 'https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js';
+LIBS.pptx = 'https://cdn.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js';
+LIBS.shot = 'https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.js';
+
+const OFFICE = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('ofStatus'));
+  const list = $('ofPages');
+  const docs = [];        // { id, file, kind, pages:[{ w, h, blob, url, texts, links }], head, error, note }
+  let queue = Promise.resolve(), uid = 0, working = 0;
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  const kindOf = (name) =>
+    /\.(docx|docm|dotx)$/i.test(name) ? 'word' :
+    /\.(xlsx|xlsm|xls|ods|csv|tsv)$/i.test(name) ? 'sheet' :
+    /\.(pptx|ppsx|potx)$/i.test(name) ? 'slides' :
+    /\.doc$/i.test(name) ? 'old-word' : /\.ppt$/i.test(name) ? 'old-slides' : null;
+  const KIND_LABEL = { word: 'Word', sheet: 'Spreadsheet', slides: 'Slides' };
+
+  /* ---- fonts: Office's own fonts swapped for free fonts with the same letter widths ---- */
+  const ALIAS = { Carlito: ['Calibri', 'Calibri Light'], Caladea: ['Cambria'], Arimo: ['Arial'], Tinos: ['Times New Roman'], Cousine: ['Courier New'] };
+  let fontsReady = null;
+  function officeFonts(){
+    if(!fontsReady) fontsReady = (async () => {
+      try{
+        const url = 'https://fonts.googleapis.com/css2?' + Object.keys(ALIAS).map(f => `family=${f}:ital,wght@0,400;0,700;1,400;1,700`).join('&') + '&display=block';
+        const css = await (await fetch(url)).text();
+        let out = '';
+        for(const [web, names] of Object.entries(ALIAS)){
+          const blocks = css.match(new RegExp(`@font-face\\s*\\{[^}]*font-family:\\s*'${web}'[^}]*\\}`, 'g')) || [];
+          names.forEach(n => blocks.forEach(b => { out += b.replace(`'${web}'`, `'${n}'`) + '\n'; }));
+        }
+        const st = document.createElement('style');
+        st.id = 'officeFonts';
+        st.textContent = out;
+        document.head.appendChild(st);
+      }catch(e){ /* without the fonts the device's own are used */ }
+    })();
+    return fontsReady;
+  }
+
+  // Word's Symbol and Wingdings bullets are private-use characters most devices can't show
+  const SYMBOLS = { 'b7': '•', 'a7': '▪', 'd8': '➢', 'fc': '✓', '76': '❖', '6e': '■', 'a8': '□', 'e0': '→', 'd7': '▸', '9f': '•', 'be': '—', '71': '❑', '77': '◆', '6c': '●', '6f': '○' };
+  function fixSymbols(root){
+    root.querySelectorAll('style').forEach(st => {
+      const t = st.textContent;
+      const fixed = t.replace(/\\f0([0-9a-f]{2})\s?/gi, (m, h) => `"${SYMBOLS[h.toLowerCase()] || '•'}"`.slice(1, -1));
+      if(fixed !== t) st.textContent = fixed.replace(/font-family:\s*(Symbol|Wingdings)[^;}]*/gi, 'font-family: Arial, sans-serif');
+    });
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while((n = w.nextNode())){
+      if(!/[-]/.test(n.data)) continue;
+      n.data = n.data.replace(/[-]/g, ch => SYMBOLS[(ch.charCodeAt(0) & 0xff).toString(16).padStart(2, '0')] || '•');
+      if(n.parentElement) n.parentElement.style.fontFamily = 'Arial, sans-serif';
+    }
+  }
+
+  // where the words are, so the PDF can carry matching invisible text (search and copy)
+  function textsOf(root, box, k){
+    const out = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let n;
+    while((n = walker.nextNode())){
+      const s = n.data;
+      if(!s.trim() || !n.parentElement) continue;
+      const cs = getComputedStyle(n.parentElement);
+      if(cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') continue;
+      const fs = parseFloat(cs.fontSize) || 12;
+      const re = /\S+/g;
+      let m, line = null;
+      while((m = re.exec(s))){
+        range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+        const rc = range.getClientRects()[0];
+        if(!rc || !rc.width || rc.bottom < box.top || rc.top > box.bottom || rc.right < box.left || rc.left > box.right) continue;
+        if(line && Math.abs(rc.top - line.top) < 2 && rc.left >= line.right - 1){ line.s += ' ' + m[0]; line.right = rc.right; }
+        else { if(line) out.push(line); line = { s: m[0], left: rc.left, right: rc.right, top: rc.top, bottom: rc.bottom, fs }; }
+      }
+      if(line) out.push(line);
+    }
+    return out.map(l => {
+      const fs = Math.min(l.fs, (l.bottom - l.top) * 1.2);
+      const base = (l.top + l.bottom) / 2 + fs * 0.32;
+      return { s: l.s, x: (l.left - box.left) * k, y: (base - box.top) * k, size: fs * k, w: (l.right - l.left) * k };
+    });
+  }
+  function linksOf(root, box, k){
+    return [...root.querySelectorAll('a[href]')]
+      .filter(a => /^(https?:|mailto:)/i.test(a.getAttribute('href') || ''))
+      .flatMap(a => [...a.getClientRects()].filter(rc => rc.width && rc.bottom > box.top && rc.top < box.bottom)
+        .map(rc => ({ x: (rc.left - box.left) * k, y: (rc.top - box.top) * k, w: rc.width * k, h: rc.height * k, url: a.href })));
+  }
+
+  async function capture(el, wPt, hPt, scale){
+    const box = el.getBoundingClientRect();
+    const c = await modernScreenshot.domToCanvas(el, { scale, backgroundColor: '#ffffff' });
+    const blob = await canvasBlob(c, 'image/jpeg', 0.85);
+    c.width = c.height = 0;
+    const k = wPt / box.width;
+    return { w: wPt, h: hPt, blob, texts: textsOf(el, box, k), links: linksOf(el, box, k) };
+  }
+
+  function makeStage(){
+    const h = document.createElement('div');
+    h.setAttribute('aria-hidden', 'true');
+    h.style.cssText = 'all:initial; display:block; position:fixed; left:-30000px; top:0; color:#000; background:#fff; font-family:Calibri, Carlito, Arial, sans-serif; pointer-events:none; contain:layout style;';
+    document.body.appendChild(h);
+    return h;
+  }
+  async function settle(root){
+    await Promise.all([...root.querySelectorAll('img')].map(img => img.complete ? 0 : new Promise(r => { img.onload = img.onerror = r; })));
+    try{ await document.fonts.ready; }catch(e){}
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+
+  /* ---- Word ---- */
+  // a section taller than its page is broken into more pages between paragraphs and table rows
+  function paginate(sec){
+    const wPt = parseFloat(sec.style.width) || sec.offsetWidth * 0.75;
+    const pxPerPt = sec.offsetWidth / wPt;
+    const hPt = parseFloat(sec.style.minHeight) || wPt * 1.4142;
+    const H = hPt * pxPerPt;
+    const out = [];
+    let cur = sec, guard = 0;
+    while(cur && guard++ < 3000){
+      out.push(cur);
+      const art = cur.querySelector(':scope > article');
+      if(cur.offsetHeight <= H + 2 || !art){ cur.style.height = H + 'px'; break; }
+      const foot = cur.querySelector(':scope > footer');
+      const top = cur.getBoundingClientRect().top;
+      const padB = parseFloat(getComputedStyle(cur).paddingBottom) || 0;
+      const limit = top + H - padB - (foot ? foot.offsetHeight : 0);
+      const kids = [...art.children];
+      let i = kids.findIndex(c => c.getBoundingClientRect().bottom > limit + 0.5);
+      if(i < 0){ cur.style.height = H + 'px'; break; }
+      let carry = null;
+      const el = kids[i];
+      if(el.tagName === 'TABLE' && el.rows.length > 1){
+        const rows = [...el.rows];
+        const j = rows.findIndex(r => r.getBoundingClientRect().bottom > limit + 0.5);
+        if(j > 0){
+          carry = el.cloneNode(false);
+          const cg = el.querySelector(':scope > colgroup');
+          if(cg) carry.appendChild(cg.cloneNode(true));
+          const tb = document.createElement('tbody');
+          rows.slice(j).forEach(r => tb.appendChild(r));
+          carry.appendChild(tb);
+          i++;
+        }
+      }
+      if(!carry && i === 0){
+        if(kids.length < 2){ cur.style.height = H + 'px'; break; }   // one block taller than a page: it is cut
+        i = 1;
+      }
+      const next = cur.cloneNode(false);
+      const nextArt = art.cloneNode(false);
+      [...cur.children].forEach(ch => next.appendChild(ch === art ? nextArt : ch.cloneNode(true)));
+      if(carry) nextArt.appendChild(carry);
+      kids.slice(i).forEach(k => nextArt.appendChild(k));
+      cur.after(next);
+      cur.style.height = H + 'px';
+      cur = next;
+    }
+    return out.map(p => ({ el: p, wPt, hPt }));
+  }
+
+  async function renderWord(d, stage, onPage){
+    await Promise.all([loadScript(LIBS.docx), loadScript(LIBS.shot), officeFonts()]);
+    const box = document.createElement('div');
+    stage.appendChild(box);
+    await docx.renderAsync(await d.file.arrayBuffer(), box, box, {
+      inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: false, useBase64URL: true, experimental: true,
+      renderHeaders: true, renderFooters: true, renderFootnotes: true, renderEndnotes: true, renderComments: false
+    });
+    fixSymbols(box);
+    await settle(box);
+    const pages = [];
+    [...box.querySelectorAll('section.docx')].forEach(sec => pages.push(...paginate(sec)));
+    if(!pages.length) throw new Error('This document has no pages.');
+    await settle(box);
+    for(const p of pages){
+      const scale = Math.min(3, 1500 / p.el.offsetWidth);
+      onPage(await capture(p.el, p.wPt, p.hPt, scale));
+      await sleep(0);
+    }
+  }
+
+  /* ---- PowerPoint ---- */
+  async function themeFonts(buf){
+    const fall = 'Calibri, Carlito, Arial, sans-serif';
+    try{
+      const zip = await JSZip.loadAsync(buf);
+      const name = Object.keys(zip.files).filter(n => /^ppt\/theme\/theme\d+\.xml$/.test(n)).sort()[0];
+      const xml = name ? await zip.file(name).async('string') : '';
+      const pick = (tag) => { const m = xml.match(new RegExp(`<a:${tag}>\\s*<a:latin typeface="([^"]+)"`)); return m ? `"${m[1]}", ${fall}` : fall; };
+      return { major: pick('majorFont'), minor: pick('minorFont') };
+    }catch(e){ return { major: fall, minor: fall }; }
+  }
+  async function renderSlides(d, stage, onPage){
+    await Promise.all([loadScript(LIBS.pptx), loadScript(LIBS.shot), officeFonts()]);
+    const buf = await d.file.arrayBuffer();
+    let box = document.createElement('div');
+    stage.appendChild(box);
+    let pv = pptxPreview.init(box, { width: 960, height: 540, mode: 'list' });
+    await pv.preview(buf.slice(0));
+    const wPt = (pv.pptx && pv.pptx.width) || 960, hPt = (pv.pptx && pv.pptx.height) || 540;
+    if(Math.abs(wPt / hPt - 960 / 540) > 0.01){
+      try{ pv.destroy(); }catch(e){}
+      box.remove();
+      box = document.createElement('div');
+      stage.appendChild(box);
+      const w = 960, h = Math.round(960 * hPt / wPt);
+      pv = pptxPreview.init(box, { width: w, height: h, mode: 'list' });
+      await pv.preview(buf.slice(0));
+    }
+    // text with no font of its own uses the theme's fonts (the viewer would squeeze it for a Chinese font)
+    const theme = await themeFonts(buf);
+    box.querySelectorAll('.pptx-preview-slide-wrapper span').forEach(sp => {
+      const ff = sp.style.fontFamily.replace(/["']/g, '');
+      if(!ff){ sp.style.letterSpacing = ''; sp.style.fontFamily = theme.minor; }
+      else if(/^\+mj/.test(ff)) sp.style.fontFamily = theme.major;
+      else if(/^\+mn/.test(ff)) sp.style.fontFamily = theme.minor;
+    });
+    const wrap = box.querySelector('.pptx-preview-wrapper');
+    if(wrap){ wrap.style.height = 'auto'; wrap.style.overflow = 'visible'; wrap.style.background = 'transparent'; }
+    await settle(box);
+    if(box.querySelector('canvas')) await sleep(1200);   // charts draw with a short animation
+    const slides = [...box.querySelectorAll('.pptx-preview-slide-wrapper')];
+    if(!slides.length) throw new Error('This presentation has no slides.');
+    for(const s of slides){
+      s.style.marginBottom = '0';
+      onPage(await capture(s, wPt, hPt, Math.min(3, 1800 / s.offsetWidth)));
+      await sleep(0);
+    }
+    try{ pv.destroy(); }catch(e){}
+  }
+
+  /* ---- Excel ---- */
+  const SHEET_FONT = `Calibri, Carlito, Arial, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif`;
+  const MAX_ROWS = 10000;
+  async function renderSheet(d, onPage){
+    await Promise.all([loadScript(LIBS.xlsx), officeFonts()]);
+    try{ await Promise.all(['Calibri', 'Calibri:bold', 'Noto Sans Devanagari', 'Noto Sans Gujarati'].map(f => { const [fam, b] = f.split(':'); return document.fonts.load(`${b ? '700 ' : ''}12px "${fam}"`, 'aअઅ'); })); }catch(e){}
+    let wb;
+    if(/\.(csv|tsv)$/i.test(d.file.name)) wb = XLSX.read(await d.file.text(), { type: 'string', cellDates: true, FS: /\.tsv$/i.test(d.file.name) ? '\t' : undefined });
+    else wb = XLSX.read(new Uint8Array(await d.file.arrayBuffer()), { type: 'array', cellDates: true, cellStyles: true, cellNF: true });
+    const many = wb.SheetNames.length > 1;
+    let count = 0;
+    for(const name of wb.SheetNames){
+      const ws = wb.Sheets[name];
+      const st = (wb.Workbook && wb.Workbook.Sheets || []).find(x => x.name === name);
+      if(st && st.Hidden) continue;
+      for(const pg of layoutSheet(ws, many ? name : '')){
+        onPage(await drawSheetPage(pg));
+        count++;
+        await sleep(0);
+      }
+    }
+    if(!count) throw new Error('This spreadsheet is empty.');
+  }
+
+  function cellText(c){
+    if(!c) return '';
+    if(c.w != null) return String(c.w);
+    if(c.v == null) return '';
+    if(c.v instanceof Date) return c.v.toLocaleDateString(LOCALE);
+    return String(c.v);
+  }
+  function cellFill(c){
+    const s = c && c.s;
+    if(!s || s.patternType !== 'solid' || !s.fgColor || !s.fgColor.rgb) return null;
+    const rgb = String(s.fgColor.rgb).slice(-6);
+    return /^[0-9a-f]{6}$/i.test(rgb) && rgb.toUpperCase() !== 'FFFFFF' ? '#' + rgb : null;
+  }
+
+  function layoutSheet(ws, title){
+    if(!ws || !ws['!ref']) return [];
+    const U = XLSX.utils;
+    let r0 = Infinity, c0 = Infinity, r1 = -1, c1 = -1;
+    for(const key in ws){
+      if(key[0] === '!') continue;
+      const c = ws[key];
+      if(cellText(c) === '' && !cellFill(c)) continue;
+      const a = U.decode_cell(key);
+      r0 = Math.min(r0, a.r); c0 = Math.min(c0, a.c); r1 = Math.max(r1, a.r); c1 = Math.max(c1, a.c);
+    }
+    if(r1 < 0) return [];
+    const truncated = r1 - r0 + 1 > MAX_ROWS;
+    if(truncated) r1 = r0 + MAX_ROWS - 1;
+    const at = (r, c) => ws[U.encode_cell({ r, c })];
+
+    // merged cells
+    const merges = new Map(), covered = new Set();
+    (ws['!merges'] || []).forEach(m => {
+      if(m.s.r > r1 || m.s.c > c1) return;
+      merges.set(m.s.r + ':' + m.s.c, m);
+      for(let r = m.s.r; r <= m.e.r; r++) for(let c = m.s.c; c <= m.e.c; c++) if(r !== m.s.r || c !== m.s.c) covered.add(r + ':' + c);
+    });
+
+    // column widths in points
+    const meas = document.createElement('canvas').getContext('2d');
+    meas.font = `11px ${SHEET_FONT}`;
+    const colsSpec = ws['!cols'] || [], rowsSpec = ws['!rows'] || [];
+    const colW = [];
+    for(let c = c0; c <= c1; c++){
+      const spec = colsSpec[c];
+      if(spec && spec.hidden){ colW.push(0); continue; }
+      let w = spec ? (spec.wpx ? spec.wpx * 0.75 : spec.wch ? (spec.wch * 7 + 5) * 0.75 : spec.width ? (spec.width * 7 + 5) * 0.75 : 0) : 0;
+      if(!w){
+        let max = 0;
+        const step = Math.max(1, Math.floor((r1 - r0 + 1) / 1500));
+        for(let r = r0; r <= r1; r += step){
+          if(covered.has(r + ':' + c) || merges.has(r + ':' + c)) continue;
+          const t = cellText(at(r, c));
+          if(t) max = Math.max(max, meas.measureText(t).width);
+        }
+        w = Math.max(30, Math.min(260, max + 10));
+      }
+      colW.push(w);
+    }
+    const rowH = (r) => { const s = rowsSpec[r]; if(s && s.hidden) return 0; return s && (s.hpt || s.hpx) ? (s.hpt || s.hpx * 0.75) : 15; };
+
+    // a header row to repeat on every page: an early row of text labels
+    let head = -1;
+    for(let r = r0; r <= Math.min(r1 - 1, r0 + 4); r++){
+      let filled = 0, text = 0;
+      for(let c = c0; c <= c1; c++){ const cell = at(r, c); const t = cellText(cell); if(t){ filled++; if(cell.t === 's' || cell.t === 'str') text++; } }
+      if(filled >= Math.max(2, Math.ceil((c1 - c0 + 1) * 0.5)) && text === filled){ head = r; break; }
+    }
+
+    // page size and scale
+    const paper = getRadio('ofPaper', DEFAULT_PAPER);
+    const totalW = colW.reduce((a, b) => a + b, 0);
+    const M = 30;
+    let orient = getRadio('ofOrient', 'auto');
+    if(orient === 'auto') orient = totalW > pageDims(paper, 'portrait')[0] - 2 * M + 4 ? 'landscape' : 'portrait';
+    const [pw, ph] = pageDims(paper, orient);
+    const s = Math.min(1, (pw - 2 * M) / totalW);
+    const titleH = title ? 20 : 0;
+
+    const pages = [];
+    let rows = [], y = M + titleH, first = true;
+    const headH = head >= 0 ? rowH(head) * s : 0;
+    const push = () => { pages.push({ rows, first, title, pw, ph, s, M, titleH }); rows = []; first = false; y = M + (head >= 0 ? headH : 0); };
+    for(let r = r0; r <= r1; r++){
+      const h = rowH(r) * s;
+      if(!h) continue;
+      if(y + h > ph - M && rows.length){
+        push();
+        if(head >= 0 && r > head) rows.push({ r: head, repeat: true });
+      }
+      rows.push({ r });
+      y += h;
+    }
+    if(rows.length) pages.push({ rows, first, title, pw, ph, s, M, titleH });
+    const ctx = { ws, at, c0, c1, colW, rowH, merges, covered, head, truncated, grid: $('ofGrid').checked };
+    pages.forEach((p, i) => { p.ctx = ctx; p.last = i === pages.length - 1; });
+    return pages;
+  }
+
+  async function drawSheetPage(pg){
+    const { ws, at, c0, c1, colW, rowH, merges, covered, head, truncated, grid } = pg.ctx;
+    const { pw, ph, s, M } = pg;
+    const k = 200 / 72;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(pw * k); canvas.height = Math.round(ph * k);
+    const g = canvas.getContext('2d');
+    g.scale(k, k);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph);
+    const texts = [];
+    let top = M;
+    if(pg.first && pg.title){
+      g.fillStyle = '#555'; g.font = `600 10px ${SHEET_FONT}`; g.textBaseline = 'alphabetic';
+      g.fillText(pg.title, M, M + 10);
+      texts.push({ s: pg.title, x: M, y: M + 10, size: 10, w: g.measureText(pg.title).width });
+      top += pg.titleH;
+    }
+    // x position of each column
+    const xs = [M];
+    colW.forEach(w => xs.push(xs[xs.length - 1] + w * s));
+    const colIdx = (c) => c - c0;
+    const fs = 11 * s;
+    // row y positions on this page
+    const ys = new Map();
+    let y = top;
+    pg.rows.forEach(row => { ys.set(row.repeat ? 'h' : row.r, y); y += rowH(row.r) * s; });
+    const bottom = y;
+    const yOf = (row) => ys.get(row.repeat ? 'h' : row.r);
+    const pageRows = new Set(pg.rows.filter(x => !x.repeat).map(x => x.r));
+
+    g.lineWidth = 0.5;
+    for(const row of pg.rows){
+      const r = row.r, ry = yOf(row), rh = rowH(r) * s;
+      const isHead = r === head;
+      for(let c = c0; c <= c1; c++){
+        const key = r + ':' + c;
+        if(!colW[colIdx(c)] || covered.has(key)) continue;
+        const cell = at(r, c);
+        let w = colW[colIdx(c)] * s, h = rh;
+        const m = merges.get(key);
+        if(m){
+          w = xs[Math.min(colIdx(m.e.c), colW.length - 1) + 1] - xs[colIdx(c)];
+          h = 0; for(let rr = r; rr <= m.e.r; rr++) if(row.repeat ? rr === r : (rr === r || pageRows.has(rr))) h += rowH(rr) * s;
+        }
+        const x = xs[colIdx(c)];
+        const fill = cellFill(cell) || (isHead ? '#F1EFF8' : null);
+        if(fill){ g.fillStyle = fill; g.fillRect(x, ry, w, h); }
+        if(grid){ g.strokeStyle = '#C9C9D2'; g.strokeRect(x, ry, w, h); }
+        const t = cellText(cell);
+        if(!t) continue;
+        const num = cell && (cell.t === 'n' || cell.t === 'd');
+        const align = m ? 'center' : num ? 'right' : cell && cell.t === 'b' ? 'center' : 'left';
+        g.font = `${isHead ? '700 ' : ''}${fs}px ${SHEET_FONT}`;
+        const tw = g.measureText(t).width;
+        // left-aligned text may run into empty cells on its right, as in Excel
+        let clipW = w;
+        if(align === 'left' && tw > w - 4 && !m){
+          for(let cc = c + 1; cc <= c1 && clipW < tw + 6; cc++){
+            if(cellText(at(r, cc)) || covered.has(r + ':' + cc) || merges.has(r + ':' + cc)) break;
+            clipW += colW[colIdx(cc)] * s;
+          }
+        }
+        const pad = 3 * s;
+        const tx = align === 'right' ? x + w - pad - tw : align === 'center' ? x + (w - tw) / 2 : x + pad;
+        const ty = ry + h / 2 + fs * 0.35;
+        g.save();
+        g.beginPath(); g.rect(x, ry, clipW, h); g.clip();
+        g.fillStyle = '#111';
+        g.fillText(t, tx, ty);
+        g.restore();
+        texts.push({ s: t, x: Math.max(x, tx), y: ty, size: fs, w: Math.min(tw, clipW) });
+      }
+    }
+    if(pg.last && truncated){
+      g.fillStyle = '#b3261e'; g.font = `10px ${SHEET_FONT}`;
+      g.fillText(`Only the first ${MAX_ROWS.toLocaleString(LOCALE)} rows are included.`, M, Math.min(ph - 12, bottom + 16));
+    }
+    const blob = await canvasBlob(canvas, 'image/jpeg', 0.92);
+    canvas.width = canvas.height = 0;
+    return { w: pw, h: ph, blob, texts, links: [] };
+  }
+
+  /* ---- the list of files and pages ---- */
+  function addFiles(files){
+    files = [...files];
+    const usable = files.filter(f => kindOf(f.name));
+    if(!usable.length){ status('Choose a Word (.docx), Excel (.xlsx, .xls, .csv) or PowerPoint (.pptx) file.', true); return; }
+    if(usable.length < files.length) status('Some files were skipped. Only Word, Excel and PowerPoint files work here.', true); else status('');
+    if(!docs.length) $('ofName').value = usable[0].name.replace(/\.[^.]+$/, '');
+    usable.forEach(file => {
+      const d = { id: ++uid, file, kind: kindOf(file.name), pages: [], error: '' };
+      d.head = document.createElement('div');
+      d.head.className = 'of-file';
+      d.head.innerHTML = '<span class="of-name"></span><small></small><button type="button" class="icon-btn of-x" aria-label="Remove this file">×</button>';
+      d.head.querySelector('.of-name').textContent = file.name;
+      d.head.querySelector('.of-x').addEventListener('click', () => removeDoc(d));
+      list.appendChild(d.head);
+      d.anchor = d.head;
+      docs.push(d);
+      if(d.kind === 'old-word' || d.kind === 'old-slides'){
+        d.error = `This is the old ${d.kind === 'old-word' ? '.doc' : '.ppt'} format, which can't be opened here. Open it in ${d.kind === 'old-word' ? 'Word or Google Docs' : 'PowerPoint or Google Slides'}, save it as ${d.kind === 'old-word' ? '.docx' : '.pptx'}, then add it again.`;
+        showHead(d);
+      } else enqueue(d);
+    });
+    sync();
+  }
+  function showHead(d){
+    const small = d.head.querySelector('small');
+    d.head.classList.toggle('error', !!d.error);
+    small.textContent = d.error ? d.error : d.busy ? `${KIND_LABEL[d.kind]} · making page ${d.pages.length + 1}…` : `${KIND_LABEL[d.kind]} · ${d.pages.length} page${d.pages.length === 1 ? '' : 's'}`;
+  }
+  function addThumb(d, p){
+    const el = document.createElement('div');
+    el.className = 'of-page';
+    p.url = URL.createObjectURL(p.blob);
+    el.innerHTML = `<img alt="" loading="lazy" decoding="async"><span>${d.pages.length}</span>`;
+    el.querySelector('img').src = p.url;
+    el.querySelector('img').style.aspectRatio = `${p.w} / ${p.h}`;
+    d.anchor.after(el);
+    d.anchor = el;
+    p.el = el;
+  }
+  function clearPages(d){
+    d.pages.forEach(p => { if(p.url) URL.revokeObjectURL(p.url); if(p.el) p.el.remove(); });
+    d.pages = [];
+    d.anchor = d.head;
+  }
+  function enqueue(d){
+    d.busy = true; working++;
+    showHead(d); sync();
+    queue = queue.then(async () => {
+      if(!docs.includes(d)){ return; }
+      clearPages(d);
+      d.error = '';
+      const stage = d.kind === 'sheet' ? null : makeStage();
+      const onPage = (p) => { if(!docs.includes(d)) return; d.pages.push(p); addThumb(d, p); showHead(d); sync(); };
+      try{
+        if(d.kind === 'word') await renderWord(d, stage, onPage);
+        else if(d.kind === 'slides') await renderSlides(d, stage, onPage);
+        else await renderSheet(d, onPage);
+      }catch(err){
+        console.error(err);
+        clearPages(d);
+        d.error = /load a required component/i.test(err && err.message || '') ? err.message
+          : `Couldn't read this file. It may be damaged or password-protected.`;
+      }finally{
+        if(stage) stage.remove();
+        d.busy = false; working--;
+        showHead(d); sync();
+      }
+    });
+    return queue;
+  }
+  function removeDoc(d){
+    const i = docs.indexOf(d);
+    if(i < 0) return;
+    docs.splice(i, 1);
+    clearPages(d);
+    d.head.remove();
+    sync();
+  }
+  function ready(){ return docs.filter(d => !d.error && d.pages.length); }
+  function sync(){
+    const n = docs.length;
+    $('ofEmpty').hidden = !!n; $('ofWork').hidden = !n;
+    const pages = ready().reduce((a, d) => a + d.pages.length, 0);
+    $('ofLabel').textContent = n ? `${n} file${n === 1 ? '' : 's'} · ${pages} page${pages === 1 ? '' : 's'}${working ? ' · working…' : ''}` : '';
+    $('ofDownload').disabled = $('ofToMerge').disabled = !pages || working > 0;
+    $('ofSheetOpts').hidden = !docs.some(d => d.kind === 'sheet');
+    $('ofSplitRow').hidden = ready().length < 2;
+    $('ofExt').textContent = ready().length > 1 && getRadio('ofSplit', 'one') === 'each' ? '.zip' : '.pdf';
+  }
+
+  async function buildPdf(ds, title){
+    const doc = await PDFDocument.create();
+    for(const d of ds){
+      for(const p of d.pages){
+        const img = await doc.embedJpg(new Uint8Array(await p.blob.arrayBuffer()));
+        const page = doc.addPage([p.w, p.h]);
+        page.drawImage(img, { x: 0, y: 0, width: p.w, height: p.h });
+        p.links.forEach(l => addLinkAnnot(doc, page, l, p.h));
+        if(p.texts.length) await addTextLayer(doc, page, p.texts, p.h);
+      }
+    }
+    doc.setTitle(title); doc.setCreator('The Page Binder');
+    return new File([await doc.save()], sanitizeFilename(title) + '.pdf', { type: 'application/pdf' });
+  }
+  async function outputs(){
+    const ds = ready();
+    const base = $('ofName').value.trim() || ds[0].file.name.replace(/\.[^.]+$/, '') || 'document';
+    if(ds.length > 1 && getRadio('ofSplit', 'one') === 'each'){
+      const files = [];
+      for(const d of ds) files.push(await buildPdf([d], d.file.name.replace(/\.[^.]+$/, '')));
+      return { base, files, each: true };
+    }
+    return { base, files: [await buildPdf(ds, base)], each: false };
+  }
+
+  /* ---- controls ---- */
+  fileButton('ofChoose', 'ofFile', addFiles);
+  $('ofAdd').addEventListener('click', () => $('ofFile').click());
+  $('ofClear').addEventListener('click', () => { [...docs].forEach(removeDoc); status(''); $('ofShare').hidden = true; });
+  [$('ofEmpty'), $('ofPages')].forEach(dz => {
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('drag')));
+    dz.addEventListener('drop', (e) => { e.preventDefault(); if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  });
+  onRadios(['ofOrient', 'ofPaper'], () => docs.filter(d => d.kind === 'sheet').forEach(enqueue));
+  $('ofGrid').addEventListener('change', () => docs.filter(d => d.kind === 'sheet').forEach(enqueue));
+  onRadios(['ofSplit'], sync);
+
+  $('ofDownload').addEventListener('click', async () => {
+    const btn = $('ofDownload'); btn.disabled = true;
+    try{
+      status('Making your PDF…');
+      const out = await outputs();
+      let file = out.files[0];
+      if(out.each){
+        const zip = new JSZip();
+        const used = new Set();
+        out.files.forEach((f, i) => { let n = f.name; if(used.has(n.toLowerCase())) n = n.replace(/\.pdf$/i, `-${i + 1}.pdf`); used.add(n.toLowerCase()); zip.file(n, f); });
+        file = new File([await zip.generateAsync({ type: 'blob' })], sanitizeFilename(out.base) + '.zip', { type: 'application/zip' });
+      }
+      downloadBlob(file, file.name);
+      status(out.each ? `Downloaded ${out.files.length} PDFs in ${file.name} (${formatSize(file.size)}).` : `Downloaded ${file.name} (${formatSize(file.size)}).`);
+      offerShare($('ofShare'), out.files, out.base);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the PDF. Try again.', true); }
+    finally{ sync(); }
+  });
+  $('ofShare').addEventListener('click', () => shareFrom($('ofShare'), status));
+  $('ofToMerge').addEventListener('click', async () => {
+    const btn = $('ofToMerge'); btn.disabled = true;
+    try{
+      status('Sending the pages to Merge…');
+      const files = [];
+      for(const d of ready()) files.push(await buildPdf([d], d.file.name.replace(/\.[^.]+$/, '')));
+      status('');
+      goToTab('bind');
+      await addFilesAtIndex(files, null);
+    }catch(err){ console.error(err); status('Couldn\'t send the pages to Merge.', true); }
+    finally{ sync(); }
+  });
+
+  // for Merge: turn files into PDFs without showing them here
+  function toPdf(files, onPage){
+    const map = new Map(), failed = [];
+    const job = queue.then(async () => {
+      for(const file of files){
+        const d = { file, kind: kindOf(file.name), pages: [] };
+        const stage = d.kind === 'sheet' ? null : makeStage();
+        const add = (p) => { d.pages.push(p); if(onPage) onPage(file.name, d.pages.length); };
+        try{
+          if(d.kind === 'word') await renderWord(d, stage, add);
+          else if(d.kind === 'slides') await renderSlides(d, stage, add);
+          else await renderSheet(d, add);
+          map.set(file, await buildPdf([d], file.name.replace(/\.[^.]+$/, '')));
+        }catch(err){ console.error(err); failed.push(file.name); }
+        finally{ if(stage) stage.remove(); }
+      }
+    });
+    queue = job.catch(() => {});
+    return job.then(() => ({ map, failed }));
+  }
+
+  setRadio('ofPaper', DEFAULT_PAPER);
+  sync();
+  return { addFiles, docs, kindOf, toPdf, idle: () => queue };
+})();
+
+/* =========================================================
    SIGN AND FILL: type into a PDF's form, or place a signature,
    initials, text, a date or a tick anywhere on its pages.
 ========================================================= */
@@ -10005,7 +10729,7 @@ const STATS = (() => {
       return list.length && list.every(x => x.type === 'image') ? 'images-pdf' : 'merge';
     }
     if(t === 'split'){ const f = getSplitFormat(); return f === 'jpg' ? 'pdf-jpg' : f === 'png' ? 'pdf-png' : 'split'; }
-    if(t === 'convert') return convertMode === 'scan' ? 'scan' : 'text-pdf';
+    if(t === 'convert') return convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : 'text-pdf';
     if(t === 'sign') return 'sign';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
