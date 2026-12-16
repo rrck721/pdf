@@ -31,6 +31,7 @@ Live: https://pdf.hk721.com/
 - Sign and fill: type into PDF forms (text, tick boxes, choices, dropdowns) and lock them; add a signature (draw, type or photo), initials, text, dates, ticks and crosses anywhere; signatures saved in the browser for next time; Hindi and Gujarati text supported
 - Scan to PDF: photograph paper with a phone; corners found automatically (or dragged), pages straightened, shadows lifted; clean colour, black and white, grey or original; A4, Letter or photo size; send to Merge for OCR, compression or a password
 - Word, Excel and PowerPoint to PDF (.docx, .xlsx, .xls, .csv, .pptx), made on the device: Word pages keep their size, headers and footers; spreadsheets fit the page width with the header row repeated; slides keep their size; English text stays searchable; Office files dropped into Merge are converted automatically
+- PDF to Word (.docx) and PDF to Excel (.xlsx): paragraphs, headings, bold and italic, pictures and tables rebuilt from the PDF text; table borders used to find columns; numbers and amounts become real numbers in Excel; scanned pages and pages with jumbled text read by OCR (English, Hindi, Gujarati)
 - Text to PDF: title, page size, font, size, spacing, margins, page numbers; Gujarati and Hindi supported
 
 ## Create

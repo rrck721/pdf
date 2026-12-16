@@ -947,8 +947,19 @@
   .quick-card span:not(.qc-ico){ font-size:12.5px; line-height:1.45; color:var(--muted); }
   .qc-ico{ width:38px; height:38px; display:grid; place-items:center; margin-bottom:4px; border-radius:11px; background:var(--accent-soft); color:var(--accent); }
   .qc-ico svg{ width:22px; height:22px; }
-  .quick-grid{ grid-template-columns:repeat(6, minmax(0,1fr)); }
-  @media (max-width: 1400px){ .quick-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  .quick-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .p2-view{ height:calc(100vh - 260px); min-height:420px; overflow:auto; overscroll-behavior:contain; display:flex; flex-direction:column; align-items:center; gap:18px; padding:14px 8px 24px; border-radius:var(--r-md); background:var(--surface-2); }
+  .p2-sheet{ flex:none; position:relative; width:var(--pw); min-height:var(--ph); padding:var(--pad); background:#fff; color:#111; border-radius:3px; box-shadow:var(--paper-shadow); font-family:Calibri, Carlito, Arial, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif; overflow:hidden; }
+  .p2-sheet p{ margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.18; tab-size:6; }
+  .p2-sheet img{ display:block; max-width:100%; height:auto; }
+  .p2-sheet .p2-pn{ position:absolute; right:10px; bottom:6px; font-size:11px; color:#999; }
+  .p2-grid{ flex:none; max-width:100%; overflow:auto; background:#fff; color:#111; border-radius:3px; box-shadow:var(--paper-shadow); }
+  .p2-grid h4{ margin:0; padding:8px 10px; font-size:12.5px; font-weight:600; background:#f3f1fa; border-bottom:1px solid #ddd; position:sticky; left:0; }
+  .p2-grid table{ border-collapse:collapse; font:12.5px/1.3 Calibri, Carlito, Arial, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif; }
+  .p2-grid td, .p2-grid th{ border:1px solid #dcdce4; padding:3px 7px; white-space:nowrap; max-width:320px; overflow:hidden; text-overflow:ellipsis; }
+  .p2-grid th{ background:#f6f6f9; color:#777; font-weight:500; font-size:11px; }
+  .p2-grid td.p2n{ text-align:right; }
+  .p2-more{ font-size:12px; color:var(--muted); }
   .of-drop.drag{ border-color:var(--accent); background:var(--accent-soft); }
   .of-pages{ height:calc(100vh - 260px); min-height:420px; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); align-content:start; gap:18px 16px; padding:6px 4px 24px; }
   .of-file{ grid-column:1 / -1; display:flex; align-items:center; gap:10px; padding:6px 2px 0; font-size:13.5px; font-weight:600; }
@@ -1083,7 +1094,8 @@
   .entry-tools .icon-btn{ width:30px; height:30px; }
   .side-actions .tool-group.center{ gap:6px; }
 
-  @media (max-width: 1100px){ .studio{ grid-template-columns:minmax(0,1fr) 340px; } .quick-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width: 1100px){ .studio{ grid-template-columns:minmax(0,1fr) 340px; } }
+  @media (max-width: 860px){ .quick-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 640px){ .quick-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 980px){ .studio{ grid-template-columns:1fr; } }
   @media (max-width: 720px){
@@ -1526,6 +1538,14 @@
         <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5l1.2 5 1.8-3.6 1.8 3.6 1.2-5"/></svg></span>
         <b>Word, Excel, PowerPoint → PDF</b><span>Turn documents, spreadsheets and slides into PDF, right on this device.</span>
       </button>
+      <button type="button" class="glass quick-card" data-go="pdf-word">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h3"/><path d="M13 3v5h5l-5-5zM18 8v4"/><path d="m13 15 1.2 6 1.8-3.8 1.8 3.8 1.2-6"/></svg></span>
+        <b>PDF → Word</b><span>Get the text of a PDF back as a Word file you can edit. Scans are read with OCR.</span>
+      </button>
+      <button type="button" class="glass quick-card" data-go="pdf-excel">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h3"/><path d="M13 3v5h5l-5-5zM18 8v4"/><rect x="13" y="14" width="8" height="7" rx="1"/><path d="M13 17.5h8M17 14v7"/></svg></span>
+        <b>PDF → Excel</b><span>Turn tables in a PDF, like price lists and statements, into a spreadsheet.</span>
+      </button>
       <button type="button" class="glass quick-card" data-go="images-pdf">
         <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="11" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="m3.5 14 4-3.5 3 2.5 2-1.5 3.5 3"/><path d="M14 20h6M17 17l3 3-3 3"/></svg></span>
         <b>Images → PDF</b><span>Turn photos into one PDF. Opens Merge, where page size, layout and watermark are set.</span>
@@ -1679,6 +1699,77 @@
             <button type="button" class="btn" id="ofToMerge" disabled>Open in Merge</button>
             <div class="studio-status" id="ofStatus" role="status" aria-live="polite"></div>
             <p class="field-note">Each page is saved as a picture, so it looks the same on every phone and computer. English text stays searchable. Fonts this device doesn't have are swapped for close matches.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <div id="convPdf2" hidden>
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace sc-work">
+            <input type="file" id="p2File" accept="application/pdf,.pdf">
+            <div class="sc-empty of-drop" id="p2Empty">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
+              <div class="dz-main">Drop a PDF here</div>
+              <div class="dz-sub">Its text comes back as a Word or Excel file you can edit. Made on this device; the PDF is never uploaded.</div>
+              <div class="tool-group center">
+                <button type="button" class="btn primary" id="p2Choose">Choose a PDF</button>
+              </div>
+            </div>
+            <div id="p2Work" hidden>
+              <div class="row-between sc-bar">
+                <span class="field-note" id="p2Label"></span>
+                <div class="tool-group">
+                  <button type="button" class="btn sm" id="p2Other">Choose another PDF</button>
+                </div>
+              </div>
+              <div class="p2-view" id="p2View"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section">
+            <span class="side-title">Make</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="File to make">
+              <label><input type="radio" name="p2Out" value="word" checked><span>Word (.docx)</span></label>
+              <label><input type="radio" name="p2Out" value="excel"><span>Excel (.xlsx)</span></label>
+            </div>
+            <label class="side-title" for="p2Pages" style="margin-top:8px">Pages</label>
+            <input type="text" class="text-input" id="p2Pages" placeholder="All pages, or e.g. 1-3, 6" spellcheck="false">
+            <label class="check-label sub" id="p2PicsRow">
+              <span>Pictures<small>Photos and logos from the PDF go in too.</small></span>
+              <input type="checkbox" id="p2Pics" checked>
+            </label>
+            <div id="p2SheetsRow" hidden>
+              <div class="seg seg-full" role="radiogroup" aria-label="Sheets">
+                <label><input type="radio" name="p2Sheets" value="one" checked><span>One sheet</span></label>
+                <label><input type="radio" name="p2Sheets" value="each"><span>A sheet per page</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="side-section">
+            <span class="side-title">Reading the text</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="When to use OCR">
+              <label><input type="radio" name="p2Ocr" value="auto" checked><span>Auto</span></label>
+              <label><input type="radio" name="p2Ocr" value="always"><span>OCR every page</span></label>
+              <label><input type="radio" name="p2Ocr" value="never"><span>No OCR</span></label>
+            </div>
+            <div class="seg seg-full" role="radiogroup" aria-label="Languages for OCR">
+              <label><input type="radio" name="p2Lang" value="eng" checked><span>English</span></label>
+              <label><input type="radio" name="p2Lang" value="eng+hin"><span>+ Hindi</span></label>
+              <label><input type="radio" name="p2Lang" value="eng+guj"><span>+ Gujarati</span></label>
+            </div>
+            <p class="field-note" id="p2Note">OCR reads the picture of a page. Auto uses it for scanned pages and pages whose text comes out jumbled. The first time, it downloads the language (a few MB).</p>
+          </div>
+          <div class="side-section">
+            <label class="side-title" for="p2Name">Save as</label>
+            <div class="input-suffix"><input type="text" id="p2Name" placeholder="document" spellcheck="false"><span class="ext-label" id="p2Ext">.docx</span></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="p2Download" disabled>Download</button>
+            <button type="button" class="btn" id="p2Share" hidden>Share…</button>
+            <div class="studio-status" id="p2Status" role="status" aria-live="polite"></div>
+            <p class="field-note">Pages with many columns, boxes or text on top of pictures may need some tidying after.</p>
           </div>
         </aside>
       </div>
@@ -2354,7 +2445,7 @@
         <div><b>Merge</b><span>Join PDFs and photos into one file. Set page size, pages per sheet, watermark, page numbers, cover, password and compression on the right.</span></div>
         <div><b>Split</b><span>Take pages out of a PDF, by range or every few pages, as PDF, JPG or PNG.</span></div>
         <div><b>Sign</b><span>Fill in PDF forms and add your signature, initials, text, dates and ticks.</span></div>
-        <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
+        <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
       </div>
@@ -7169,10 +7260,12 @@ document.querySelectorAll('.quick-card').forEach(card => card.addEventListener('
     splitFormatOptions.dispatchEvent(new Event('change', { bubbles: true }));
     if(!splitSource) fileInputSplit.click();
   } else {
-    convertMode = go === 'scan' || go === 'office' ? go : 'text';
+    convertMode = go === 'scan' || go === 'office' ? go : go === 'pdf-word' || go === 'pdf-excel' ? 'pdf2' : 'text';
     document.querySelectorAll('.quick-card').forEach(c => c.classList.toggle('active', c.dataset.go === go));
     document.getElementById('convScan').hidden = convertMode !== 'scan';
     document.getElementById('convOffice').hidden = convertMode !== 'office';
+    document.getElementById('convPdf2').hidden = convertMode !== 'pdf2';
+    if(convertMode === 'pdf2') PDF2.setOut(go === 'pdf-excel' ? 'excel' : 'word');
     document.getElementById('convText').hidden = convertMode !== 'text';
     if(convertMode === 'text'){ document.getElementById('tpBody').focus(); TP.render(); }
     else if(convertMode === 'scan') SCAN.show();
@@ -10231,6 +10324,758 @@ const OFFICE = (() => {
 })();
 
 /* =========================================================
+   PDF → WORD / EXCEL: the text of a PDF (read directly, or by OCR
+   for scans) is rebuilt as an editable .docx or .xlsx, on this device
+========================================================= */
+const PDF2 = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('p2Status'));
+  const view = $('p2View');
+  const INDIC = /[ऀ-ॿ઀-૿]/;
+  let file = null, pdf = null, info = [];     // info[i] = { w, h, items, imgs, scanned, broken }
+  let ocrCache = new Map(), cropCache = new Map(), urls = [];
+  let token = 0, timer = null, model = null, running = null, langTouched = false;
+  let worker = null, workerLang = '';
+
+  /* ---- fonts named in the PDF, made into names Word knows ---- */
+  const KNOWN = { TimesNewRoman: 'Times New Roman', Times: 'Times New Roman', Arial: 'Arial', Helvetica: 'Arial', CourierNew: 'Courier New', Courier: 'Courier New', Calibri: 'Calibri', Cambria: 'Cambria', Georgia: 'Georgia', Verdana: 'Verdana', Tahoma: 'Tahoma', Symbol: 'Symbol' };
+  function familyOf(name, style){
+    let n = (name || '').replace(/^[A-Z]{6}\+/, '');
+    n = n.replace(/[-,_ ]?(Bold|Italic|Regular|Oblique|Medium|Light|Semi\w*|Black|Heavy|Book|Roman|Condensed|Narrow|Thin|Extra\w*|Demi\w*|Ultra\w*)+(MT|PS)?$/i, '');
+    n = n.replace(/[-,].*$/, '').replace(/(PSMT|MT|PS)$/, '');
+    if(KNOWN[n]) return KNOWN[n];
+    if(!n || /^(F|T|TT|C|Font)\d*$/i.test(n) || n.length < 3){
+      const fam = style && style.fontFamily || '';
+      return /monospace/.test(fam) ? 'Courier New' : /serif/.test(fam) && !/sans/.test(fam) ? 'Times New Roman' : 'Calibri';
+    }
+    return n.replace(/([a-z])([A-Z])/g, '$1 $2');
+  }
+
+  /* ---- reading one page: text pieces and where the pictures are ---- */
+  async function readPage(i){
+    const page = await pdf.getPage(i + 1);
+    const vp = page.getViewport({ scale: 1 });
+    const ops = await page.getOperatorList();
+    const tc = await page.getTextContent();
+    const mul = pdfjsLib.Util.transform;
+    const items = [];
+    let chars = 0, bad = 0;
+    for(const it of tc.items){
+      const str = (it.str || '').replace(/\u0000/g, '');
+      if(!str.trim()) continue;
+      const tr = mul(vp.transform, it.transform);
+      const size = Math.hypot(tr[2], tr[3]);
+      if(size < 2) continue;
+      const vertical = Math.abs(tr[1]) > Math.abs(tr[0]) + 0.01;
+      let f = null;
+      try{ f = page.commonObjs.get(it.fontName); }catch(e){}
+      const name = f && f.name || '';
+      chars += str.replace(/\s/g, '').length;
+      bad += ((it.str || '').match(/[\u0000�㐀-鿿-]/g) || []).length + (INDIC.test(str) ? (str.match(/\?/g) || []).length : 0);
+      if(vertical) continue;
+      items.push({
+        s: str, x: tr[4], y: tr[5], size, w: it.width || str.length * size * 0.5,
+        bold: !!(f && (f.bold || f.black)) || /bold|black|heavy|semibold|demi/i.test(name),
+        italic: !!(f && f.italic) || /italic|oblique/i.test(name),
+        font: familyOf(name, tc.styles[it.fontName])
+      });
+    }
+    // pictures: follow the drawing state to see where each image lands
+    const OPS = pdfjsLib.OPS;
+    const boxes = [], rules = [];
+    const seg = (p, q) => { if(Math.abs(p[0] - q[0]) < 1.5 && Math.abs(p[1] - q[1]) > 6) rules.push({ x: (p[0] + q[0]) / 2, y0: Math.min(p[1], q[1]), y1: Math.max(p[1], q[1]) }); };
+    let ctm = [1, 0, 0, 1, 0, 0];
+    const stack = [];
+    for(let k = 0; k < ops.fnArray.length; k++){
+      const fn = ops.fnArray[k], a = ops.argsArray[k];
+      if(fn === OPS.save) stack.push(ctm);
+      else if(fn === OPS.restore) ctm = stack.pop() || [1, 0, 0, 1, 0, 0];
+      else if(fn === OPS.transform) ctm = mul(ctm, a);
+      else if(fn === OPS.paintFormXObjectBegin){ stack.push(ctm); if(a && a[0]) ctm = mul(ctm, a[0]); }
+      else if(fn === OPS.paintFormXObjectEnd) ctm = stack.pop() || [1, 0, 0, 1, 0, 0];
+      else if(fn === OPS.constructPath && a && rules.length < 4000){
+        // upright lines (table borders) split the text into cells
+        const sub = a[0] || [], co = a[1] || [];
+        const m = mul(vp.transform, ctm);
+        const P = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+        let ci = 0, cx = 0, cy = 0;
+        for(const op of sub){
+          if(op === OPS.moveTo){ cx = co[ci++]; cy = co[ci++]; }
+          else if(op === OPS.lineTo){ const x = co[ci++], y = co[ci++]; seg(P(cx, cy), P(x, y)); cx = x; cy = y; }
+          else if(op === OPS.rectangle){ const x = co[ci++], y = co[ci++], w = co[ci++], h = co[ci++]; seg(P(x, y), P(x, y + h)); seg(P(x + w, y), P(x + w, y + h)); }
+          else if(op === OPS.curveTo) ci += 6;
+          else if(op === OPS.curveTo2 || op === OPS.curveTo3) ci += 4;
+        }
+      }
+      else if(fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintImageXObjectRepeat || fn === OPS.paintJpegXObject){
+        const m = mul(vp.transform, ctm);
+        const xs = [m[4], m[0] + m[4], m[2] + m[4], m[0] + m[2] + m[4]], ys = [m[5], m[1] + m[5], m[3] + m[5], m[1] + m[3] + m[5]];
+        const b = { x: Math.max(0, Math.min(...xs)), y: Math.max(0, Math.min(...ys)), r: Math.min(vp.width, Math.max(...xs)), b: Math.min(vp.height, Math.max(...ys)) };
+        if(b.r - b.x > 18 && b.b - b.y > 18) boxes.push(b);
+      }
+    }
+    // overlapping pieces of one picture become one box
+    const imgs = [];
+    boxes.sort((p, q) => (q.r - q.x) * (q.b - q.y) - (p.r - p.x) * (p.b - p.y)).forEach(b => {
+      const hit = imgs.find(o => Math.min(o.r, b.r) - Math.max(o.x, b.x) > -2 && Math.min(o.b, b.b) - Math.max(o.y, b.y) > -2);
+      if(hit){ hit.x = Math.min(hit.x, b.x); hit.y = Math.min(hit.y, b.y); hit.r = Math.max(hit.r, b.r); hit.b = Math.max(hit.b, b.b); }
+      else imgs.push({ ...b });
+    });
+    const area = vp.width * vp.height;
+    const scanned = chars < 25 && imgs.some(b => (b.r - b.x) * (b.b - b.y) > area * 0.45);
+    const broken = bad > Math.max(3, chars * 0.03);
+    page.cleanup();
+    return { w: vp.width, h: vp.height, items, imgs, rules, scanned, broken, indic: (tc.items.map(t => t.str).join('').match(/[ऀ-ॿ]/g) || []).length, guj: (tc.items.map(t => t.str).join('').match(/[઀-૿]/g) || []).length };
+  }
+
+  /* ---- OCR ---- */
+  async function getWorker(lang){
+    if(worker && workerLang === lang) return worker;
+    if(worker){ try{ await worker.terminate(); }catch(e){} worker = null; }
+    await loadScript(LIBS.tesseract);
+    worker = await Tesseract.createWorker(lang);
+    workerLang = lang;
+    return worker;
+  }
+  async function renderCanvas(i, maxSide){
+    const page = await pdf.getPage(i + 1);
+    const base = page.getViewport({ scale: 1 });
+    const scale = Math.min(3, maxSide / Math.max(base.width, base.height));
+    const vp = page.getViewport({ scale });
+    const c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    page.cleanup();
+    return { c, scale };
+  }
+  async function ocrItems(i, lang){
+    const key = i + '|' + lang;
+    if(ocrCache.has(key)) return ocrCache.get(key);
+    const w = await getWorker(lang);
+    const { c, scale } = await renderCanvas(i, 2600);
+    const { data } = await w.recognize(c);
+    c.width = c.height = 0;
+    const items = [];
+    (data.lines || []).forEach(line => {
+      const lh = (line.bbox.y1 - line.bbox.y0) / scale;
+      const size = Math.max(5, lh);
+      const bl = line.baseline && line.baseline.has_baseline !== false ? (line.baseline.y0 + line.baseline.y1) / 2 / scale : line.bbox.y1 / scale - lh * 0.2;
+      (line.words || []).forEach(wd => {
+        const t = (wd.text || '').trim();
+        if(!t || wd.confidence < 20) return;
+        items.push({ s: t, x: wd.bbox.x0 / scale, y: bl, size, w: (wd.bbox.x1 - wd.bbox.x0) / scale, bold: false, italic: false, font: INDIC.test(t) ? 'Nirmala UI' : 'Calibri' });
+      });
+    });
+    // a huge figure or drawing read as a letter shouldn't become giant text
+    const sizes = items.map(t => t.size).sort((a, b) => a - b);
+    const mid = sizes[Math.floor(sizes.length / 2)] || 11;
+    items.forEach(t => { t.size = Math.min(t.size, mid * 2.6); });
+    ocrCache.set(key, items);
+    return items;
+  }
+
+  /* ---- pictures cut out of the page ---- */
+  async function crops(i){
+    if(cropCache.has(i)) return cropCache.get(i);
+    const d = info[i], out = [];
+    if(d.imgs.length){
+      const { c, scale } = await renderCanvas(i, 2200);
+      for(const b of d.imgs){
+        const sw = Math.max(1, Math.round((b.r - b.x) * scale)), sh = Math.max(1, Math.round((b.b - b.y) * scale));
+        const cc = document.createElement('canvas');
+        cc.width = sw; cc.height = sh;
+        cc.getContext('2d').drawImage(c, Math.round(b.x * scale), Math.round(b.y * scale), sw, sh, 0, 0, sw, sh);
+        const png = sw * sh < 160000;
+        const blob = await canvasBlob(cc, png ? 'image/png' : 'image/jpeg', 0.9);
+        cc.width = cc.height = 0;
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        out.push({ ...b, blob, url, ext: png ? 'png' : 'jpeg', px: [sw, sh] });
+      }
+      c.width = c.height = 0;
+    }
+    cropCache.set(i, out);
+    return out;
+  }
+
+  /* ---- text pieces → lines → cells ---- */
+  function linesOf(items, cellGap, rules){
+    rules = rules || [];
+    const its = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+    const lines = [];
+    for(const it of its){
+      const line = lines.length ? lines[lines.length - 1] : null;
+      if(line && Math.abs(it.y - line.y) < Math.min(line.size, it.size) * 0.45) line.items.push(it);
+      else lines.push({ y: it.y, size: it.size, items: [it] });
+    }
+    lines.forEach(line => {
+      line.items.sort((a, b) => a.x - b.x);
+      line.size = Math.max(...line.items.map(t => t.size));
+      const cells = [];
+      let cur = null;
+      for(const it of line.items){
+        const gap = cur ? it.x - cur.r : Infinity;
+        const wall = cur && rules.some(r => r.x > cur.r - 1.5 && r.x < it.x + 1.5 && r.y0 < it.y - it.size * 0.3 && r.y1 > it.y - it.size * 0.4);
+        if(cur && !wall && gap < Math.max(cellGap * it.size, 4)){
+          const sp = gap > it.size * 0.16 && !/\s$/.test(cur.text) && !/^\s/.test(it.s);
+          cur.runs.push(sp ? { ...it, s: ' ' + it.s } : it);
+          cur.text += (sp ? ' ' : '') + it.s;
+          cur.r = Math.max(cur.r, it.x + it.w);
+        } else {
+          cur = { l: it.x, r: it.x + it.w, text: it.s, runs: [it] };
+          cells.push(cur);
+        }
+      }
+      line.cells = cells;
+      line.l = cells[0].l; line.r = Math.max(...cells.map(c => c.r));
+      line.text = cells.map(c => c.text).join('\t');
+    });
+    return lines;
+  }
+
+  /* ---- Word: lines grouped into paragraphs ---- */
+  function wordModel(pages){
+    const all = pages.flatMap(p => p.lines);
+    const sizes = all.flatMap(l => l.items.map(t => [t.size, t.s.length])).sort((a, b) => a[0] - b[0]);
+    let body = 11, acc = 0;
+    const total = sizes.reduce((a, b) => a + b[1], 0);
+    for(const [sz, n] of sizes){ acc += n; if(acc >= total / 2){ body = sz; break; } }
+    const lefts = all.filter(l => l.size < body * 1.3).map(l => l.l).sort((a, b) => a - b);
+    const marginL = Math.max(28, Math.min(108, lefts.length ? lefts[Math.floor(lefts.length * 0.1)] : 72));
+    const rights = all.map(l => l.r).sort((a, b) => a - b);
+    const w0 = pages.length ? pages[0].w : 595, h0 = pages.length ? pages[0].h : 842;
+    const marginR = Math.max(28, Math.min(108, w0 - (rights.length ? rights[Math.floor(rights.length * 0.9)] : w0 - 72)));
+    const tops = pages.map(p => p.lines.length ? p.lines[0].y - p.lines[0].size : 72);
+    const marginT = Math.max(28, Math.min(90, tops.sort((a, b) => a - b)[Math.floor(tops.length / 2)] || 72));
+
+    const out = [];
+    pages.forEach((p, pi) => {
+      const contentR = p.w - marginR;
+      const blocks = [];
+      // runs of lines split into columns become tables
+      const flow = [];
+      for(let k = 0; k < p.lines.length;){
+        let j = k;
+        while(j < p.lines.length && p.lines[j].cells.length >= 2 && (j === k || (p.lines[j].y - p.lines[j - 1].y < p.lines[j].size * 2.6 && Math.abs(p.lines[j].size - p.lines[j - 1].size) < p.lines[j].size * 0.3))) j++;
+        if(j - k >= 2){
+          const g = tableGrid(p.lines.slice(k, j), p.w);
+          if(g.cols.length >= 2){
+            blocks.push({ type: 'table', top: p.lines[k].y - p.lines[k].size, grid: g, size: p.lines[k].size, gapBefore: k ? p.lines[k].y - p.lines[k - 1].y - p.lines[k - 1].size * 1.2 : 0 });
+            flow.push(null);
+            k = j;
+            continue;
+          }
+        }
+        flow.push(mergeCells(p.lines[k], 2.2));
+        k++;
+      }
+      let para = null, prev = null;
+      for(const line of flow){
+        if(!line){ para = null; prev = null; continue; }
+        const gap = prev ? line.y - prev.y : 0;
+        const bullet = /^([•●▪■◆○➢✓*]|[-–]\s|\(?\d{1,3}[.)]\s|\(?[a-z][.)]\s)/i.test(line.text);
+        const center = Math.abs((line.l + line.r) / 2 - p.w / 2) < p.w * 0.03 && line.l > marginL + body * 2;
+        const newPara = !para || line.cells.length > 1 || prev.cells.length > 1 || bullet ||
+          gap > Math.max(line.size, prev.size) * 1.7 || Math.abs(line.size - prev.size) > prev.size * 0.15 ||
+          prev.r < contentR - Math.max(4 * body, (contentR - marginL) * 0.2) ||
+          Math.abs(line.l - prev.l) > body * 1.5 && !(para.lines.length === 1 && line.l < prev.l) || center !== para.center;
+        if(newPara){
+          para = { type: 'p', lines: [line], center, top: line.y - line.size, gapBefore: prev ? gap - prev.size * 1.2 : 0, size: line.size };
+          blocks.push(para);
+        } else para.lines.push(line);
+        if(para.lines.length === 2) para.lineGap = gap;
+        prev = line;
+      }
+      blocks.forEach(b => {
+        if(b.type !== 'p') return;
+        const first = b.lines[0];
+        b.indent = Math.max(0, Math.min(...b.lines.slice(b.lines.length > 1 ? 1 : 0).map(l => l.l)) - marginL);
+        b.firstLine = b.lines.length > 1 ? first.l - marginL - b.indent : 0;
+        b.align = b.center ? 'center' : (b.lines.every(l => Math.abs(l.r - contentR) < body) && first.l > marginL + (contentR - marginL) * 0.4) ? 'right' : 'left';
+        if(b.align !== 'left'){ b.indent = 0; b.firstLine = 0; }
+        b.heading = b.size >= body * 1.35 && b.lines.length <= 3 ? (b.size >= body * 1.8 ? 1 : 2) : 0;
+        // runs, with the lines joined by spaces (or by tabs where a line has columns)
+        const runs = [];
+        b.lines.forEach((l, li) => {
+          if(li){
+            const last = runs[runs.length - 1];
+            if(last && /[A-Za-z]-$/.test(last.s) && /^[a-z]/.test(l.cells[0].text)) last.s = last.s.slice(0, -1);
+            else runs.push({ ...l.items[0], s: ' ' });
+          }
+          l.cells.forEach((c, ci) => {
+            if(ci) runs.push({ ...c.runs[0], s: '\t', tabAt: c.l - marginL });
+            c.runs.forEach(r => runs.push(r));
+          });
+        });
+        // runs with the same look are joined
+        b.runs = [];
+        runs.forEach(r => {
+          const last = b.runs[b.runs.length - 1];
+          if(last && r.s !== '\t' && last.s !== '\t' && last.bold === r.bold && last.italic === r.italic && Math.abs(last.size - r.size) < 0.6 && last.font === r.font) last.s += r.s;
+          else b.runs.push({ s: r.s, bold: r.bold, italic: r.italic, size: r.size, font: r.font, tabAt: r.tabAt });
+        });
+        b.tabs = runs.filter(r => r.s === '\t').map(r => r.tabAt).filter((v, k, a) => a.indexOf(v) === k);
+      });
+      // pictures go between the paragraphs, by height on the page
+      (p.imgs || []).forEach(im => blocks.push({ type: 'img', top: im.y, im, center: Math.abs((im.x + im.r) / 2 - p.w / 2) < p.w * 0.05 }));
+      blocks.sort((a, b) => a.top - b.top);
+      out.push({ index: p.i, w: p.w, h: p.h, blocks, first: pi === 0 });
+    });
+    return { pages: out, body, marginL, marginR, marginT, w0, h0 };
+  }
+
+  /* ---- Excel: columns found where the rows leave a common gap ---- */
+  function cellValue(t){
+    const s = t.trim();
+    const cur = /^([₹$€£]|Rs\.?)\s*/i.exec(s);
+    const n = s.replace(/^([₹$€£]|Rs\.?)\s*/i, '').replace(/,/g, '');
+    if(/^[-+]?\d+(\.\d+)?$/.test(n) && n.replace(/[^\d]/g, '').length <= 15 && !/^[-+]?0\d/.test(n)) return { v: Number(n), z: cur ? `"${cur[1]}"#,##0.00` : null };
+    if(/^\(\d[\d,]*(\.\d+)?\)$/.test(n)) return { v: -Number(n.replace(/[()]/g, '')), z: null };
+    if(/^[-+]?\d+(\.\d+)?%$/.test(n)) return { v: Number(n.slice(0, -1)) / 100, z: '0.##%' };
+    return { v: s, z: null };
+  }
+  function tableOf(p){ return tableGrid(p.lines, p.w).rows.map(r => r.map(c => c && c.text)); }
+  function tableGrid(lines, pageW){
+    const p = { w: pageW };
+    const multi = lines.filter(l => l.cells.length >= 2);
+    let cols = [];
+    if(multi.length){
+      const W = Math.ceil(p.w) + 2;
+      const cover = new Uint16Array(W);
+      multi.forEach(l => l.cells.forEach(c => { for(let x = Math.max(0, Math.floor(c.l)); x < Math.min(W, Math.ceil(c.r)); x++) cover[x]++; }));
+      const need = Math.max(1, Math.round(multi.length * 0.12));
+      let start = -1;
+      for(let x = 0; x <= W; x++){
+        const on = x < W && cover[x] >= need;
+        if(on && start < 0) start = x;
+        if(!on && start >= 0){ cols.push([start, x]); start = -1; }
+      }
+    }
+    if(!cols.length) cols = [[0, p.w]];
+    const colOf = (c) => {
+      const mid = (c.l + c.r) / 2;
+      let best = 0, bestD = Infinity;
+      cols.forEach((k, i) => { const d = mid < k[0] ? k[0] - mid : mid > k[1] ? mid - k[1] : 0; if(d < bestD){ bestD = d; best = i; } });
+      // a wide cell starts in the column under its left edge
+      if(c.r - c.l > (cols[best][1] - cols[best][0]) * 1.6){ const j = cols.findIndex(k => c.l < k[1]); if(j >= 0) best = j; }
+      return best;
+    };
+    const rows = lines.map(l => {
+      const row = new Array(cols.length).fill(null);
+      l.cells.forEach(c => {
+        const i = colOf(c);
+        if(row[i]) row[i] = { text: row[i].text + ' ' + c.text, runs: [...row[i].runs, { ...c.runs[0], s: ' ' }, ...c.runs] };
+        else row[i] = { text: c.text, runs: c.runs };
+      });
+      return row;
+    });
+    return { cols, rows };
+  }
+  // cells closer than a few letters are one piece of text again
+  function mergeCells(line, factor){
+    const cells = [];
+    line.cells.forEach(c => {
+      const last = cells[cells.length - 1];
+      const size = c.runs[0].size;
+      if(last && c.l - last.r < factor * size){ cells[cells.length - 1] = { l: last.l, r: c.r, text: last.text + ' ' + c.text, runs: [...last.runs, { ...c.runs[0], s: ' ' }, ...c.runs] }; }
+      else cells.push(c);
+    });
+    return { ...line, cells, text: cells.map(c => c.text).join('\t') };
+  }
+  function excelModel(pages){
+    const perPage = getRadio('p2Sheets', 'one') === 'each';
+    const sheets = [];
+    if(perPage) pages.forEach(p => sheets.push({ name: `Page ${p.i + 1}`, rows: tableOf(p) }));
+    else {
+      const rows = [];
+      pages.forEach((p, k) => { if(k && rows.length) rows.push([]); rows.push(...tableOf(p)); });
+      sheets.push({ name: 'Sheet1', rows });
+    }
+    sheets.forEach(sh => {
+      let last = 0;
+      sh.rows.forEach(r => { for(let i = r.length - 1; i >= 0; i--) if(r[i] != null){ last = Math.max(last, i + 1); break; } });
+      sh.rows = sh.rows.map(r => { const o = r.slice(0, last); while(o.length < last) o.push(null); return o; });
+    });
+    return { sheets };
+  }
+
+  /* ---- building: read (and OCR) the chosen pages, then lay them out ---- */
+  function chosen(){
+    const n = info.length;
+    const ranges = parseRanges($('p2Pages').value, n);
+    if(!$('p2Pages').value.trim() || !ranges.length) return [...Array(n).keys()];
+    const set = new Set();
+    ranges.forEach(([a, b]) => { for(let i = a; i <= b; i++) set.add(i - 1); });
+    return [...set].sort((a, b) => a - b);
+  }
+  async function build(){
+    const my = ++token;
+    const out = getRadio('p2Out', 'word'), ocr = getRadio('p2Ocr', 'auto'), lang = getRadio('p2Lang', 'eng');
+    const pics = out === 'word' && $('p2Pics').checked;
+    const list = chosen();
+    const pages = [];
+    let ocrUsed = 0;
+    for(let k = 0; k < list.length; k++){
+      if(my !== token) return null;
+      const i = list[k], d = info[i];
+      const useOcr = ocr === 'always' || (ocr === 'auto' && (d.scanned || d.broken));
+      let items = d.items;
+      if(useOcr){
+        status(`Reading page ${i + 1} with OCR (${k + 1} of ${list.length})…`);
+        try{ items = await ocrItems(i, lang); ocrUsed++; }
+        catch(err){ console.error(err); throw new Error(/load a required/i.test(err.message || '') ? err.message : 'OCR couldn\'t start. Check your internet connection and try again.'); }
+      } else if(list.length > 3) status(`Reading page ${i + 1} (${k + 1} of ${list.length})…`);
+      let imgs = [];
+      if(pics){
+        const hasText = items.length > 0;
+        imgs = (await crops(i)).filter(b => !(hasText && (b.r - b.x) * (b.b - b.y) > d.w * d.h * 0.55));
+      }
+      pages.push({ i, w: d.w, h: d.h, lines: linesOf(items, 0.6, useOcr ? [] : d.rules), imgs });
+    }
+    if(my !== token) return null;
+    return { out, ocrUsed, pages, ...(out === 'word' ? { word: wordModel(pages) } : { excel: excelModel(pages) }) };
+  }
+  let opening = false;
+  function schedule(){
+    clearTimeout(timer);
+    if(!pdf || opening) return;
+    model = null; sync();
+    timer = setTimeout(() => {
+      const p = build().then(m => {
+        if(!m) return;
+        model = m;
+        preview(m);
+        status(m.ocrUsed ? `Read ${m.ocrUsed} page${m.ocrUsed === 1 ? '' : 's'} with OCR. Check the text before you use it.` : '');
+        sync();
+      }).catch(err => { console.error(err); status(err.message || 'Couldn\'t read this PDF.', true); });
+      running = p;
+    }, 250);
+  }
+
+  /* ---- preview ---- */
+  function preview(m){
+    view.innerHTML = '';
+    if(m.out === 'word'){
+      const W = m.word;
+      W.pages.forEach(pg => {
+        const k = Math.min(1, (view.clientWidth - 30) / pg.w) || 1;
+        const sh = document.createElement('div');
+        sh.className = 'p2-sheet';
+        sh.style.setProperty('--pw', pg.w * k + 'px');
+        sh.style.setProperty('--ph', pg.h * k + 'px');
+        sh.style.setProperty('--pad', `${W.marginT * k}px ${W.marginR * k}px ${36 * k}px ${W.marginL * k}px`);
+        if(!pg.blocks.length){ const e = document.createElement('p'); e.style.color = '#999'; e.textContent = 'No text was found on this page.'; sh.appendChild(e); }
+        pg.blocks.forEach(b => {
+          if(b.type === 'table'){
+            const t = document.createElement('table');
+            const cw = colWidths(b.grid.cols, pg.w - W.marginL - W.marginR);
+            t.style.cssText = `border-collapse:collapse; table-layout:fixed; margin:${Math.max(0, Math.min(30, b.gapBefore)) * k}px 0 4px ${Math.max(0, b.grid.cols[0][0] - W.marginL - 4) * k}px;`;
+            b.grid.rows.forEach(r => {
+              const tr = t.insertRow();
+              r.forEach((c, i) => {
+                const td = tr.insertCell();
+                td.style.cssText = `border:1px solid #bfbfbf; padding:${2 * k}px ${4 * k}px; vertical-align:top; width:${cw[i] * k}px`;
+                if(!c) return;
+                if(typeof cellValue(c.text).v === 'number') td.style.textAlign = 'right';
+                mergeRuns(c.runs).forEach(r => { const sp = document.createElement('span'); sp.textContent = r.s; sp.style.fontSize = r.size * k + 'px'; if(r.bold) sp.style.fontWeight = '700'; if(r.italic) sp.style.fontStyle = 'italic'; td.appendChild(sp); });
+              });
+            });
+            sh.appendChild(t);
+            return;
+          }
+          if(b.type === 'img'){
+            const img = document.createElement('img');
+            img.src = b.im.url;
+            img.style.width = Math.min(pg.w - W.marginL - W.marginR, b.im.r - b.im.x) * k + 'px';
+            if(b.center) img.style.margin = '4px auto'; else img.style.margin = `4px 0 4px ${Math.max(0, b.im.x - W.marginL) * k}px`;
+            sh.appendChild(img);
+            return;
+          }
+          const e = document.createElement('p');
+          e.style.textAlign = b.align;
+          e.style.marginTop = Math.max(0, Math.min(30, b.gapBefore)) * k + 'px';
+          e.style.paddingLeft = b.indent * k + 'px';
+          e.style.textIndent = b.firstLine * k + 'px';
+          b.runs.forEach(r => {
+            const sp = document.createElement('span');
+            sp.textContent = r.s;
+            sp.style.fontSize = r.size * k + 'px';
+            if(r.bold) sp.style.fontWeight = '700';
+            if(r.italic) sp.style.fontStyle = 'italic';
+            e.appendChild(sp);
+          });
+          sh.appendChild(e);
+        });
+        const pn = document.createElement('span');
+        pn.className = 'p2-pn'; pn.textContent = `PDF page ${pg.index + 1}`;
+        sh.appendChild(pn);
+        view.appendChild(sh);
+      });
+    } else {
+      m.excel.sheets.forEach(sh => {
+        const box = document.createElement('div');
+        box.className = 'p2-grid';
+        const cols = sh.rows.reduce((a, r) => Math.max(a, r.length), 0);
+        const shown = sh.rows.slice(0, 300);
+        let html = `<h4></h4><table><thead><tr><th></th>${Array.from({ length: cols }, (_, i) => `<th>${XLSX_COL(i)}</th>`).join('')}</tr></thead><tbody>`;
+        shown.forEach((r, ri) => {
+          html += `<tr><th>${ri + 1}</th>` + Array.from({ length: cols }, (_, i) => {
+            const t = r[i];
+            if(t == null) return '<td></td>';
+            const v = cellValue(t);
+            return `<td${typeof v.v === 'number' ? ' class="p2n"' : ''}>${escapeHtml(t)}</td>`;
+          }).join('') + '</tr>';
+        });
+        html += '</tbody></table>';
+        box.innerHTML = html;
+        box.querySelector('h4').textContent = `${sh.name} · ${sh.rows.length} row${sh.rows.length === 1 ? '' : 's'} · ${cols} column${cols === 1 ? '' : 's'}`;
+        view.appendChild(box);
+        if(sh.rows.length > shown.length){ const more = document.createElement('div'); more.className = 'p2-more'; more.textContent = `Showing the first ${shown.length} rows. All ${sh.rows.length} go in the file.`; view.appendChild(more); }
+      });
+    }
+  }
+  const XLSX_COL = (i) => { let s = ''; i++; while(i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const escapeHtml = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---- writing the Word file ---- */
+  const xml = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tw = (pt) => Math.round(pt * 20);
+  function colWidths(cols, contentW){
+    let widths = cols.map((c, i) => Math.max(18, (i < cols.length - 1 ? cols[i + 1][0] : c[1] + 16) - c[0] + (i ? 0 : 4)));
+    const sum = widths.reduce((a, v) => a + v, 0);
+    if(sum > contentW) widths = widths.map(v => v * contentW / sum);
+    return widths;
+  }
+  function runXml(r){
+    const f = xml(r.font || 'Calibri');
+    const cs = INDIC.test(r.s) ? ` w:cs="${f === 'Calibri' ? 'Nirmala UI' : f}"` : '';
+    const sz = Math.max(2, Math.round(r.size * 2));
+    const rpr = `<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}"${cs}/>${r.bold ? '<w:b/><w:bCs/>' : ''}${r.italic ? '<w:i/><w:iCs/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+    return r.s === '\t' ? `<w:r>${rpr}<w:tab/></w:r>` : `<w:r>${rpr}<w:t xml:space="preserve">${xml(r.s)}</w:t></w:r>`;
+  }
+  function mergeRuns(runs){
+    const out = [];
+    runs.forEach(r => {
+      const last = out[out.length - 1];
+      if(last && r.s !== '\t' && last.s !== '\t' && last.bold === r.bold && last.italic === r.italic && Math.abs(last.size - r.size) < 0.6 && last.font === r.font) last.s += r.s;
+      else out.push({ s: r.s, bold: r.bold, italic: r.italic, size: r.size, font: r.font, tabAt: r.tabAt });
+    });
+    return out;
+  }
+  async function writeDocx(W, title){
+    const zip = new JSZip();
+    const rels = [];
+    let body = '', imgN = 0;
+    const contentW = W.w0 - W.marginL - W.marginR;
+    W.pages.forEach(pg => {
+      let firstOnPage = !pg.first;
+      if(!pg.blocks.length && !pg.first){ body += '<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>'; return; }
+      pg.blocks.forEach(b => {
+        const pb = firstOnPage ? '<w:pageBreakBefore/>' : '';
+        firstOnPage = false;
+        if(b.type === 'table'){
+          const { cols, rows } = b.grid;
+          const contentL = W.marginL;
+          const widths = colWidths(cols, contentW);
+          const sum = widths.reduce((a, v) => a + v, 0);
+          const ind = Math.max(0, Math.min(contentW - Math.min(sum, contentW), cols[0][0] - contentL - 4));
+          if(pb || b.gapBefore > 6) body += `<w:p><w:pPr>${pb}<w:spacing w:before="0" w:after="0" w:line="${pb ? 240 : Math.round(Math.min(36, b.gapBefore) * 20)}" w:lineRule="${pb ? 'auto' : 'exact'}"/></w:pPr></w:p>`;
+          const border = (side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`;
+          body += `<w:tbl><w:tblPr><w:tblW w:w="${tw(widths.reduce((a, v) => a + v, 0))}" w:type="dxa"/><w:tblInd w:w="${tw(ind)}" w:type="dxa"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(border).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="72" w:type="dxa"/><w:right w:w="72" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(v => `<w:gridCol w:w="${tw(v)}"/>`).join('')}</w:tblGrid>`;
+          rows.forEach(r => {
+            body += '<w:tr>' + r.map((c, i) => {
+              const num = c && typeof cellValue(c.text).v === 'number';
+              const runs = c ? mergeRuns(c.runs).map(runXml).join('') : '';
+              return `<w:tc><w:tcPr><w:tcW w:w="${tw(widths[i])}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20"/>${num ? '<w:jc w:val="right"/>' : ''}</w:pPr>${runs}</w:p></w:tc>`;
+            }).join('') + '</w:tr>';
+          });
+          body += '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>';
+          return;
+        }
+        if(b.type === 'img'){
+          imgN++;
+          const rid = 'rIdImg' + imgN, name = `image${imgN}.${b.im.ext}`;
+          zip.file('word/media/' + name, b.im.blob);
+          rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${name}"/>`);
+          let wPt = b.im.r - b.im.x, hPt = b.im.b - b.im.y;
+          if(wPt > contentW){ hPt *= contentW / wPt; wPt = contentW; }
+          const cx = Math.round(wPt * 12700), cy = Math.round(hPt * 12700);
+          const ind = b.center ? '<w:jc w:val="center"/>' : `<w:ind w:left="${tw(Math.max(0, Math.min(contentW - wPt, b.im.x - W.marginL)))}"/>`;
+          body += `<w:p><w:pPr>${pb}<w:spacing w:before="60" w:after="60"/>${ind}</w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgN}" name="Picture ${imgN}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${imgN}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+          return;
+        }
+        const lineRatio = b.lineGap ? Math.max(0.95, Math.min(2, b.lineGap / (b.size * 1.2))) : 1;
+        let ppr = pb;
+        if(b.tabs.length) ppr += '<w:tabs>' + b.tabs.filter(t => t > 0).map(t => `<w:tab w:val="left" w:pos="${tw(t)}"/>`).join('') + '</w:tabs>';
+        ppr += `<w:spacing w:before="${tw(Math.max(0, Math.min(36, b.gapBefore)))}" w:after="0" w:line="${Math.round(240 * lineRatio)}" w:lineRule="auto"/>`;
+        if(b.indent > 1 || Math.abs(b.firstLine) > 1){
+          ppr += `<w:ind w:left="${tw(b.indent)}"${b.firstLine > 1 ? ` w:firstLine="${tw(b.firstLine)}"` : b.firstLine < -1 ? ` w:hanging="${tw(-b.firstLine)}"` : ''}/>`;
+        }
+        if(b.align !== 'left') ppr += `<w:jc w:val="${b.align}"/>`;
+        if(b.heading) ppr += `<w:outlineLvl w:val="${b.heading - 1}"/>`;
+        body += `<w:p><w:pPr>${ppr}</w:pPr>${b.runs.map(runXml).join('')}</w:p>`;
+      });
+    });
+    const land = W.w0 > W.h0;
+    body += `<w:sectPr><w:pgSz w:w="${tw(W.w0)}" w:h="${tw(W.h0)}"${land ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="${tw(W.marginT)}" w:right="${tw(W.marginR)}" w:bottom="${tw(36)}" w:left="${tw(W.marginL)}" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>`;
+    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    zip.file('[Content_Types].xml', head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+    zip.file('_rels/.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
+    zip.file('docProps/core.xml', head + `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xml(title)}</dc:title><dc:creator>The Page Binder</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
+    zip.file('word/_rels/document.xml.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + rels.join('') + '</Relationships>');
+    zip.file('word/styles.xml', head + `<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Nirmala UI"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-IN" w:bidi="hi-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`);
+    zip.file('word/document.xml', head + `<w:document ${NS}><w:body>${body}</w:body></w:document>`);
+    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE' });
+    return new File([blob], sanitizeFilename(title) + '.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+
+  /* ---- writing the Excel file ---- */
+  async function writeXlsx(E, title){
+    await loadScript(LIBS.xlsx);
+    const wb = XLSX.utils.book_new();
+    const used = new Set();
+    E.sheets.forEach(sh => {
+      const ws = {};
+      const cols = sh.rows.reduce((a, r) => Math.max(a, r.length), 0);
+      const widths = new Array(cols).fill(6);
+      sh.rows.forEach((r, ri) => r.forEach((t, ci) => {
+        if(t == null || t === '') return;
+        const v = cellValue(t);
+        const cell = typeof v.v === 'number' ? { t: 'n', v: v.v } : { t: 's', v: v.v };
+        if(v.z) cell.z = v.z;
+        ws[XLSX.utils.encode_cell({ r: ri, c: ci })] = cell;
+        widths[ci] = Math.max(widths[ci], Math.min(60, String(t).length + 2));
+      }));
+      ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, sh.rows.length - 1), c: Math.max(0, cols - 1) } });
+      ws['!cols'] = widths.map(w => ({ wch: w }));
+      let name = sh.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Sheet';
+      while(used.has(name.toLowerCase())) name = name.slice(0, 28) + ' ' + (used.size + 1);
+      used.add(name.toLowerCase());
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+    wb.Props = { Title: title, Author: 'The Page Binder' };
+    const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
+    return new File([data], sanitizeFilename(title) + '.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  /* ---- opening a PDF ---- */
+  async function reset(){
+    token++;
+    opening = false;
+    clearTimeout(timer);
+    if(pdf){ try{ await pdf.destroy(); }catch(e){} }
+    pdf = null; file = null; info = []; model = null;
+    ocrCache = new Map(); cropCache = new Map();
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+    view.innerHTML = '';
+    if(worker){ try{ await worker.terminate(); }catch(e){} worker = null; workerLang = ''; }
+  }
+  async function open(f){
+    if(!isPdfFile(f)){ status('Choose a PDF file.', true); return; }
+    await reset();
+    status('Opening the PDF…');
+    try{
+      try{ pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; }
+      catch(err){
+        if(err && err.name === 'PasswordException'){ status('This PDF is password-protected. Remove the password first (Merge → Password and search), then try again.', true); return; }
+        throw err;
+      }
+      file = f;
+      $('p2Name').value = f.name.replace(/\.pdf$/i, '');
+      $('p2Empty').hidden = true; $('p2Work').hidden = false;
+      $('p2Pages').value = '';
+      $('p2Label').textContent = `${f.name} · ${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'}`;
+      $('p2Note').textContent = '';
+      view.innerHTML = '';
+      const my = token;
+      opening = true;
+      try{
+        for(let i = 0; i < pdf.numPages; i++){
+          if(my !== token) return;
+          if(pdf.numPages > 4) status(`Reading page ${i + 1} of ${pdf.numPages}…`);
+          info.push(await readPage(i));
+        }
+      } finally { if(my === token) opening = false; }
+      const scanned = info.map((d, i) => d.scanned ? i + 1 : 0).filter(Boolean);
+      const broken = info.map((d, i) => d.broken && !d.scanned ? i + 1 : 0).filter(Boolean);
+      if(!langTouched){
+        const deva = info.reduce((a, d) => a + d.indic, 0), guj = info.reduce((a, d) => a + d.guj, 0);
+        setRadio('p2Lang', guj > deva && guj > 20 ? 'eng+guj' : deva > 20 ? 'eng+hin' : 'eng');
+      }
+      const say = (list) => list.length === info.length ? (info.length === 1 ? 'the page' : 'every page') : (list.length === 1 ? 'page ' : 'pages ') + list.slice(0, 8).join(', ') + (list.length > 8 ? '…' : '');
+      const notes = [];
+      if(scanned.length) notes.push(`${say(scanned)} ${scanned.length === 1 || scanned.length === info.length ? 'looks' : 'look'} scanned`);
+      if(broken.length) notes.push(`the text on ${say(broken)} comes out jumbled (the PDF's fonts don't say which letters they draw)`);
+      $('p2Label').textContent = `${f.name} · ${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'}`;
+      $('p2Note').textContent = notes.length
+        ? `In this PDF, ${notes.join(', and ')}. Auto reads ${scanned.length + broken.length === 1 ? 'that page' : 'those pages'} with OCR, from the picture of the page. The first time, it downloads the language (a few MB).`
+        : 'The text in this PDF can be read directly. OCR is only needed if the result looks wrong.';
+      status('');
+      schedule();
+    }catch(err){
+      console.error(err);
+      await reset();
+      $('p2Empty').hidden = false; $('p2Work').hidden = true;
+      status('Couldn\'t open this PDF. It may be damaged.', true);
+    }
+    sync();
+  }
+  function sync(){
+    const out = getRadio('p2Out', 'word');
+    $('p2Ext').textContent = out === 'excel' ? '.xlsx' : '.docx';
+    $('p2PicsRow').hidden = out !== 'word';
+    $('p2SheetsRow').hidden = out !== 'excel';
+    $('p2Download').textContent = out === 'excel' ? 'Download Excel file' : 'Download Word file';
+    $('p2Download').disabled = !pdf || !model;
+  }
+  function setOut(v){
+    if(getRadio('p2Out', 'word') !== v){ setRadio('p2Out', v); schedule(); }
+    sync();
+  }
+
+  fileButton('p2Choose', 'p2File', (fs) => open(fs[0]));
+  $('p2Other').addEventListener('click', () => $('p2File').click());
+  [$('p2Empty'), view].forEach(dz => {
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove('drag')));
+    dz.addEventListener('drop', (e) => { e.preventDefault(); const f = [...e.dataTransfer.files].find(isPdfFile); if(f) open(f); else status('Choose a PDF file.', true); });
+  });
+  onRadios(['p2Out'], () => {
+    const out = getRadio('p2Out', 'word');
+    document.querySelectorAll('.quick-card').forEach(c => c.classList.toggle('active', c.dataset.go === (out === 'excel' ? 'pdf-excel' : 'pdf-word')));
+    schedule();
+  });
+  onRadios(['p2Ocr', 'p2Sheets'], schedule);
+  onRadios(['p2Lang'], () => { langTouched = true; schedule(); });
+  $('p2Pics').addEventListener('change', schedule);
+  $('p2Pages').addEventListener('input', schedule);
+  let resizeT = null;
+  window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if(model && !$('convPdf2').hidden) preview(model); }, 200); });
+
+  $('p2Download').addEventListener('click', async () => {
+    const btn = $('p2Download'); btn.disabled = true;
+    try{
+      if(!model && running) await running;
+      if(!model) return;
+      const title = $('p2Name').value.trim() || (file ? file.name.replace(/\.pdf$/i, '') : 'document');
+      status(model.out === 'excel' ? 'Making the Excel file…' : 'Making the Word file…');
+      const f = model.out === 'excel' ? await writeXlsx(model.excel, title) : await writeDocx(model.word, title);
+      downloadBlob(f, f.name);
+      status(`Downloaded ${f.name} (${formatSize(f.size)}).`);
+      offerShare($('p2Share'), [f], title);
+    }catch(err){ console.error(err); status(err.message || 'Couldn\'t make the file. Try again.', true); }
+    finally{ sync(); }
+  });
+  $('p2Share').addEventListener('click', () => shareFrom($('p2Share'), status));
+
+  sync();
+  return { open, setOut, get model(){ return model; }, idle: () => running, writeDocx, writeXlsx, info: () => info };
+})();
+
+/* =========================================================
    SIGN AND FILL: type into a PDF's form, or place a signature,
    initials, text, a date or a tick anywhere on its pages.
 ========================================================= */
@@ -10729,7 +11574,7 @@ const STATS = (() => {
       return list.length && list.every(x => x.type === 'image') ? 'images-pdf' : 'merge';
     }
     if(t === 'split'){ const f = getSplitFormat(); return f === 'jpg' ? 'pdf-jpg' : f === 'png' ? 'pdf-png' : 'split'; }
-    if(t === 'convert') return convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : 'text-pdf';
+    if(t === 'convert') return convertMode === 'pdf2' ? (getRadio('p2Out', 'word') === 'excel' ? 'pdf-excel' : 'pdf-word') : convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : 'text-pdf';
     if(t === 'sign') return 'sign';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
