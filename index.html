@@ -907,6 +907,9 @@
     .tab span{ display:none; }
     .tab{ flex:1; justify-content:center; }
     .tab.active span{ display:inline; }
+    .tabs{ gap:2px; padding:4px; }
+    .tab{ padding:9px 4px; min-width:0; }
+    .tab.active{ flex:none; padding:9px 12px; font-size:13.5px; gap:6px; }
     .file-card, .pg-card{ padding:10px 10px 6px; width:calc(var(--card-w) + 22px); }
     .cards-row{ --col-gap:26px; grid-template-columns:repeat(auto-fill, minmax(calc(var(--card-w) + 22px), 1fr)); }
     .dz-main{ font-size:18px; }
@@ -1044,6 +1047,16 @@
   .mk-pop{ position:absolute; z-index:3; width:min(240px, 70%); display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:10px; background:#fffbe0; border:1px solid #e6d36a; box-shadow:0 10px 30px -10px rgba(0,0,0,.4); }
   .mk-pop textarea{ width:100%; min-height:76px; resize:vertical; border:1px solid #e3d78a; border-radius:6px; padding:6px; font:13px/1.35 "Geist", "Noto Sans Devanagari", "Noto Sans Gujarati", Arial, sans-serif; color:#222; background:#fff; }
   .mk-pop div{ display:flex; gap:6px; justify-content:flex-end; }
+  .rd-pages.boxing .mk-page, .rd-pages.texting .mk-page{ cursor:crosshair; touch-action:none; }
+  .rd-pages.texting .mk-page{ cursor:text; }
+  .rd-layer{ position:absolute; inset:0; }
+  .rd-box{ position:absolute; box-sizing:border-box; background:rgba(0,0,0,.55); outline:1.5px solid #e5383b; outline-offset:0; }
+  .rd-box.live{ background:rgba(229,56,59,.25); }
+  .rd-box button{ position:absolute; right:-9px; top:-11px; width:18px; height:18px; padding:0; border:0; border-radius:50%; background:#e5383b; color:#fff; font-size:13px; line-height:1; cursor:pointer; display:grid; place-items:center; }
+  .rd-box.small button{ right:-14px; }
+  .rd-find{ display:flex; gap:6px; }
+  .rd-find input{ flex:1; min-width:0; }
+  .rd-presets{ display:flex; flex-direction:column; gap:2px; margin:10px 0 8px; }
   @media (max-width: 980px){ .sg-pages{ height:70vh; } }
 
   .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
@@ -1153,6 +1166,7 @@
     <button type="button" class="tab" data-tab="convert" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h10l-2.5-2.5M13.5 10.5h-10l2.5 2.5"/></svg><span>Convert</span></button>
     <button type="button" class="tab" data-tab="sign" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5c2-.2 3.2-1.6 4-3.3.9-2 1.7-3.6 3-3.6 1.6 0 .6 3.6 2 3.6.7 0 1.2-.7 1.6-1.4"/><path d="M2 15h12"/></svg><span>Sign</span></button>
     <button type="button" class="tab" data-tab="markup" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l3.5 3.5-6.2 6.2H3.8V8.7z"/><path d="M2 14.5h12"/></svg><span>Mark up</span></button>
+    <button type="button" class="tab" data-tab="redact" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h7"/><rect x="5" y="6.6" width="7.5" height="2.8" rx=".4" fill="currentColor"/></svg><span>Redact</span></button>
     <button type="button" class="tab" data-tab="create" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.6 3.6 3.9.4-2.9 2.6.8 3.8L8 10.3l-3.4 1.9.8-3.8L2.5 5.8l3.9-.4z"/></svg><span>Create</span></button>
   </nav>
 
@@ -2002,6 +2016,78 @@
     </div>
   </section>
 
+  <!-- REDACT PANEL -->
+  <section class="panel" id="redactPanel">
+    <div class="studio">
+      <div class="ws-col">
+        <div class="glass toolbar-card mk-toolbar">
+          <div class="mk-style">
+            <div class="mk-tools" role="toolbar" aria-label="Redact tools">
+              <button type="button" class="btn sm" data-rdtool="text"><span class="mk-glyph">T</span>Mark text</button>
+              <button type="button" class="btn sm" data-rdtool="box"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/></svg>Draw a box</button>
+              <button type="button" class="btn sm" data-rdtool="pan"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5l9 5.2-3.9 1.1-1.9 3.9z"/></svg>Scroll</button>
+            </div>
+            <div class="mk-undo">
+              <button type="button" class="btn sm ghost" id="rdUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3L2.5 6l3 3"/><path d="M2.5 6h7a3.8 3.8 0 0 1 0 7.6H6"/></svg></button>
+              <button type="button" class="btn sm ghost" id="rdRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3l3 3-3 3"/><path d="M13.5 6h-7a3.8 3.8 0 0 0 0 7.6H10"/></svg></button>
+            </div>
+          </div>
+          <span class="field-note" id="rdHint" aria-live="polite"></span>
+        </div>
+        <div class="workspace sg-work">
+          <input type="file" id="rdFile" accept="application/pdf">
+          <div class="dropzone" id="rdEmpty" role="button" tabindex="0" aria-label="Choose a PDF to redact">
+            <div class="dz-art small" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h7"/><rect x="5" y="6.6" width="7.5" height="2.8" rx=".4" fill="currentColor"/></svg></div>
+            <div>
+              <div class="dz-main">Drop a PDF to black out private details</div>
+              <div class="dz-sub">Hide names, phone numbers, Aadhaar and PAN numbers, account numbers or any part of a page. What you hide is removed from the file for good, not just covered.</div>
+            </div>
+            <button type="button" class="btn primary dz-btn" id="rdBrowse">Choose a PDF</button>
+          </div>
+          <div id="rdWork" hidden>
+            <div class="sg-pages mk-pages rd-pages" id="rdPages"></div>
+          </div>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="side-section">
+          <span class="side-title">Find and hide</span>
+          <div class="rd-find"><input type="text" class="text-input" id="rdFind" placeholder="A name, number or word" spellcheck="false"><button type="button" class="btn sm" id="rdFindBtn" disabled>Find</button></div>
+          <div class="rd-presets">
+            <label class="check-label"><span>Phone numbers</span><input type="checkbox" data-rdpreset="phone"></label>
+            <label class="check-label"><span>Email addresses</span><input type="checkbox" data-rdpreset="email"></label>
+            <label class="check-label"><span>Aadhaar numbers</span><input type="checkbox" data-rdpreset="aadhaar"></label>
+            <label class="check-label"><span>PAN numbers</span><input type="checkbox" data-rdpreset="pan"></label>
+            <label class="check-label"><span>Long numbers (accounts, cards)</span><input type="checkbox" data-rdpreset="account"></label>
+          </div>
+          <button type="button" class="btn sm" id="rdPresetBtn" disabled>Find the ticked ones</button>
+          <p class="field-note" id="rdFindNote"></p>
+        </div>
+        <div class="side-section">
+          <span class="side-title">Boxes</span>
+          <div class="seg seg-full" role="radiogroup" aria-label="Box colour">
+            <label><input type="radio" name="rdFill" value="black" checked><span>Black</span></label>
+            <label><input type="radio" name="rdFill" value="white"><span>White</span></label>
+          </div>
+          <label class="check-label" style="margin-top:10px"><span>Also remove hidden details (author, title, attachments, scripts)</span><input type="checkbox" id="rdClean" checked></label>
+          <label class="side-title" for="rdName" style="margin-top:12px">Save as</label>
+          <div class="input-suffix"><input type="text" id="rdName" placeholder="redacted" spellcheck="false"><span class="ext-label">.pdf</span></div>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="btn primary big" id="rdDownload" disabled>Download redacted PDF</button>
+          <button type="button" class="btn" id="rdShare" hidden>Share…</button>
+          <span class="field-note" id="rdCount"></span>
+          <div class="studio-status" id="rdStatus" role="status" aria-live="polite"></div>
+          <p class="field-note">Pages with boxes are saved as pictures, so the hidden words can't be copied, searched or uncovered. The rest of the text on those pages stays searchable. Other pages are kept exactly as they are.</p>
+          <div class="tool-group center">
+            <button type="button" class="btn ghost sm" id="rdReplace">Open another PDF</button>
+            <button type="button" class="btn ghost sm" id="rdClear">Start over</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <!-- CREATE PANEL -->
   <section class="panel" id="createPanel">
     <nav class="sub-tabs" role="tablist" aria-label="What to create">
@@ -2552,6 +2638,7 @@
         <div><b>Split</b><span>Take pages out of a PDF, by range or every few pages, as PDF, JPG or PNG.</span></div>
         <div><b>Sign</b><span>Fill in PDF forms and add your signature, initials, text, dates and ticks.</span></div>
         <div><b>Mark up</b><span>Highlight, underline or strike out text, draw with a pen or marker, add boxes, circles and arrows, and leave sticky notes.</span></div>
+        <div><b>Redact</b><span>Black out names, phone numbers, Aadhaar and PAN numbers or any part of a page. Find every match at once. The hidden content is removed from the file, not just covered.</span></div>
         <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
@@ -12280,6 +12367,464 @@ const MARKUP = (() => {
 })();
 
 /* =========================================================
+   REDACT: black out text or areas for good. Pages with boxes are redrawn
+   as pictures with the boxes burned in, their old text, images and comments
+   are dropped, and every object nothing points to any more is deleted, so
+   nothing hidden is left anywhere in the file.
+========================================================= */
+const REDACT = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('rdStatus'));
+  const box = $('rdPages');
+  const DPI = 220;
+  const HINTS = {
+    text: 'Drag across the words to hide them. On a scanned page, drag a box instead.',
+    box: 'Drag a box over anything to hide: a photo, a signature, a stamp or part of a scan.',
+    pan: 'Scroll the pages. Tap a box\'s × to keep that part.'
+  };
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let file = null, pdf = null, pages = [], marks = [], tool = 'text', uid = 0;
+  let undoStack = [], redoStack = [];
+  const snapshot = () => JSON.stringify(marks);
+  const remember = (b) => { undoStack.push(b); if(undoStack.length > 200) undoStack.shift(); redoStack = []; sync(); };
+
+  async function open(f){
+    reset();
+    status('Opening the PDF…');
+    try{
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      try{ pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise; }
+      catch(err){
+        if(err && err.name === 'PasswordException'){ status('This PDF is password-protected. Remove the password first (Merge → Password and search), then redact it.', true); return; }
+        throw err;
+      }
+      file = f;
+      $('rdName').value = f.name.replace(/\.pdf$/i, '') + '-redacted';
+      $('rdEmpty').hidden = true; $('rdWork').hidden = false;
+      for(let i = 1; i <= pdf.numPages; i++){
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale: 1 });
+        const el = document.createElement('div');
+        el.className = 'sg-page mk-page';
+        el.style.aspectRatio = `${vp.width} / ${vp.height}`;
+        el.innerHTML = `<canvas></canvas><div class="rd-layer"></div><span class="sg-pnum">${i} / ${pdf.numPages}</span>`;
+        box.appendChild(el);
+        const info = { index: i - 1, w: vp.width, h: vp.height, vp, el, canvas: el.querySelector('canvas'), layer: el.querySelector('.rd-layer'), drawn: 0 };
+        pages.push(info);
+        el.addEventListener('pointerdown', (e) => down(e, info));
+        io.observe(el);
+        if(i % 10 === 0) status(`Opening the PDF… ${i} of ${pdf.numPages} pages`);
+      }
+      status('');
+      sync();
+    }catch(err){ console.error(err); status('Couldn\'t open this PDF. It may be damaged.', true); }
+  }
+  function reset(){
+    marks = []; undoStack = []; redoStack = [];
+    pages.forEach(p => { io.unobserve(p.el); p.canvas.width = p.canvas.height = 0; });
+    pages = []; box.innerHTML = '';
+    if(pdf){ try{ pdf.destroy(); }catch(e){} }
+    pdf = null; file = null;
+    $('rdEmpty').hidden = false; $('rdWork').hidden = true;
+    $('rdFindNote').textContent = '';
+    sync();
+  }
+
+  /* ---- pages near the screen only ---- */
+  const io = new IntersectionObserver((entries) => {
+    for(const en of entries){
+      const info = pages.find(p => p.el === en.target);
+      if(!info) continue;
+      info.near = en.isIntersecting;
+      if(en.isIntersecting){ drawPage(info); words(info); }
+      else if(info.drawn){ info.canvas.width = info.canvas.height = 0; info.drawn = 0; }
+    }
+  }, { root: box, rootMargin: '800px 0px' });
+  async function drawPage(info){
+    const cssW = info.el.clientWidth;
+    if(!cssW) return;
+    const want = Math.round(cssW * Math.min(2, window.devicePixelRatio || 1));
+    if(info.drawn === want || info.busy) return;
+    info.busy = true;
+    try{
+      const page = await pdf.getPage(info.index + 1);
+      const vp = page.getViewport({ scale: want / info.w });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: x, viewport: vp }).promise;
+      if(!info.near){ c.width = c.height = 0; return; }
+      info.canvas.width = c.width; info.canvas.height = c.height;
+      info.canvas.getContext('2d').drawImage(c, 0, 0);
+      c.width = c.height = 0;
+      info.drawn = want;
+    }catch(e){ console.error(e); }
+    finally{ info.busy = false; }
+  }
+  // every piece of text on a page, where it sits on screen (points from the top-left)
+  function words(info){
+    if(info.wordsP) return info.wordsP;
+    return info.wordsP = (async () => {
+      const out = [];
+      try{
+        const page = await pdf.getPage(info.index + 1);
+        const tc = await page.getTextContent();
+        for(const t of tc.items){
+          if(t.str === undefined) continue;
+          const m = pdfjsLib.Util.transform(info.vp.transform, t.transform);
+          const fh = Math.hypot(m[2], m[3]);
+          const k = Math.hypot(m[0], m[1]) / (Math.hypot(t.transform[0], t.transform[1]) || 1);
+          const w = (t.width || 0) * (k || 1);
+          const flat = m[0] > 0 && Math.abs(m[1]) <= m[0] * 0.2;
+          const fam = (tc.styles[t.fontName] || {}).fontFamily || 'sans-serif';
+          out.push({ s: t.str, n: t.str.length, x: m[4], y: m[5] - fh * 0.84, w, h: fh * 1.1, base: m[5], size: fh, eol: t.hasEOL, flat, m, fam });
+        }
+      }catch(e){ console.warn(e); }
+      info.words = out;
+      return out;
+    })();
+  }
+
+  /* ---- the boxes ---- */
+  function render(info){
+    info.layer.replaceChildren();
+    for(const mk of marks){
+      if(mk.page !== info.index) continue;
+      const d = document.createElement('div');
+      d.className = 'rd-box' + (mk.w < 14 ? ' small' : '');
+      Object.assign(d.style, { left: mk.x / info.w * 100 + '%', top: mk.y / info.h * 100 + '%', width: mk.w / info.w * 100 + '%', height: mk.h / info.h * 100 + '%' });
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Keep this part (remove the box)');
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());
+      b.addEventListener('click', (e) => { e.stopPropagation(); const s = snapshot(); marks = marks.filter(x => x !== mk); remember(s); render(info); });
+      d.appendChild(b);
+      info.layer.appendChild(d);
+    }
+  }
+  const renderAll = () => pages.forEach(render);
+  function addMarks(list){
+    let added = 0;
+    for(const m of list){
+      if(m.w < 1 || m.h < 1) continue;
+      if(marks.some(x => x.page === m.page && Math.abs(x.x - m.x) < 0.5 && Math.abs(x.y - m.y) < 0.5 && Math.abs(x.w - m.w) < 0.5 && Math.abs(x.h - m.h) < 0.5)) continue;
+      marks.push({ id: ++uid, ...m }); added++;
+    }
+    return added;
+  }
+  // where letter c of a piece of text starts, from the real widths of its letters
+  const meter = document.createElement('canvas').getContext('2d');
+  function edgeX(t, c){
+    if(!t.cum){
+      meter.font = `100px ${t.fam}`;
+      const total = meter.measureText(t.s).width || 1;
+      t.cum = [];
+      for(let k = 0; k <= t.n; k++) t.cum.push(meter.measureText(t.s.slice(0, k)).width / total);
+    }
+    return t.x + t.w * t.cum[Math.max(0, Math.min(t.n, c))];
+  }
+  function charAt(t, x){
+    let best = 0, bd = Infinity;
+    for(let c = 0; c <= t.n; c++){ const d = Math.abs(edgeX(t, c) - x); if(d < bd){ bd = d; best = c; } }
+    return best;
+  }
+  // the screen box covering letters a..b, with a little room either side
+  function charBox(t, a, b){
+    const pad = t.h * 0.15;
+    const x0 = edgeX(t, a) - pad, x1 = edgeX(t, b) + pad;
+    return { x: x0, y: t.y - 1, w: x1 - x0, h: t.h + 2 };
+  }
+
+  /* ---- dragging over the page ---- */
+  function pointOf(e, info){ const r = info.el.getBoundingClientRect(), s = r.width / info.w; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; }
+  function nearestChar(ws, p){
+    let best = -1, bd = Infinity;
+    for(let i = 0; i < ws.length; i++){
+      const t = ws[i]; if(!t.flat || !t.n || !(t.w > 0)) continue;
+      const dx = p[0] < t.x ? t.x - p[0] : p[0] > t.x + t.w ? p[0] - t.x - t.w : 0;
+      const dy = p[1] < t.y ? t.y - p[1] : p[1] > t.y + t.h ? p[1] - t.y - t.h : 0;
+      const d = dx + dy * 3;
+      if(d < bd){ bd = d; best = i; }
+    }
+    if(best < 0) return null;
+    const t = ws[best];
+    return { i: best, c: charAt(t, p[0]), d: bd };
+  }
+  function textBoxes(ws, a, b, page){
+    if(b.i < a.i || (b.i === a.i && b.c < a.c)) [a, b] = [b, a];
+    a = { ...a }; b = { ...b };
+    while(a.c > 0 && !/\s/.test(ws[a.i].s[a.c - 1])) a.c--;
+    while(b.c < ws[b.i].n && !/\s/.test(ws[b.i].s[b.c])) b.c++;
+    const out = [];
+    for(let k = a.i; k <= b.i; k++){
+      const t = ws[k]; if(!t.flat || !t.n) continue;
+      const from = k === a.i ? a.c : 0, to = k === b.i ? b.c : t.n;
+      if(to <= from || !t.s.slice(from, to).trim()) continue;
+      out.push({ page, ...charBox(t, from, to) });
+    }
+    return out;
+  }
+  function down(e, info){
+    if(e.button > 0 || tool === 'pan' || e.target.closest('button')) return;
+    e.preventDefault();
+    const p0 = pointOf(e, info), before = snapshot();
+    const ws = (info.words || []);
+    const start = tool === 'text' && ws.length ? nearestChar(ws, p0) : null;
+    const free = tool === 'box' || !start || start.d > 6;
+    let live = [];
+    const show = () => {
+      render(info);
+      for(const m of live){
+        const d = document.createElement('div'); d.className = 'rd-box live';
+        Object.assign(d.style, { left: m.x / info.w * 100 + '%', top: m.y / info.h * 100 + '%', width: m.w / info.w * 100 + '%', height: m.h / info.h * 100 + '%' });
+        info.layer.appendChild(d);
+      }
+    };
+    const move = (ev) => {
+      if(ev.pointerId !== e.pointerId) return;
+      const p = pointOf(ev, info);
+      live = free ? [{ page: info.index, x: Math.min(p0[0], p[0]), y: Math.min(p0[1], p[1]), w: Math.abs(p[0] - p0[0]), h: Math.abs(p[1] - p0[1]) }]
+                  : textBoxes(ws, start, nearestChar(ws, p), info.index);
+      show();
+    };
+    const up = (ev) => {
+      if(ev.pointerId !== e.pointerId) return;
+      info.el.removeEventListener('pointermove', move); info.el.removeEventListener('pointerup', up); info.el.removeEventListener('pointercancel', up);
+      if(!free && !live.length && ev.type === 'pointerup') live = textBoxes(ws, start, start, info.index);   // a tap hides one word
+      if(free) live = live.filter(m => m.w >= 3 && m.h >= 3);
+      if(addMarks(live)) remember(before);
+      render(info); sync();
+    };
+    try{ info.el.setPointerCapture(e.pointerId); }catch(err){}
+    info.el.addEventListener('pointermove', move); info.el.addEventListener('pointerup', up); info.el.addEventListener('pointercancel', up);
+  }
+
+  /* ---- find and hide ---- */
+  const PRESETS = {
+    phone: /(?:\+?91[\s-]?)?(?<!\d)[6-9]\d{4}[\s-]?\d{5}(?!\d)|(?<!\d)0\d{2,4}[\s-]\d{6,8}(?!\d)|\+\d{1,3}[\s-]?\d[\d\s-]{7,13}\d/g,
+    email: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
+    aadhaar: /(?<!\d)[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g,
+    pan: /\b[A-Z]{5}\d{4}[A-Z]\b/g,
+    account: /(?<!\d)\d(?:[\s-]?\d){8,17}(?!\d)/g
+  };
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // one page's text as a single string, remembering which piece each letter came from
+  function pageText(ws){
+    let s = ''; const map = [];
+    ws.forEach((t, i) => {
+      const prev = ws[i - 1];
+      if(prev && !prev.eol && t.flat && prev.flat && t.x - (prev.x + prev.w) > t.h * 0.15 && !/\s$/.test(s) && !/^\s/.test(t.s)){ s += ' '; map.push(null); }
+      for(let k = 0; k < t.n; k++){ s += t.s[k]; map.push([i, k]); }
+      if(t.eol){ s += '\n'; map.push(null); }
+    });
+    return { s, map };
+  }
+  function boxesFor(ws, map, a, b, page){
+    const parts = new Map();
+    for(let k = a; k < b; k++){
+      const at = map[k]; if(!at) continue;
+      const p = parts.get(at[0]) || [Infinity, -1];
+      parts.set(at[0], [Math.min(p[0], at[1]), Math.max(p[1], at[1] + 1)]);
+    }
+    const out = [];
+    for(const [i, [f, t]] of parts){
+      const w = ws[i];
+      if(w.flat) out.push({ page, ...charBox(w, f, t) });
+      else {   // text at an angle: cover the whole piece
+        const m = w.m, len = w.w, ux = m[0] / Math.hypot(m[0], m[1]), uy = m[1] / Math.hypot(m[0], m[1]);
+        const xs = [m[4], m[4] + ux * len, m[4] + uy * w.size, m[4] + ux * len + uy * w.size, m[4] - uy * w.size * 0.9, m[4] + ux * len - uy * w.size * 0.9];
+        const ys = [m[5], m[5] + uy * len, m[5] - ux * w.size, m[5] + uy * len - ux * w.size, m[5] + ux * w.size * 0.3, m[5] + uy * len + ux * w.size * 0.3];
+        const x0 = Math.min(...xs) - 2, y0 = Math.min(...ys) - 2;
+        out.push({ page, x: x0, y: y0, w: Math.max(...xs) + 2 - x0, h: Math.max(...ys) + 2 - y0 });
+      }
+    }
+    return out;
+  }
+  async function find(res, label){
+    if(!pdf) return;
+    $('rdFindNote').textContent = 'Searching…';
+    const before = snapshot();
+    let found = 0, added = 0, onPages = new Set(), noText = 0;
+    for(const info of pages){
+      const ws = await words(info);
+      if(!ws.some(w => w.s.trim())){ noText++; continue; }
+      const { s, map } = pageText(ws);
+      for(const re of res){
+        re.lastIndex = 0;
+        let m;
+        while((m = re.exec(s))){
+          if(!m[0]) { re.lastIndex++; continue; }
+          found++; onPages.add(info.index);
+          added += addMarks(boxesFor(ws, map, m.index, m.index + m[0].length, info.index));
+        }
+      }
+    }
+    if(added) remember(before);
+    renderAll(); sync();
+    let msg = found ? `Found ${found} match${found === 1 ? '' : 'es'} for ${label} on ${onPages.size} page${onPages.size === 1 ? '' : 's'}, and boxed ${found === 1 ? 'it' : 'them'}. Tap a box's × to keep one.` : `No ${label} found.`;
+    if(found && !added) msg = `All ${found} match${found === 1 ? ' was' : 'es were'} already boxed.`;
+    if(noText) msg += ` ${noText} page${noText === 1 ? ' has' : 's have'} no readable text (scanned), so check ${noText === 1 ? 'it' : 'them'} by eye and draw boxes there.`;
+    $('rdFindNote').textContent = msg;
+    const first = marks.find(x => onPages.has(x.page));
+    if(found && first){ const info = pages[first.page]; box.scrollTo({ top: info.el.offsetTop - box.offsetTop + first.y / info.h * info.el.clientHeight - 80, behavior: 'smooth' }); }
+  }
+  $('rdFind').addEventListener('input', () => { $('rdFindBtn').disabled = !pdf || !$('rdFind').value.trim(); });
+  const runFind = () => {
+    const q = $('rdFind').value.trim(); if(!q || !pdf) return;
+    // spaces in the search match any run of spaces or a line break
+    find([new RegExp(q.split(/\s+/).map(escapeRe).join('\\s*'), 'gi')], `“${q}”`);
+  };
+  $('rdFindBtn').addEventListener('click', runFind);
+  $('rdFind').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); runFind(); } });
+  const presetNames = { phone: 'phone numbers', email: 'email addresses', aadhaar: 'Aadhaar numbers', pan: 'PAN numbers', account: 'long numbers' };
+  const ticked = () => [...document.querySelectorAll('[data-rdpreset]:checked')].map(c => c.dataset.rdpreset);
+  document.querySelectorAll('[data-rdpreset]').forEach(c => c.addEventListener('change', sync));
+  $('rdPresetBtn').addEventListener('click', () => { const t = ticked(); if(t.length) find(t.map(k => new RegExp(PRESETS[k].source, PRESETS[k].flags)), t.map(k => presetNames[k]).join(', ')); });
+
+  /* ---- tools, undo ---- */
+  function setTool(t){
+    tool = t;
+    document.querySelectorAll('[data-rdtool]').forEach(b => b.classList.toggle('active', b.dataset.rdtool === t));
+    box.classList.toggle('boxing', t === 'box'); box.classList.toggle('texting', t === 'text');
+    $('rdHint').textContent = HINTS[t] + (touch && t !== 'pan' ? ' To scroll with a finger, pick Scroll first.' : '');
+  }
+  document.querySelectorAll('[data-rdtool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.rdtool)));
+  function undo(){ if(!undoStack.length) return; redoStack.push(snapshot()); marks = JSON.parse(undoStack.pop()); renderAll(); sync(); }
+  function redo(){ if(!redoStack.length) return; undoStack.push(snapshot()); marks = JSON.parse(redoStack.pop()); renderAll(); sync(); }
+  $('rdUndo').addEventListener('click', undo); $('rdRedo').addEventListener('click', redo);
+  document.addEventListener('keydown', (e) => {
+    if(!$('redactPanel').classList.contains('active') || !pdf || e.target.closest('input, textarea, select')) return;
+    const k = e.key.toLowerCase();
+    if((e.ctrlKey || e.metaKey) && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    if((e.ctrlKey || e.metaKey) && k === 'y'){ e.preventDefault(); redo(); }
+  });
+
+  /* ---- saving ---- */
+  const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  // delete every object that nothing in the file points to any more
+  function dropUnused(doc){
+    const L = PDFLib, ctx = doc.context, seen = new Set();
+    const walk = (o) => {
+      if(!o) return;
+      if(o instanceof L.PDFRef){ const key = o.toString(); if(seen.has(key)) return; seen.add(key); walk(ctx.lookup(o)); return; }
+      if(o instanceof L.PDFDict){ for(const [, v] of o.entries()) walk(v); return; }
+      if(o instanceof L.PDFArray){ for(let i = 0; i < o.size(); i++) walk(o.get(i)); return; }
+      if(o instanceof L.PDFStream) walk(o.dict);
+    };
+    const tr = ctx.trailerInfo;
+    [tr.Root, tr.Info, tr.Encrypt, tr.ID].forEach(walk);
+    let n = 0;
+    for(const [ref] of ctx.enumerateIndirectObjects()) if(!seen.has(ref.toString())){ ctx.delete(ref); n++; }
+    return n;
+  }
+  async function build(onPage){
+    const L = PDFLib;
+    const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), { updateMetadata: false });
+    const ctx = doc.context, N = (k) => L.PDFName.of(k);
+    const fill = getRadio('rdFill', 'black') === 'white' ? '#ffffff' : '#000000';
+    const todo = [...new Set(marks.map(m => m.page))].sort((a, b) => a - b);
+    // form boxes on those pages go too (what they showed is in the picture)
+    const gone = new Set();
+    for(const i of todo){
+      const annots = doc.getPage(i).node.lookup(N('Annots'));
+      if(annots instanceof L.PDFArray) for(let k = 0; k < annots.size(); k++){ const a = annots.lookup(k); if(a) gone.add(a); }
+    }
+    if(gone.size){
+      let form = null; try{ form = doc.getForm(); }catch(e){}
+      if(form) for(const f of form.getFields()){
+        try{ if(f.acroField.getWidgets().some(w => gone.has(w.dict))) form.removeField(f); }catch(e){ console.warn('field', e); }
+      }
+    }
+    let step = 0;
+    for(const i of todo){
+      onPage && onPage(++step, todo.length);
+      const info = pages[i], page = await pdf.getPage(i + 1);
+      const k = Math.min(DPI / 72, Math.sqrt(30e6 / (info.w * info.h)));
+      const vp = page.getViewport({ scale: k });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE }).promise;
+      const mine = marks.filter(m => m.page === i);
+      x.fillStyle = fill;
+      mine.forEach(m => x.fillRect(Math.floor(m.x * k), Math.floor(m.y * k), Math.ceil(m.w * k) + 1, Math.ceil(m.h * k) + 1));
+      const jpg = new Uint8Array(await (await canvasBlob(c, 'image/jpeg', 0.9)).arrayBuffer());
+      c.width = c.height = 0;
+      // the page starts again from nothing: no old text, pictures, fonts or comments
+      const p = doc.getPage(i), leaf = p.node;
+      ['Contents', 'Resources', 'Annots', 'CropBox', 'BleedBox', 'TrimBox', 'ArtBox', 'Group', 'Thumb', 'B', 'StructParents', 'PieceInfo', 'Metadata', 'AA', 'Tabs', 'UserUnit', 'VP'].forEach(key => leaf.delete(N(key)));
+      leaf.set(N('MediaBox'), ctx.obj([0, 0, info.w, info.h]));
+      leaf.set(N('Rotate'), L.PDFNumber.of(0));
+      leaf.set(N('Contents'), ctx.obj([]));
+      leaf.set(N('Resources'), ctx.obj({ Font: {}, XObject: {}, ExtGState: {} }));
+      leaf.set(N('Annots'), ctx.obj([]));
+      const img = await doc.embedJpg(jpg);
+      p.drawImage(img, { x: 0, y: 0, width: info.w, height: info.h });
+      // keep the words that were not hidden searchable; anything touching a box is left out
+      const ws = await words(info);
+      const keep = ws.filter(t => t.flat && t.s.trim() && t.w > 0 && !mine.some(m => overlaps(m, { x: t.x - 1, y: t.y - 1, w: t.w + 2, h: t.h + 2 })));
+      await addTextLayer(doc, p, keep.map(t => ({ s: t.s, x: t.x, y: t.base, size: t.size, w: t.w })), info.h);
+      // web links that are not under a box still work
+      try{
+        for(const a of await page.getAnnotations()){
+          if(a.subtype !== 'Link' || !a.url) continue;
+          const r = info.vp.convertToViewportRectangle(a.rect);
+          const l = { x: Math.min(r[0], r[2]), y: Math.min(r[1], r[3]), w: Math.abs(r[2] - r[0]), h: Math.abs(r[3] - r[1]), url: a.url };
+          if(!mine.some(m => overlaps(m, l))) addLinkAnnot(doc, p, l, info.h);
+        }
+      }catch(e){}
+    }
+    const cat = doc.catalog;
+    // tags for screen readers can repeat the hidden words
+    if(todo.length){ cat.delete(N('StructTreeRoot')); cat.delete(N('MarkInfo')); }
+    if($('rdClean').checked){
+      ['Metadata', 'OpenAction', 'AA', 'PieceInfo', 'Perms', 'SpiderInfo'].forEach(key => cat.delete(N(key)));
+      const names = cat.lookup(N('Names'));
+      if(names instanceof L.PDFDict){ ['EmbeddedFiles', 'JavaScript'].forEach(key => names.delete(N(key))); }
+      ctx.trailerInfo.Info = undefined;   // title, author, dates and the program that made it
+    }
+    dropUnused(doc);
+    return await doc.save({ updateFieldAppearances: false });
+  }
+  $('rdDownload').addEventListener('click', async () => {
+    const btn = $('rdDownload'); btn.disabled = true;
+    try{
+      status('Removing what you hid…');
+      const out = await build((d, t) => status(`Removing what you hid… page ${d} of ${t}`));
+      const name = sanitizeFilename($('rdName').value.trim() || 'redacted') + '.pdf';
+      const f = new File([out], name, { type: 'application/pdf' });
+      downloadBlob(f, name);
+      const n = new Set(marks.map(m => m.page)).size;
+      status(`Downloaded ${name} (${formatSize(f.size)}). ${marks.length} box${marks.length === 1 ? '' : 'es'} on ${n} page${n === 1 ? '' : 's'}; what was under them is gone from the file.`);
+      offerShare($('rdShare'), [f], name.replace(/\.pdf$/, ''));
+    }catch(err){
+      console.error(err);
+      status(/encrypt/i.test(err.message || '') ? 'This PDF is locked against changes, so it can\'t be redacted here.' : 'Couldn\'t save the PDF. Try again.', true);
+    }finally{ sync(); }
+  });
+  $('rdShare').addEventListener('click', () => shareFrom($('rdShare'), status));
+
+  function sync(){
+    $('rdDownload').disabled = !pdf || !marks.length;
+    $('rdUndo').disabled = !undoStack.length; $('rdRedo').disabled = !redoStack.length;
+    $('rdFindBtn').disabled = !pdf || !$('rdFind').value.trim();
+    $('rdPresetBtn').disabled = !pdf || !ticked().length;
+    const n = new Set(marks.map(m => m.page)).size;
+    $('rdCount').textContent = pdf ? (marks.length ? `${marks.length} box${marks.length === 1 ? '' : 'es'} on ${n} page${n === 1 ? '' : 's'}` : 'Nothing hidden yet') : '';
+  }
+
+  fileButton('rdBrowse', 'rdFile', ([f]) => open(f));
+  fileButton('rdReplace', 'rdFile', ([f]) => open(f));
+  const dz = $('rdEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) open(f); else status('Drop a PDF here.', true); });
+  dz.addEventListener('click', (e) => { if(!e.target.closest('button')) $('rdFile').click(); });
+  $('rdClear').addEventListener('click', reset);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(pdf) pages.forEach(p => { if(p.near) drawPage(p); }); }, 200); });
+  setTool('text');
+  return { open, get marks(){ return marks; }, build, setTool, find, pages: () => pages };
+})();
+
+/* =========================================================
    USAGE COUNTS (anonymous): which tool was used, never files or personal details.
    Read on the /admin page. Skipped when the browser asks not to be tracked.
 ========================================================= */
@@ -12311,6 +12856,7 @@ const STATS = (() => {
     if(t === 'convert') return convertMode === 'pdf2' ? (getRadio('p2Out', 'word') === 'excel' ? 'pdf-excel' : 'pdf-word') : convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : 'text-pdf';
     if(t === 'sign') return 'sign';
     if(t === 'markup') return 'markup';
+    if(t === 'redact') return 'redact';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
   }
