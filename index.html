@@ -1098,6 +1098,27 @@
     .cp-cols[data-show="new"] .cp-col[data-side="old"], .cp-cols[data-show="old"] .cp-col[data-side="new"]{ display:none; }
     .cp-pages{ height:70vh; }
   }
+  .cr-toolbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .cr-nav{ display:flex; align-items:center; gap:4px; }
+  .cr-pageof{ font-size:13px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+  .cr-pageof input{ width:52px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--surface-2); color:var(--ink); font:inherit; text-align:center; }
+  .cr-stage{ display:flex; justify-content:center; align-items:center; height:calc(100vh - 270px); min-height:420px; padding:18px; }
+  .cr-page{ position:relative; background:#fff; box-shadow:var(--paper-shadow); touch-action:none; user-select:none; -webkit-user-select:none; cursor:crosshair; }
+  .cr-page canvas{ display:block; width:100%; height:100%; }
+  .cr-box{ position:absolute; box-sizing:border-box; border:2px solid var(--accent); box-shadow:0 0 0 9999px rgba(14,16,22,.5); cursor:move; }
+  .cr-stage{ overflow:hidden; border-radius:12px; }
+  .cr-box span{ position:absolute; width:14px; height:14px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:2px solid var(--accent); }
+  .cr-box [data-h=n]{ left:50%; top:0; cursor:ns-resize; } .cr-box [data-h=s]{ left:50%; top:100%; cursor:ns-resize; }
+  .cr-box [data-h=e]{ left:100%; top:50%; cursor:ew-resize; } .cr-box [data-h=w]{ left:0; top:50%; cursor:ew-resize; }
+  .cr-box [data-h=nw]{ left:0; top:0; cursor:nwse-resize; } .cr-box [data-h=se]{ left:100%; top:100%; cursor:nwse-resize; }
+  .cr-box [data-h=ne]{ left:100%; top:0; cursor:nesw-resize; } .cr-box [data-h=sw]{ left:0; top:100%; cursor:nesw-resize; }
+  .cr-page.off .cr-box{ display:none; }
+  .cr-size{ text-align:center; margin:6px 0 0; }
+  .cr-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .cr-num{ display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  .cr-num .num input{ width:100%; }
+  #crSize{ width:100%; }
+  @media (max-width: 980px){ .cr-stage{ height:62vh; min-height:300px; padding:10px; } }
   @media (max-width: 980px){ .sg-pages{ height:70vh; } }
 
   .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
@@ -1209,6 +1230,7 @@
     <button type="button" class="tab" data-tab="markup" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l3.5 3.5-6.2 6.2H3.8V8.7z"/><path d="M2 14.5h12"/></svg><span>Mark up</span></button>
     <button type="button" class="tab" data-tab="redact" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h7"/><rect x="5" y="6.6" width="7.5" height="2.8" rx=".4" fill="currentColor"/></svg><span>Redact</span></button>
     <button type="button" class="tab" data-tab="compare" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.5" width="5.2" height="11" rx="1"/><rect x="9" y="2.5" width="5.2" height="11" rx="1"/><path d="M3.4 6h2M3.4 8.5h2M10.6 6h2M10.6 8.5h2"/></svg><span>Compare</span></button>
+    <button type="button" class="tab" data-tab="crop" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5v10.5h10.5M1.5 4H12v10.5"/></svg><span>Crop</span></button>
     <button type="button" class="tab" data-tab="create" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.6 3.6 3.9.4-2.9 2.6.8 3.8L8 10.3l-3.4 1.9.8-3.8L2.5 5.8l3.9-.4z"/></svg><span>Create</span></button>
   </nav>
 
@@ -2203,6 +2225,106 @@
     </div>
   </section>
 
+  <!-- CROP PANEL -->
+  <section class="panel" id="cropPanel">
+    <div class="studio">
+      <div class="ws-col">
+        <div class="glass toolbar-card cr-toolbar">
+          <div class="cr-nav">
+            <button type="button" class="btn sm ghost" id="crPrev" aria-label="Previous page"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+            <span class="cr-pageof">Page <input type="number" id="crPageNum" min="1" value="1" aria-label="Page number"> of <span id="crPageCount">0</span></span>
+            <button type="button" class="btn sm ghost" id="crNext" aria-label="Next page"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          </div>
+          <button type="button" class="btn sm" id="crAuto"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/><rect x="5" y="5" width="6" height="6" rx=".5"/></svg>Trim white edges</button>
+          <button type="button" class="btn sm ghost" id="crReset">Reset crop</button>
+          <span class="field-note" id="crHint">Drag the box's edges or corners to crop. Drag inside it to move it.</span>
+        </div>
+        <div class="workspace sg-work">
+          <input type="file" id="crFile" accept="application/pdf">
+          <div class="dropzone" id="crEmpty" role="button" tabindex="0" aria-label="Choose a PDF to crop or resize">
+            <div class="dz-art small" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5v10.5h10.5M1.5 4H12v10.5"/></svg></div>
+            <div>
+              <div class="dz-main">Drop a PDF to crop, resize or add margins</div>
+              <div class="dz-sub">Cut off white edges or part of a page, change pages to A4, Letter or any size, and add margins for printing or binding. Text stays sharp and searchable.</div>
+            </div>
+            <button type="button" class="btn primary dz-btn" id="crBrowse">Choose a PDF</button>
+          </div>
+          <div id="crWork" hidden>
+            <div class="cr-stage" id="crStage">
+              <div class="cr-page" id="crPage">
+                <canvas id="crCanvas"></canvas>
+                <div class="cr-box" id="crBox">
+                  <span data-h="n"></span><span data-h="s"></span><span data-h="e"></span><span data-h="w"></span>
+                  <span data-h="ne"></span><span data-h="nw"></span><span data-h="se"></span><span data-h="sw"></span>
+                </div>
+              </div>
+            </div>
+            <p class="field-note cr-size" id="crSizeNote"></p>
+          </div>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="side-section">
+          <span class="side-title">Which pages</span>
+          <div class="seg seg-full" role="radiogroup" aria-label="Which pages">
+            <label><input type="radio" name="crWhich" value="all" checked><span>All</span></label>
+            <label><input type="radio" name="crWhich" value="odd"><span>Odd</span></label>
+            <label><input type="radio" name="crWhich" value="even"><span>Even</span></label>
+            <label><input type="radio" name="crWhich" value="some"><span>Some</span></label>
+          </div>
+          <input type="text" class="text-input" id="crRange" placeholder="For example 1-3, 7" spellcheck="false" hidden style="margin-top:8px">
+          <label class="check-label" style="margin-top:10px"><span>Same crop on every page</span><input type="checkbox" id="crLinked" checked></label>
+        </div>
+        <div class="side-section">
+          <span class="side-title">Crop (cut off)</span>
+          <div class="cr-grid"><label class="cr-num"><span>Top</span><span class="num"><input type="number" id="crT" min="0" max="500" step="1" value="0"><span>mm</span></span></label><label class="cr-num"><span>Bottom</span><span class="num"><input type="number" id="crB" min="0" max="500" step="1" value="0"><span>mm</span></span></label><label class="cr-num"><span>Left</span><span class="num"><input type="number" id="crL" min="0" max="500" step="1" value="0"><span>mm</span></span></label><label class="cr-num"><span>Right</span><span class="num"><input type="number" id="crR" min="0" max="500" step="1" value="0"><span>mm</span></span></label></div>
+        </div>
+        <div class="side-section">
+          <span class="side-title">Page size</span>
+          <select id="crSize" class="text-input">
+            <option value="keep">Keep the size (after cropping)</option>
+            <option value="a4">A4 (210 × 297 mm)</option>
+            <option value="a5">A5 (148 × 210 mm)</option>
+            <option value="a3">A3 (297 × 420 mm)</option>
+            <option value="letter">Letter (8.5 × 11 in)</option>
+            <option value="legal">Legal (8.5 × 14 in)</option>
+            <option value="custom">Custom…</option>
+          </select>
+          <div class="cr-grid" id="crCustom" hidden><label class="cr-num"><span>Width</span><span class="num"><input type="number" id="crW" min="0" max="500" step="1" value="210"><span>mm</span></span></label><label class="cr-num"><span>Height</span><span class="num"><input type="number" id="crH" min="0" max="500" step="1" value="297"><span>mm</span></span></label></div>
+          <div id="crSizeOpts" hidden>
+            <div class="seg seg-full" role="radiogroup" aria-label="Turn the paper">
+              <label><input type="radio" name="crOrient" value="auto" checked><span>Match page</span></label>
+              <label><input type="radio" name="crOrient" value="portrait"><span>Portrait</span></label>
+              <label><input type="radio" name="crOrient" value="landscape"><span>Landscape</span></label>
+            </div>
+            <div class="seg seg-full" role="radiogroup" aria-label="How the page fits">
+              <label><input type="radio" name="crFit" value="fit" checked><span>Fit (nothing cut)</span></label>
+              <label><input type="radio" name="crFit" value="fill"><span>Fill (no gaps)</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="side-section">
+          <span class="side-title">Add margins</span>
+          <div class="cr-grid"><label class="cr-num"><span>All sides</span><span class="num"><input type="number" id="crMargin" min="0" max="500" step="1" value="0"><span>mm</span></span></label><label class="cr-num"><span>Binding side</span><span class="num"><input type="number" id="crGutter" min="0" max="500" step="1" value="0"><span>mm</span></span></label></div>
+          <p class="field-note">The binding side is the left of odd pages and the right of even pages, for printing on both sides.</p>
+        </div>
+        <div class="side-section">
+          <label class="side-title" for="crName">Save as</label>
+          <div class="input-suffix"><input type="text" id="crName" placeholder="cropped" spellcheck="false"><span class="ext-label">.pdf</span></div>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="btn primary big" id="crDownload" disabled>Download PDF</button>
+          <button type="button" class="btn" id="crShare" hidden>Share…</button>
+          <div class="studio-status" id="crStatus" role="status" aria-live="polite"></div>
+          <div class="tool-group center">
+            <button type="button" class="btn ghost sm" id="crReplace">Open another PDF</button>
+            <button type="button" class="btn ghost sm" id="crClear">Start over</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <!-- CREATE PANEL -->
   <section class="panel" id="createPanel">
     <nav class="sub-tabs" role="tablist" aria-label="What to create">
@@ -2755,6 +2877,7 @@
         <div><b>Mark up</b><span>Highlight, underline or strike out text, draw with a pen or marker, add boxes, circles and arrows, and leave sticky notes.</span></div>
         <div><b>Redact</b><span>Black out names, phone numbers, Aadhaar and PAN numbers or any part of a page. Find every match at once. The hidden content is removed from the file, not just covered.</span></div>
         <div><b>Compare</b><span>Put two versions of a PDF side by side and see every word that was added, removed or changed. Scanned pages are compared by how they look. Save a copy of the new PDF with each change marked.</span></div>
+        <div><b>Crop</b><span>Cut off white edges or part of each page, change pages to A4, Letter or any size, and add margins for printing or binding. Text stays sharp and searchable.</span></div>
         <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
@@ -13425,6 +13548,289 @@ const COMPARE = (() => {
 })();
 
 /* =========================================================
+   CROP: cut pages down, change their paper size and add margins.
+   A plain crop only changes each page's visible box, so everything on the
+   page (text, links, comments) stays as it was. A new size or margins
+   places the page, still as vector content, on a new sheet.
+========================================================= */
+const CROP = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('crStatus'));
+  const MM = 72 / 25.4, MIN = 20;
+  const pageEl = $('crPage'), boxEl = $('crBox'), canvas = $('crCanvas');
+  let file = null, pdf = null, pages = [], crops = [], cur = 0, drawTok = 0;
+  const zero = () => ({ t: 0, r: 0, b: 0, l: 0 });
+
+  async function open(f){
+    reset();
+    status('Opening the PDF…');
+    try{
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      try{ pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise; }
+      catch(err){
+        if(err && err.name === 'PasswordException'){ status('This PDF is password-protected. Remove the password first (Merge → Password and search).', true); return; }
+        throw err;
+      }
+      file = f;
+      for(let i = 1; i <= pdf.numPages; i++){
+        const pg = await pdf.getPage(i), vp = pg.getViewport({ scale: 1 });
+        pages.push({ w: vp.width, h: vp.height, vp, rot: pg.rotate });
+        crops.push(zero());
+      }
+      $('crName').value = f.name.replace(/\.pdf$/i, '') + '-cropped';
+      $('crPageCount').textContent = pdf.numPages; $('crPageNum').max = pdf.numPages;
+      $('crEmpty').hidden = true; $('crWork').hidden = false;
+      status('');
+      show(0);
+    }catch(err){ console.error(err); status('Couldn\'t open this PDF. It may be damaged.', true); }
+  }
+  function reset(){
+    if(pdf){ try{ pdf.destroy(); }catch(e){} }
+    pdf = null; file = null; pages = []; crops = []; cur = 0;
+    canvas.width = canvas.height = 0;
+    $('crEmpty').hidden = false; $('crWork').hidden = true;
+    sync();
+  }
+
+  /* ---- which pages ---- */
+  function chosen(){
+    const n = pages.length, w = getRadio('crWhich', 'all');
+    if(w === 'odd') return new Set(pages.map((_, i) => i).filter(i => i % 2 === 0));
+    if(w === 'even') return new Set(pages.map((_, i) => i).filter(i => i % 2 === 1));
+    if(w === 'some'){ const s = new Set(); parseRanges($('crRange').value, n).forEach(([a, b]) => { for(let i = a; i <= b; i++) s.add(i - 1); }); return s; }
+    return new Set(pages.map((_, i) => i));
+  }
+
+  /* ---- the page on screen ---- */
+  async function show(i){
+    if(!pdf) return;
+    cur = Math.max(0, Math.min(pages.length - 1, i));
+    $('crPageNum').value = cur + 1;
+    const P = pages[cur], stage = $('crStage');
+    const maxW = stage.clientWidth - 36, maxH = stage.clientHeight - 36;
+    const k = Math.min(maxW / P.w, maxH / P.h);
+    pageEl.style.width = Math.round(P.w * k) + 'px'; pageEl.style.height = Math.round(P.h * k) + 'px';
+    place(); sync();
+    const my = ++drawTok;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const page = await pdf.getPage(cur + 1);
+    const vp = page.getViewport({ scale: k * dpr });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: vp }).promise;
+    if(my !== drawTok){ c.width = c.height = 0; return; }
+    canvas.width = c.width; canvas.height = c.height; canvas.getContext('2d').drawImage(c, 0, 0);
+    c.width = c.height = 0;
+  }
+  function place(){
+    const P = pages[cur], c = crops[cur];
+    Object.assign(boxEl.style, { left: c.l / P.w * 100 + '%', top: c.t / P.h * 100 + '%', width: (P.w - c.l - c.r) / P.w * 100 + '%', height: (P.h - c.t - c.b) / P.h * 100 + '%' });
+    const on = chosen().has(cur);
+    pageEl.classList.toggle('off', !on);
+    $('crHint').textContent = on ? 'Drag the box\'s edges or corners to crop. Drag inside it to move it.' : 'This page is not one of the pages you picked, so it stays as it is.';
+    const f = (v) => String(Math.round(v / MM * 10) / 10);
+    for(const [id, k] of [['crT', 't'], ['crB', 'b'], ['crL', 'l'], ['crR', 'r']]) if(document.activeElement !== $(id)) $(id).value = f(c[k]);
+    const o = outSize(cur);
+    const mm = (a, b) => `${Math.round(a / MM)} × ${Math.round(b / MM)} mm`;
+    $('crSizeNote').textContent = on ? `Page ${cur + 1}: ${mm(P.w, P.h)} → ${mm(o.tw, o.th)}` : `Page ${cur + 1}: ${mm(P.w, P.h)}, not changed`;
+  }
+  // a crop on one page, or on every picked page when they share one
+  function setCrop(c){
+    const targets = $('crLinked').checked ? [...chosen()] : [cur];
+    if(!targets.includes(cur)) targets.push(cur);
+    for(const i of targets){
+      const P = pages[i];
+      const t = Math.max(0, Math.min(c.t, P.h - MIN)), l = Math.max(0, Math.min(c.l, P.w - MIN));
+      crops[i] = { t, l, b: Math.max(0, Math.min(c.b, P.h - t - MIN)), r: Math.max(0, Math.min(c.r, P.w - l - MIN)) };
+    }
+    place(); sync();
+  }
+
+  /* ---- dragging the box ---- */
+  pageEl.addEventListener('pointerdown', (e) => {
+    if(!pdf || e.button > 0 || !chosen().has(cur)) return;
+    e.preventDefault();
+    const P = pages[cur], s = pageEl.clientWidth / P.w, r = pageEl.getBoundingClientRect();
+    const pt = (ev) => [Math.max(0, Math.min(P.w, (ev.clientX - r.left) / s)), Math.max(0, Math.min(P.h, (ev.clientY - r.top) / s))];
+    const h = e.target.dataset.h || (e.target === boxEl ? 'move' : 'new');
+    const p0 = pt(e), c0 = { ...crops[cur] };
+    const x0 = c0.l, y0 = c0.t, x1 = P.w - c0.r, y1 = P.h - c0.b;
+    const move = (ev) => {
+      const p = pt(ev), dx = p[0] - p0[0], dy = p[1] - p0[1];
+      let L = x0, T = y0, R = x1, B = y1;
+      if(h === 'move'){
+        const w = x1 - x0, hh = y1 - y0;
+        L = Math.max(0, Math.min(P.w - w, x0 + dx)); T = Math.max(0, Math.min(P.h - hh, y0 + dy)); R = L + w; B = T + hh;
+      } else if(h === 'new'){
+        L = Math.min(p0[0], p[0]); R = Math.max(p0[0], p[0]); T = Math.min(p0[1], p[1]); B = Math.max(p0[1], p[1]);
+        if(R - L < MIN || B - T < MIN) return;
+      } else {
+        if(h.includes('w')) L = Math.min(x0 + dx, x1 - MIN);
+        if(h.includes('e')) R = Math.max(x1 + dx, x0 + MIN);
+        if(h.includes('n')) T = Math.min(y0 + dy, y1 - MIN);
+        if(h.includes('s')) B = Math.max(y1 + dy, y0 + MIN);
+      }
+      setCrop({ l: L, t: T, r: P.w - R, b: P.h - B });
+    };
+    const up = () => { pageEl.removeEventListener('pointermove', move); pageEl.removeEventListener('pointerup', up); pageEl.removeEventListener('pointercancel', up); };
+    try{ pageEl.setPointerCapture(e.pointerId); }catch(err){}
+    pageEl.addEventListener('pointermove', move); pageEl.addEventListener('pointerup', up); pageEl.addEventListener('pointercancel', up);
+  });
+  for(const [id, k] of [['crT', 't'], ['crB', 'b'], ['crL', 'l'], ['crR', 'r']]){
+    $(id).addEventListener('input', () => { if(!pdf) return; const v = Math.max(0, Number($(id).value) || 0) * MM; setCrop({ ...crops[cur], [k]: v }); });
+    $(id).addEventListener('change', place);
+  }
+
+  /* ---- cutting off white edges, page by page ---- */
+  async function autoTrim(){
+    if(!pdf) return;
+    const list = [...chosen()].sort((a, b) => a - b);
+    if(!list.length){ status('Pick the pages first.', true); return; }
+    const pad = 2 * MM;
+    let done = 0, blank = 0;
+    for(const i of list){
+      status(`Finding the white edges… page ${++done} of ${list.length}`);
+      const P = pages[i], page = await pdf.getPage(i + 1);
+      const W = 500, k = W / P.w, vp = page.getViewport({ scale: k });
+      const c = document.createElement('canvas'); c.width = W; c.height = Math.round(vp.height);
+      const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: x, viewport: vp }).promise;
+      const d = x.getImageData(0, 0, c.width, c.height).data, H = c.height;
+      const rows = new Uint16Array(H), cols = new Uint16Array(W);
+      for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
+        const p = (y * W + xx) * 4;
+        if(d[p] < 232 || d[p + 1] < 232 || d[p + 2] < 232){ rows[y]++; cols[xx]++; }
+      }
+      c.width = c.height = 0;
+      const first = (a) => a.findIndex(v => v > 1), last = (a) => a.length - 1 - [...a].reverse().findIndex(v => v > 1);
+      const t = first(rows);
+      if(t < 0){ blank++; continue; }
+      const b = last(rows), l = first(cols), r = last(cols);
+      crops[i] = { t: Math.max(0, t / k - pad), b: Math.max(0, (H - 1 - b) / k - pad), l: Math.max(0, l / k - pad), r: Math.max(0, (W - 1 - r) / k - pad) };
+    }
+    $('crLinked').checked = false;
+    status(`Trimmed the white edges of ${list.length - blank} page${list.length - blank === 1 ? '' : 's'}, each on its own, leaving 2 mm.${blank ? ` ${blank} blank page${blank === 1 ? ' was' : 's were'} left as ${blank === 1 ? 'it was' : 'they were'}.` : ''}`);
+    place(); sync();
+  }
+
+  /* ---- the new page sizes ---- */
+  function paper(){
+    const v = $('crSize').value;
+    if(v === 'keep') return null;
+    if(v === 'custom') return [Math.max(20, Number($('crW').value) || 210) * MM, Math.max(20, Number($('crH').value) || 297) * MM];
+    return PT_SIZES[v];
+  }
+  function outSize(i){
+    const P = pages[i], c = crops[i];
+    const cw = P.w - c.l - c.r, ch = P.h - c.t - c.b;
+    const m = Math.max(0, Number($('crMargin').value) || 0) * MM, g = Math.max(0, Number($('crGutter').value) || 0) * MM;
+    const pp = paper();
+    let tw, th;
+    if(!pp){ tw = cw + 2 * m + g; th = ch + 2 * m; }
+    else {
+      let [a, b] = pp; const o = getRadio('crOrient', 'auto');
+      const land = o === 'landscape' || (o === 'auto' && cw > ch);
+      if(land !== (a > b)) [a, b] = [b, a];
+      tw = a; th = b;
+    }
+    return { cw, ch, tw, th, m, g };
+  }
+  async function build(onPage){
+    const L = PDFLib;
+    const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
+    const pick = chosen(), list = [...pick].sort((a, b) => a - b);
+    const plain = !paper() && !(Number($('crMargin').value) > 0) && !(Number($('crGutter').value) > 0);
+    let k = 0;
+    for(const i of list){
+      onPage && onPage(++k, list.length);
+      const P = pages[i], c = crops[i], src = doc.getPage(i);
+      // the crop in the PDF's own coordinates, whatever the page's rotation
+      const a = P.vp.convertToPdfPoint(c.l, c.t), b = P.vp.convertToPdfPoint(P.w - c.r, P.h - c.b);
+      const box = { left: Math.min(a[0], b[0]), bottom: Math.min(a[1], b[1]), right: Math.max(a[0], b[0]), top: Math.max(a[1], b[1]) };
+      if(plain){
+        if(!(c.t || c.r || c.b || c.l)) continue;
+        const arr = doc.context.obj([box.left, box.bottom, box.right, box.top]);
+        src.node.set(L.PDFName.of('MediaBox'), arr);
+        src.node.set(L.PDFName.of('CropBox'), doc.context.obj([box.left, box.bottom, box.right, box.top]));
+        ['BleedBox', 'TrimBox', 'ArtBox'].forEach(n => src.node.delete(L.PDFName.of(n)));
+        continue;
+      }
+      const o = outSize(i);
+      const emb = await doc.embedPage(src, box);
+      const ew = box.right - box.left, eh = box.top - box.bottom;
+      const odd = i % 2 === 0;
+      const ax = o.m + (odd ? o.g : 0), ay = o.m, aw = o.tw - 2 * o.m - o.g, ah = o.th - 2 * o.m;
+      const fill = paper() && getRadio('crFit', 'fit') === 'fill';
+      const s = paper() ? (fill ? Math.max(aw / o.cw, ah / o.ch) : Math.min(aw / o.cw, ah / o.ch)) : 1;
+      const x0 = ax + (aw - o.cw * s) / 2, y0 = ay + (ah - o.ch * s) / 2;
+      const np = doc.insertPage(i, [o.tw, o.th]);
+      if(fill) np.pushOperators(L.pushGraphicsState(), L.rectangle(ax, ay, aw, ah), L.clip(), L.endPath());
+      const r = ((P.rot % 360) + 360) % 360;
+      const opt = r === 90 ? { x: x0, y: y0 + ew * s, rotate: L.degrees(-90) }
+        : r === 180 ? { x: x0 + ew * s, y: y0 + eh * s, rotate: L.degrees(180) }
+        : r === 270 ? { x: x0 + eh * s, y: y0, rotate: L.degrees(90) }
+        : { x: x0, y: y0 };
+      np.drawPage(emb, { ...opt, xScale: s, yScale: s });
+      if(fill) np.pushOperators(L.popGraphicsState());
+      doc.removePage(i + 1);
+    }
+    return await doc.save();
+  }
+  $('crDownload').addEventListener('click', async () => {
+    const btn = $('crDownload'); btn.disabled = true;
+    try{
+      status('Making your PDF…');
+      const out = await build((d, t) => status(`Making your PDF… page ${d} of ${t}`));
+      const name = sanitizeFilename($('crName').value.trim() || 'cropped') + '.pdf';
+      const f = new File([out], name, { type: 'application/pdf' });
+      downloadBlob(f, name);
+      status(`Downloaded ${name} (${formatSize(f.size)}).`);
+      offerShare($('crShare'), [f], name.replace(/\.pdf$/, ''));
+    }catch(err){
+      console.error(err);
+      status(/encrypt/i.test(err.message || '') ? 'This PDF is locked against changes, so it can\'t be cropped here.' : 'Couldn\'t make the PDF. Try again.', true);
+    }finally{ sync(); }
+  });
+  $('crShare').addEventListener('click', () => shareFrom($('crShare'), status));
+
+  function sync(){
+    const changed = pdf && (!!paper() || Number($('crMargin').value) > 0 || Number($('crGutter').value) > 0 || [...chosen()].some(i => { const c = crops[i]; return c.t || c.r || c.b || c.l; }));
+    $('crDownload').disabled = !changed || !chosen().size;
+    $('crCustom').hidden = $('crSize').value !== 'custom';
+    $('crSizeOpts').hidden = $('crSize').value === 'keep';
+    $('crRange').hidden = getRadio('crWhich', 'all') !== 'some';
+  }
+  const refresh = () => { sync(); if(pdf) place(); };
+  onRadios(['crWhich', 'crOrient', 'crFit'], refresh);
+  onAny(['crRange', 'crSize', 'crW', 'crH', 'crMargin', 'crGutter'], refresh);
+  $('crPrev').addEventListener('click', () => show(cur - 1));
+  $('crNext').addEventListener('click', () => show(cur + 1));
+  $('crPageNum').addEventListener('change', () => show((Number($('crPageNum').value) || 1) - 1));
+  $('crAuto').addEventListener('click', autoTrim);
+  $('crReset').addEventListener('click', () => { if(!pdf) return; for(const i of chosen()) crops[i] = zero(); status(''); place(); sync(); });
+  document.addEventListener('keydown', (e) => {
+    if(!$('cropPanel').classList.contains('active') || !pdf || e.target.closest('input, textarea, select')) return;
+    if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); show(cur + 1); }
+    if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); show(cur - 1); }
+  });
+  fileButton('crBrowse', 'crFile', ([f]) => open(f));
+  fileButton('crReplace', 'crFile', ([f]) => open(f));
+  const dz = $('crEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) open(f); else status('Drop a PDF here.', true); });
+  dz.addEventListener('click', (e) => { if(!e.target.closest('button')) $('crFile').click(); });
+  $('crClear').addEventListener('click', reset);
+  // the page is sized to the space it has, so draw it again when that changes
+  let rt = null;
+  const again = () => { clearTimeout(rt); rt = setTimeout(() => { if(pdf && $('cropPanel').classList.contains('active')) show(cur); }, 150); };
+  window.addEventListener('resize', again);
+  document.querySelector('.tab[data-tab="crop"]').addEventListener('click', again);
+  sync();
+  return { open, build, show, autoTrim, get crops(){ return crops; }, setCrop, outSize };
+})();
+
+/* =========================================================
    USAGE COUNTS (anonymous): which tool was used, never files or personal details.
    Read on the /admin page. Skipped when the browser asks not to be tracked.
 ========================================================= */
@@ -13458,6 +13864,7 @@ const STATS = (() => {
     if(t === 'markup') return 'markup';
     if(t === 'redact') return 'redact';
     if(t === 'compare') return 'compare';
+    if(t === 'crop') return 'crop';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
   }
