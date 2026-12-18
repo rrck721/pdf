@@ -1057,6 +1057,47 @@
   .rd-find{ display:flex; gap:6px; }
   .rd-find input{ flex:1; min-width:0; }
   .rd-presets{ display:flex; flex-direction:column; gap:2px; margin:10px 0 8px; }
+  .cp-toolbar{ display:flex; flex-direction:column; gap:10px; }
+  .cp-slots{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; }
+  .cp-slot{ display:flex; align-items:center; gap:8px; min-width:0; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); }
+  .cp-slot.drag{ border-color:var(--accent); }
+  .cp-slot input[type=file], #cpFileBoth{ display:none; }
+  .cp-fname{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--muted); }
+  .cp-tag{ flex:none; font-size:11px; font-weight:700; letter-spacing:.03em; padding:2px 7px; border-radius:999px; color:#fff; }
+  .cp-tag-old{ background:#d64545; } .cp-tag-new{ background:#2f9e55; }
+  .cp-opts{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .cp-sync{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); cursor:pointer; }
+  .cp-which{ display:none; }
+  .cp-cols{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cp-col{ min-width:0; display:flex; flex-direction:column; gap:6px; }
+  .cp-head{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); min-width:0; }
+  .cp-head span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cp-pages{ height:calc(100vh - 290px); gap:14px; }
+  .cp-layer{ position:absolute; inset:0; pointer-events:none; }
+  .cp-mark{ position:absolute; border-radius:2px; mix-blend-mode:multiply; }
+  .cp-mark.del{ background:rgba(255,90,90,.42); }
+  .cp-mark.add{ background:rgba(70,200,110,.42); }
+  .cp-mark.look{ background:rgba(255,170,0,.16); outline:2px solid rgba(240,150,0,.9); mix-blend-mode:normal; }
+  .cp-mark.flash{ animation:cpflash 1.2s ease 2; }
+  @keyframes cpflash{ 50%{ box-shadow:0 0 0 4px rgba(109,74,255,.6); } }
+  .cp-page-note{ position:absolute; left:8px; top:8px; font-size:11px; font-weight:600; padding:3px 8px; border-radius:999px; background:#2f9e55; color:#fff; }
+  .cp-page-note.gone{ background:#d64545; }
+  .cp-stats{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .cp-chip{ font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); }
+  .cp-chip.add{ color:#2f9e55; } .cp-chip.del{ color:#d64545; } .cp-chip.mod{ color:#b7791f; }
+  .cp-list{ display:flex; flex-direction:column; gap:4px; max-height:46vh; overflow:auto; overscroll-behavior:contain; }
+  .cp-item{ text-align:left; display:flex; flex-direction:column; gap:2px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); cursor:pointer; font:inherit; font-size:12.5px; line-height:1.35; }
+  .cp-item:hover{ border-color:var(--accent); }
+  .cp-item small{ color:var(--muted); font-size:11px; }
+  .cp-item del{ color:#d64545; } .cp-item ins{ color:#2f9e55; text-decoration:none; }
+  @media (max-width: 720px){
+    .cp-slots{ grid-template-columns:1fr; }
+    .cp-swap{ justify-self:center; }
+    .cp-which{ display:inline-flex; }
+    .cp-cols{ grid-template-columns:1fr; }
+    .cp-cols[data-show="new"] .cp-col[data-side="old"], .cp-cols[data-show="old"] .cp-col[data-side="new"]{ display:none; }
+    .cp-pages{ height:70vh; }
+  }
   @media (max-width: 980px){ .sg-pages{ height:70vh; } }
 
   .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
@@ -1167,6 +1208,7 @@
     <button type="button" class="tab" data-tab="sign" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5c2-.2 3.2-1.6 4-3.3.9-2 1.7-3.6 3-3.6 1.6 0 .6 3.6 2 3.6.7 0 1.2-.7 1.6-1.4"/><path d="M2 15h12"/></svg><span>Sign</span></button>
     <button type="button" class="tab" data-tab="markup" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l3.5 3.5-6.2 6.2H3.8V8.7z"/><path d="M2 14.5h12"/></svg><span>Mark up</span></button>
     <button type="button" class="tab" data-tab="redact" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h7"/><rect x="5" y="6.6" width="7.5" height="2.8" rx=".4" fill="currentColor"/></svg><span>Redact</span></button>
+    <button type="button" class="tab" data-tab="compare" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.5" width="5.2" height="11" rx="1"/><rect x="9" y="2.5" width="5.2" height="11" rx="1"/><path d="M3.4 6h2M3.4 8.5h2M10.6 6h2M10.6 8.5h2"/></svg><span>Compare</span></button>
     <button type="button" class="tab" data-tab="create" role="tab"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l1.6 3.6 3.9.4-2.9 2.6.8 3.8L8 10.3l-3.4 1.9.8-3.8L2.5 5.8l3.9-.4z"/></svg><span>Create</span></button>
   </nav>
 
@@ -2088,6 +2130,79 @@
     </div>
   </section>
 
+  <!-- COMPARE PANEL -->
+  <section class="panel" id="comparePanel">
+    <div class="studio">
+      <div class="ws-col">
+        <div class="glass toolbar-card cp-toolbar">
+          <div class="cp-slots">
+            <div class="cp-slot" id="cpSlotOld">
+              <span class="cp-tag cp-tag-old">Old</span>
+              <span class="cp-fname" id="cpNameOld">No file yet</span>
+              <button type="button" class="btn sm" id="cpPickOld">Choose</button>
+              <input type="file" id="cpFileOld" accept="application/pdf">
+            </div>
+            <button type="button" class="btn sm ghost cp-swap" id="cpSwap" title="Swap old and new" aria-label="Swap old and new" disabled><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5v9M4 12.5l-2-2M4 12.5l2-2M12 12.5v-9M12 3.5l-2 2M12 3.5l2 2"/></svg></button>
+            <div class="cp-slot" id="cpSlotNew">
+              <span class="cp-tag cp-tag-new">New</span>
+              <span class="cp-fname" id="cpNameNew">No file yet</span>
+              <button type="button" class="btn sm" id="cpPickNew">Choose</button>
+              <input type="file" id="cpFileNew" accept="application/pdf">
+            </div>
+          </div>
+          <div class="cp-opts">
+            <div class="seg" role="radiogroup" aria-label="How to compare">
+              <label><input type="radio" name="cpMode" value="auto" checked><span>Auto</span></label>
+              <label><input type="radio" name="cpMode" value="text"><span>Words</span></label>
+              <label><input type="radio" name="cpMode" value="look"><span>Looks</span></label>
+            </div>
+            <label class="cp-sync"><input type="checkbox" id="cpSync" checked> Scroll together</label>
+            <div class="seg cp-which" role="radiogroup" aria-label="Which version to show">
+              <label><input type="radio" name="cpShow" value="old"><span>Old</span></label>
+              <label><input type="radio" name="cpShow" value="new" checked><span>New</span></label>
+            </div>
+          </div>
+          <span class="field-note" id="cpModeNote"></span>
+        </div>
+        <div class="workspace sg-work">
+          <div class="dropzone" id="cpEmpty" role="button" tabindex="0" aria-label="Choose two PDFs to compare">
+            <div class="dz-art small" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.5" width="5.2" height="11" rx="1"/><rect x="9" y="2.5" width="5.2" height="11" rx="1"/><path d="M3.4 6h2M3.4 8.5h2M10.6 6h2M10.6 8.5h2"/></svg></div>
+            <div>
+              <div class="dz-main">Drop two versions of a PDF</div>
+              <div class="dz-sub">See every word that was added, removed or changed, side by side. Scanned pages are compared by how they look.</div>
+            </div>
+            <button type="button" class="btn primary dz-btn" id="cpBrowse">Choose two PDFs</button>
+            <input type="file" id="cpFileBoth" accept="application/pdf" multiple>
+          </div>
+          <div id="cpWork" hidden>
+            <div class="cp-cols" id="cpCols">
+              <div class="cp-col" data-side="old"><div class="cp-head"><span class="cp-tag cp-tag-old">Old</span><span id="cpHeadOld"></span></div><div class="sg-pages cp-pages" id="cpPagesOld"></div></div>
+              <div class="cp-col" data-side="new"><div class="cp-head"><span class="cp-tag cp-tag-new">New</span><span id="cpHeadNew"></span></div><div class="sg-pages cp-pages" id="cpPagesNew"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="side-section">
+          <span class="side-title">Changes</span>
+          <div class="cp-stats" id="cpStats"><span class="field-note">Choose the old and the new PDF.</span></div>
+          <div class="cp-list" id="cpList"></div>
+        </div>
+        <div class="side-section">
+          <label class="side-title" for="cpOutName">Save a marked copy of the new PDF</label>
+          <div class="input-suffix"><input type="text" id="cpOutName" placeholder="changes" spellcheck="false"><span class="ext-label">.pdf</span></div>
+          <p class="field-note">Each change is a comment: added words are highlighted green, changed words say what they were, and removed words get a red note.</p>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="btn primary big" id="cpDownload" disabled>Download marked copy</button>
+          <button type="button" class="btn" id="cpShare" hidden>Share…</button>
+          <div class="studio-status" id="cpStatus" role="status" aria-live="polite"></div>
+          <div class="tool-group center"><button type="button" class="btn ghost sm" id="cpClear">Start over</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <!-- CREATE PANEL -->
   <section class="panel" id="createPanel">
     <nav class="sub-tabs" role="tablist" aria-label="What to create">
@@ -2639,6 +2754,7 @@
         <div><b>Sign</b><span>Fill in PDF forms and add your signature, initials, text, dates and ticks.</span></div>
         <div><b>Mark up</b><span>Highlight, underline or strike out text, draw with a pen or marker, add boxes, circles and arrows, and leave sticky notes.</span></div>
         <div><b>Redact</b><span>Black out names, phone numbers, Aadhaar and PAN numbers or any part of a page. Find every match at once. The hidden content is removed from the file, not just covered.</span></div>
+        <div><b>Compare</b><span>Put two versions of a PDF side by side and see every word that was added, removed or changed. Scanned pages are compared by how they look. Save a copy of the new PDF with each change marked.</span></div>
         <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
         <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
@@ -12825,6 +12941,490 @@ const REDACT = (() => {
 })();
 
 /* =========================================================
+   COMPARE: two versions of a PDF side by side. Text is compared line by
+   line, then word by word inside the lines that differ (Myers diff).
+   Pages without text are compared by their pixels.
+========================================================= */
+const COMPARE = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('cpStatus'));
+  const meter = document.createElement('canvas').getContext('2d');
+  const side = { old: null, new: null };   // { file, pdf, pages:[{ w, h, vp, el, canvas, layer, words, hasText }], box }
+  let changes = [], looks = [], extra = [], token = 0, syncing = false;
+
+  /* ---- shortest edit script between two lists (Myers) ---- */
+  function myers(A, B, cap){
+    const N = A.length, M = B.length, MAX = N + M, off = MAX + 1;
+    const V = new Int32Array(2 * MAX + 3);
+    const trace = [];
+    for(let d = 0; d <= Math.min(MAX, cap); d++){
+      trace.push(V.slice(off - d - 1, off + d + 2));
+      for(let k = -d; k <= d; k += 2){
+        let x = (k === -d || (k !== d && V[off + k - 1] < V[off + k + 1])) ? V[off + k + 1] : V[off + k - 1] + 1;
+        let y = x - k;
+        while(x < N && y < M && A[x] === B[y]){ x++; y++; }
+        V[off + k] = x;
+        if(x >= N && y >= M){
+          const ops = [];
+          let px = N, py = M;
+          for(let e = d; e > 0; e--){
+            const v = trace[e], at = (kk) => v[kk + e + 1], kk = px - py;
+            const pk = (kk === -e || (kk !== e && at(kk - 1) < at(kk + 1))) ? kk + 1 : kk - 1;
+            const sx = at(pk), sy = sx - pk;
+            while(px > sx && py > sy){ ops.push(['=', px - 1, py - 1]); px--; py--; }
+            if(px === sx) ops.push(['+', -1, py - 1]); else ops.push(['-', px - 1, -1]);
+            px = sx; py = sy;
+          }
+          while(px > 0 && py > 0){ ops.push(['=', px - 1, py - 1]); px--; py--; }
+          return ops.reverse();
+        }
+      }
+    }
+    return null;   // too different to line up: treat it all as replaced
+  }
+  function diff(a, b, cap = 2500){
+    let s = 0; while(s < a.length && s < b.length && a[s] === b[s]) s++;
+    let ea = a.length, eb = b.length; while(ea > s && eb > s && a[ea - 1] === b[eb - 1]){ ea--; eb--; }
+    const out = [];
+    for(let i = 0; i < s; i++) out.push(['=', i, i]);
+    const A = a.slice(s, ea), B = b.slice(s, eb);
+    const mid = (A.length && B.length) ? myers(A, B, cap) : null;
+    if(mid) mid.forEach(([o, i, j]) => out.push([o, i < 0 ? -1 : i + s, j < 0 ? -1 : j + s]));
+    else { A.forEach((_, i) => out.push(['-', s + i, -1])); B.forEach((_, j) => out.push(['+', -1, s + j])); }
+    for(let i = 0; i < a.length - ea; i++) out.push(['=', ea + i, eb + i]);
+    return out;
+  }
+
+  /* ---- reading the text of a PDF as lines of words with their places ---- */
+  async function readText(S, onPage){
+    const lines = [];
+    for(let i = 0; i < S.pdf.numPages; i++){
+      const info = S.pages[i];
+      const page = await S.pdf.getPage(i + 1);
+      const tc = await page.getTextContent();
+      let line = null, words = 0;
+      for(const t of tc.items){
+        if(t.str === undefined) continue;
+        const m = pdfjsLib.Util.transform(info.vp.transform, t.transform);
+        const fh = Math.hypot(m[2], m[3]);
+        const k = Math.hypot(m[0], m[1]) / (Math.hypot(t.transform[0], t.transform[1]) || 1);
+        const w = (t.width || 0) * (k || 1);
+        const base = m[5], flat = m[0] > 0 && Math.abs(m[1]) <= m[0] * 0.2;
+        if(!line || Math.abs(base - line.base) > fh * 0.5){ line = { page: i, base, words: [] }; lines.push(line); }
+        if(t.str.trim()){
+          meter.font = `100px ${(tc.styles[t.fontName] || {}).fontFamily || 'sans-serif'}`;
+          const total = meter.measureText(t.str).width || 1;
+          const X = (c) => m[4] + w * meter.measureText(t.str.slice(0, c)).width / total;
+          for(const mm of t.str.matchAll(/\S+/g)){
+            const x0 = flat ? X(mm.index) : m[4], x1 = flat ? X(mm.index + mm[0].length) : m[4] + Math.max(w, fh);
+            line.words.push({ t: mm[0].normalize('NFC'), page: i, x: x0, y: base - fh * 0.84, w: Math.max(1, x1 - x0), h: fh * 1.1 });
+            words++;
+          }
+        }
+        if(t.hasEOL) line = null;
+      }
+      info.hasText = words > 3;
+      onPage && onPage(i + 1, S.pdf.numPages);
+    }
+    return lines.filter(l => l.words.length);
+  }
+
+  /* ---- the pages on screen ---- */
+  function makeIO(S){
+    return new IntersectionObserver((entries) => {
+      for(const en of entries){
+        const info = S.pages.find(p => p.el === en.target);
+        if(!info) continue;
+        info.near = en.isIntersecting;
+        if(en.isIntersecting) drawPage(S, info);
+        else if(info.drawn){ info.canvas.width = info.canvas.height = 0; info.drawn = 0; }
+      }
+    }, { root: S.box, rootMargin: '800px 0px' });
+  }
+  async function drawPage(S, info){
+    const cssW = info.el.clientWidth;
+    if(!cssW) return;
+    const want = Math.round(cssW * Math.min(2, window.devicePixelRatio || 1));
+    if(info.drawn === want || info.busy) return;
+    info.busy = true;
+    try{
+      const page = await S.pdf.getPage(info.index + 1);
+      const vp = page.getViewport({ scale: want / info.w });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: x, viewport: vp }).promise;
+      if(!info.near){ c.width = c.height = 0; return; }
+      info.canvas.width = c.width; info.canvas.height = c.height;
+      info.canvas.getContext('2d').drawImage(c, 0, 0);
+      c.width = c.height = 0;
+      info.drawn = want;
+    }catch(e){ console.error(e); }
+    finally{ info.busy = false; }
+  }
+  async function load(which, f){
+    const S0 = side[which];
+    if(S0){ S0.io && S0.pages.forEach(p => S0.io.unobserve(p.el)); try{ S0.pdf.destroy(); }catch(e){} }
+    side[which] = null;
+    $('cpName' + cap(which)).textContent = f.name;
+    const box = $('cpPages' + cap(which));
+    box.innerHTML = '';
+    try{
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      const S = { file: f, pdf, pages: [], box };
+      S.io = makeIO(S);
+      for(let i = 1; i <= pdf.numPages; i++){
+        const vp = (await pdf.getPage(i)).getViewport({ scale: 1 });
+        const el = document.createElement('div');
+        el.className = 'sg-page';
+        el.style.aspectRatio = `${vp.width} / ${vp.height}`;
+        el.innerHTML = `<canvas></canvas><div class="cp-layer"></div><span class="sg-pnum">${i} / ${pdf.numPages}</span>`;
+        box.appendChild(el);
+        const info = { index: i - 1, w: vp.width, h: vp.height, vp, el, canvas: el.querySelector('canvas'), layer: el.querySelector('.cp-layer'), drawn: 0 };
+        S.pages.push(info);
+        S.io.observe(el);
+      }
+      side[which] = S;
+      $('cpHead' + cap(which)).textContent = `${f.name} · ${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'}`;
+    }catch(err){
+      console.error(err);
+      $('cpName' + cap(which)).textContent = 'No file yet';
+      status(err && err.name === 'PasswordException' ? `${f.name} is password-protected. Remove the password first (Merge → Password and search).` : `Couldn't open ${f.name}. It may be damaged.`, true);
+      return;
+    }
+    $('cpEmpty').hidden = true; $('cpWork').hidden = false;
+    if(which === 'new') $('cpOutName').value = f.name.replace(/\.pdf$/i, '') + '-changes';
+    run();
+  }
+  const cap = (w) => w === 'old' ? 'Old' : 'New';
+
+  /* ---- comparing ---- */
+  async function run(){
+    const my = ++token;
+    changes = []; looks = []; extra = [];
+    paint(); sync();
+    if(!side.old || !side.new) { $('cpStats').innerHTML = `<span class="field-note">Now choose the ${side.old ? 'new' : 'old'} PDF.</span>`; return; }
+    const mode = getRadio('cpMode', 'auto');
+    try{
+      status('Reading the text…');
+      const [A, B] = [await readText(side.old, (d, t) => my === token && status(`Reading the old PDF… page ${d} of ${t}`)),
+                      await readText(side.new, (d, t) => my === token && status(`Reading the new PDF… page ${d} of ${t}`))];
+      if(my !== token) return;
+      const textOk = side.old.pages.some(p => p.hasText) && side.new.pages.some(p => p.hasText);
+      const useText = mode === 'text' || (mode === 'auto' && textOk);
+      if(useText){
+        status('Comparing the words…');
+        await new Promise(r => setTimeout(r, 0));
+        compareText(A, B);
+      }
+      // pages compared by their looks: every page in Looks mode, pages without text in Auto mode
+      const n = Math.min(side.old.pdf.numPages, side.new.pdf.numPages);
+      const pairs = [];
+      for(let i = 0; i < n; i++){
+        if(mode === 'look' || (mode === 'auto' && (!useText || !side.old.pages[i].hasText || !side.new.pages[i].hasText))) pairs.push(i);
+      }
+      for(let k = 0; k < pairs.length; k++){
+        if(my !== token) return;
+        status(`Comparing how the pages look… ${k + 1} of ${pairs.length}`);
+        await compareLook(pairs[k]);
+      }
+      // a page only in one file: listed on its own unless its words already show as added or removed
+      for(let i = n; i < side.old.pdf.numPages; i++) extra.push({ side: 'old', page: i, listed: !(useText && side.old.pages[i].hasText) });
+      for(let i = n; i < side.new.pdf.numPages; i++) extra.push({ side: 'new', page: i, listed: !(useText && side.new.pages[i].hasText) });
+      if(my !== token) return;
+      $('cpModeNote').textContent = mode === 'auto'
+        ? (useText ? (pairs.length ? `Words compared; ${pairs.length} page${pairs.length === 1 ? '' : 's'} without text compared by looks.` : 'Words compared.') : 'These PDFs have no text to read (scans), so the pages are compared by how they look.')
+        : mode === 'text' ? (textOk ? 'Words compared.' : 'One of the PDFs has no text to read. Try Looks.') : 'Pages compared by how they look, page by page.';
+      status('');
+      paint(); list(); sync();
+    }catch(err){ console.error(err); if(my === token) status('Couldn\'t compare these PDFs.', true); }
+  }
+  function compareText(A, B){
+    const norm = (l) => l.words.map(w => w.t).join(' ');
+    const ops = diff(A.map(norm), B.map(norm), 4000);
+    const flush = (oldLines, newLines) => {
+      if(!oldLines.length && !newLines.length) return;
+      const ow = oldLines.flatMap(l => l.words), nw = newLines.flatMap(l => l.words);
+      const wops = diff(ow.map(w => w.t), nw.map(w => w.t), 3000);
+      let cur = null;
+      const end = () => { if(cur && (cur.old.length || cur.new.length)) changes.push(cur); cur = null; };
+      for(const [o, i, j] of wops){
+        if(o === '='){ if(cur){ cur.nextNew = nw[j]; cur.nextOld = ow[i]; } end(); prevNew = nw[j]; prevOld = ow[i]; continue; }
+        if(!cur) cur = { old: [], new: [], prevNew, prevOld };
+        if(o === '-') cur.old.push(ow[i]); else cur.new.push(nw[j]);
+      }
+      end();
+    };
+    let prevNew = null, prevOld = null, ol = [], nl = [];
+    for(const [o, i, j] of ops){
+      if(o === '='){
+        flush(ol, nl); ol = []; nl = [];
+        prevOld = A[i].words[A[i].words.length - 1]; prevNew = B[j].words[B[j].words.length - 1];
+        // changes found inside this hunk need the next equal word as their anchor
+        for(let c = changes.length - 1; c >= 0 && !changes[c].nextNew; c--){ changes[c].nextNew = B[j].words[0]; changes[c].nextOld = A[i].words[0]; }
+        continue;
+      }
+      if(o === '-') ol.push(A[i]); else nl.push(B[j]);
+    }
+    flush(ol, nl);
+    changes.forEach((c, k) => { c.id = k; c.kind = c.old.length && c.new.length ? 'mod' : c.new.length ? 'add' : 'del'; });
+  }
+  async function renderSmall(S, i, W){
+    const page = await S.pdf.getPage(i + 1);
+    const info = S.pages[i];
+    const vp = page.getViewport({ scale: W / info.w });
+    const c = document.createElement('canvas'); c.width = W; c.height = Math.round(vp.height);
+    const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: vp }).promise;
+    return c;
+  }
+  async function compareLook(i){
+    const W = 700, a = await renderSmall(side.old, i, W), b = await renderSmall(side.new, i, W);
+    const H = Math.min(a.height, b.height), G = 8;
+    const da = a.getContext('2d').getImageData(0, 0, W, H).data, db = b.getContext('2d').getImageData(0, 0, W, H).data;
+    a.width = a.height = b.width = b.height = 0;
+    const cw = Math.ceil(W / G), ch = Math.ceil(H / G), cells = new Uint16Array(cw * ch);
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      const p = (y * W + x) * 4;
+      const d = Math.abs(da[p] - db[p]) + Math.abs(da[p + 1] - db[p + 1]) + Math.abs(da[p + 2] - db[p + 2]);
+      if(d > 120) cells[((y / G) | 0) * cw + ((x / G) | 0)]++;
+    }
+    // join changed cells that touch (or nearly) into boxes
+    const on = (k) => cells[k] > 3, seen = new Uint8Array(cw * ch);
+    const scaleOld = side.old.pages[i].w / W, scaleNew = side.new.pages[i].w / W;
+    for(let k = 0; k < cells.length; k++){
+      if(!on(k) || seen[k]) continue;
+      let x0 = cw, y0 = ch, x1 = 0, y1 = 0, n = 0;
+      const stack = [k]; seen[k] = 1;
+      while(stack.length){
+        const q = stack.pop(), qx = q % cw, qy = (q / cw) | 0; n++;
+        x0 = Math.min(x0, qx); y0 = Math.min(y0, qy); x1 = Math.max(x1, qx); y1 = Math.max(y1, qy);
+        for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++){
+          const nx = qx + dx, ny = qy + dy;
+          if(nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
+          const r = ny * cw + nx;
+          if(!seen[r] && on(r)){ seen[r] = 1; stack.push(r); }
+        }
+      }
+      if(n < 2) continue;   // a speck
+      const box = (s) => ({ x: x0 * G * s - 2, y: y0 * G * s - 2, w: (x1 - x0 + 1) * G * s + 4, h: (y1 - y0 + 1) * G * s + 4 });
+      looks.push({ id: 'l' + looks.length, page: i, old: box(scaleOld), new: box(scaleNew) });
+    }
+  }
+
+  /* ---- showing the changes ---- */
+  function mark(S, page, r, cls, id){
+    const info = S.pages[page]; if(!info) return;
+    const d = document.createElement('div');
+    d.className = 'cp-mark ' + cls; d.dataset.id = id;
+    Object.assign(d.style, { left: (r.x - 1) / info.w * 100 + '%', top: r.y / info.h * 100 + '%', width: (r.w + 2) / info.w * 100 + '%', height: r.h / info.h * 100 + '%' });
+    info.layer.appendChild(d);
+  }
+  function paint(){
+    for(const S of [side.old, side.new]) if(S) S.pages.forEach(p => p.layer.replaceChildren());
+    if(!side.old || !side.new) return;
+    for(const c of changes){
+      c.old.forEach(w => mark(side.old, w.page, w, 'del', c.id));
+      c.new.forEach(w => mark(side.new, w.page, w, 'add', c.id));
+    }
+    for(const l of looks){ mark(side.old, l.page, l.old, 'look', l.id); mark(side.new, l.page, l.new, 'look', l.id); }
+    for(const e of extra){
+      const info = side[e.side].pages[e.page];
+      const n = document.createElement('span');
+      n.className = 'cp-page-note' + (e.side === 'old' ? ' gone' : '');
+      n.textContent = e.side === 'old' ? 'Page removed' : 'New page';
+      info.layer.appendChild(n);
+    }
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clip = (s, n = 90) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+  const textOf = (ws) => ws.map(w => w.t).join(' ');
+  function list(){
+    const add = changes.filter(c => c.kind === 'add').length, del = changes.filter(c => c.kind === 'del').length, mod = changes.filter(c => c.kind === 'mod').length;
+    const total = changes.length + looks.length + extra.length;
+    $('cpStats').innerHTML = total
+      ? [mod && `<span class="cp-chip mod">${mod} changed</span>`, add && `<span class="cp-chip add">${add} added</span>`, del && `<span class="cp-chip del">${del} removed</span>`,
+         looks.length && `<span class="cp-chip mod">${looks.length} area${looks.length === 1 ? ' looks' : 's look'} different</span>`,
+         extra.length && `<span class="cp-chip">${extra.length} page${extra.length === 1 ? '' : 's'} only in one file</span>`].filter(Boolean).join('')
+      : '<span class="cp-chip add">No differences found</span>';
+    const L = $('cpList');
+    L.replaceChildren();
+    const items = [
+      ...changes.map(c => ({ page: (c.new[0] || c.nextNew || c.prevNew || c.old[0]).page, at: (c.new[0] || c.old[0]).y, c })),
+      ...looks.map(l => ({ page: l.page, at: l.new.y, l })),
+      ...extra.filter(e => e.listed).map(e => ({ page: e.page, at: -1, e }))
+    ].sort((a, b) => a.page - b.page || a.at - b.at);
+    for(const it of items.slice(0, 1500)){
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cp-item';
+      if(it.c){
+        const c = it.c;
+        const body = c.kind === 'mod' ? `<del>${esc(clip(textOf(c.old)))}</del> → <ins>${esc(clip(textOf(c.new)))}</ins>`
+          : c.kind === 'add' ? `<ins>+ ${esc(clip(textOf(c.new)))}</ins>` : `<del>− ${esc(clip(textOf(c.old)))}</del>`;
+        b.innerHTML = `<small>Page ${it.page + 1} · ${c.kind === 'mod' ? 'Changed' : c.kind === 'add' ? 'Added' : 'Removed'}</small><span>${body}</span>`;
+        b.addEventListener('click', () => focus(c.old[0] || c.nextOld || c.prevOld, c.new[0] || c.nextNew || c.prevNew, c.id));
+      } else if(it.l){
+        b.innerHTML = `<small>Page ${it.page + 1} · Looks different</small><span>An area of the page changed</span>`;
+        b.addEventListener('click', () => focus({ page: it.l.page, ...it.l.old }, { page: it.l.page, ...it.l.new }, it.l.id));
+      } else {
+        b.innerHTML = `<small>Page ${it.page + 1}</small><span>${it.e.side === 'old' ? 'Only in the old PDF (removed)' : 'Only in the new PDF (added)'}</span>`;
+        b.addEventListener('click', () => focus(it.e.side === 'old' ? { page: it.page, y: 0 } : null, it.e.side === 'new' ? { page: it.page, y: 0 } : null));
+      }
+      L.appendChild(b);
+    }
+    if(items.length > 1500){ const p = document.createElement('p'); p.className = 'field-note'; p.textContent = `And ${items.length - 1500} more. These two files are very different.`; L.appendChild(p); }
+  }
+  function scrollTo(S, at){
+    if(!S || !at) return;
+    const info = S.pages[at.page]; if(!info) return;
+    syncing = true;
+    S.box.scrollTo({ top: info.el.offsetTop - S.box.offsetTop + (at.y || 0) / info.h * info.el.clientHeight - S.box.clientHeight * 0.3, behavior: 'smooth' });
+    setTimeout(() => { syncing = false; }, 700);
+  }
+  function focus(a, b, id){
+    scrollTo(side.old, a); scrollTo(side.new, b);
+    if(a && !b) setShow('old'); else if(b) setShow('new');
+    if(id !== undefined) document.querySelectorAll(`#cpCols .cp-mark[data-id="${id}"]`).forEach(m => { m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); });
+  }
+  function setShow(v){ $('cpCols').dataset.show = v; document.querySelectorAll('input[name=cpShow]').forEach(r => { r.checked = r.value === v; }); }
+  // scrolling one side moves the other to the same place
+  ['Old', 'New'].forEach((n, k) => {
+    const me = $('cpPages' + n), other = $('cpPages' + (k ? 'Old' : 'New'));
+    me.addEventListener('scroll', () => {
+      if(syncing || !$('cpSync').checked) return;
+      syncing = true;
+      const r = me.scrollTop / Math.max(1, me.scrollHeight - me.clientHeight);
+      other.scrollTop = r * (other.scrollHeight - other.clientHeight);
+      requestAnimationFrame(() => { syncing = false; });
+    });
+  });
+
+  /* ---- the marked copy of the new PDF ---- */
+  async function build(){
+    const L = PDFLib;
+    const doc = await PDFDocument.load(new Uint8Array(await side.new.file.arrayBuffer()));
+    const ctx = doc.context, now = L.PDFString.fromDate(new Date());
+    const add = (pageIndex, subtype, rect, color, ops, extra, text, multiply, bbox) => {
+      const res = multiply ? { ExtGState: { PBMul: { Type: 'ExtGState', BM: 'Multiply' } } } : {};
+      const ap = ctx.register(ctx.formXObject(ops, { BBox: bbox || rect, Resources: res }));
+      const page = doc.getPage(pageIndex);
+      const a = ctx.obj({ Type: 'Annot', Subtype: subtype, Rect: rect, C: color, F: 4, M: now, T: L.PDFHexString.fromText('Compare'), AP: { N: ap }, P: page.ref, ...extra });
+      if(text) a.set(L.PDFName.of('Contents'), L.PDFHexString.fromText(text));
+      page.node.addAnnot(ctx.register(a));
+    };
+    const P = (info, x, y) => info.vp.convertToPdfPoint(x, y);
+    const GREEN = [0.45, 0.86, 0.5], RED = [0.9, 0.25, 0.25], AMBER = [0.95, 0.6, 0.05];
+    for(const c of changes){
+      const old = textOf(c.old);
+      if(c.new.length){
+        // one highlight per page, one box per line
+        const byPage = new Map();
+        c.new.forEach(w => { if(!byPage.has(w.page)) byPage.set(w.page, []); byPage.get(w.page).push(w); });
+        for(const [pg, ws] of byPage){
+          const info = side.new.pages[pg], rows = [];
+          ws.forEach(w => { const r = rows.find(r => Math.abs(r.y - w.y) < w.h * 0.4); if(r){ const x1 = Math.max(r.x + r.w, w.x + w.w); r.x = Math.min(r.x, w.x); r.w = x1 - r.x; } else rows.push({ ...w }); });
+          const quads = [], ops = [L.pushGraphicsState(), L.setGraphicsState('PBMul'), L.setFillingRgbColor(...GREEN)], xs = [], ys = [];
+          rows.forEach(r => {
+            const q = [P(info, r.x, r.y), P(info, r.x + r.w, r.y), P(info, r.x, r.y + r.h), P(info, r.x + r.w, r.y + r.h)];
+            q.forEach(p => { quads.push(...p); xs.push(p[0]); ys.push(p[1]); });
+            ops.push(L.moveTo(...q[0]), L.lineTo(...q[1]), L.lineTo(...q[3]), L.lineTo(...q[2]), L.closePath());
+          });
+          ops.push(L.fill(), L.popGraphicsState());
+          const rect = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1];
+          add(pg, 'Highlight', rect, GREEN, ops, { QuadPoints: quads }, c.kind === 'mod' ? `Was: ${old}` : 'Added', true);
+        }
+      } else {
+        // removed words: a red note where they used to be
+        const at = c.nextNew || c.prevNew; if(!at) continue;
+        const info = side.new.pages[at.page];
+        const [ux, uy] = P(info, c.nextNew ? at.x : at.x + at.w, at.y), N = 14;
+        const ops = [L.pushGraphicsState(), L.setFillingRgbColor(...RED), L.setStrokingRgbColor(0.4, 0.1, 0.1), L.setLineWidth(0.7),
+          L.moveTo(0.5, 0.5), L.lineTo(N - 0.5, 0.5), L.lineTo(N - 0.5, N - 0.5), L.lineTo(0.5, N - 0.5), L.closePath(), L.fillAndStroke(),
+          L.setStrokingRgbColor(1, 1, 1), L.setLineWidth(1.6), L.moveTo(3.5, N / 2), L.lineTo(N - 3.5, N / 2), L.stroke(), L.popGraphicsState()];
+        add(at.page, 'Text', [ux - N / 2, uy, ux + N / 2, uy + N], RED, ops, { Name: 'Comment', Open: false }, `Removed: ${old}`, false, [0, 0, N, N]);
+      }
+    }
+    for(const l of looks){
+      const info = side.new.pages[l.page], r = l.new;
+      const pts = [P(info, r.x, r.y), P(info, r.x + r.w, r.y), P(info, r.x + r.w, r.y + r.h), P(info, r.x, r.y + r.h)];
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const ops = [L.pushGraphicsState(), L.setStrokingRgbColor(...AMBER), L.setLineWidth(1.5), L.moveTo(...pts[0]), ...pts.slice(1).map(p => L.lineTo(...p)), L.closePath(), L.stroke(), L.popGraphicsState()];
+      add(l.page, 'Square', [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1], AMBER, ops, { BS: { W: 1.5 } }, 'This area looks different from the old PDF');
+    }
+    return await doc.save();
+  }
+  $('cpDownload').addEventListener('click', async () => {
+    const btn = $('cpDownload'); btn.disabled = true;
+    try{
+      status('Marking the changes…');
+      const out = await build();
+      const name = sanitizeFilename($('cpOutName').value.trim() || 'changes') + '.pdf';
+      const f = new File([out], name, { type: 'application/pdf' });
+      downloadBlob(f, name);
+      status(`Downloaded ${name} (${formatSize(f.size)}).`);
+      offerShare($('cpShare'), [f], name.replace(/\.pdf$/, ''));
+    }catch(err){
+      console.error(err);
+      status(/encrypt/i.test(err.message || '') ? 'The new PDF is locked against changes, so a marked copy can\'t be saved.' : 'Couldn\'t save the marked copy. Try again.', true);
+    }finally{ sync(); }
+  });
+  $('cpShare').addEventListener('click', () => shareFrom($('cpShare'), status));
+
+  function sync(){
+    $('cpDownload').disabled = !side.old || !side.new || !(changes.length + looks.length);
+    $('cpSwap').disabled = !side.old && !side.new;
+  }
+  function reset(){
+    token++;
+    for(const w of ['old', 'new']){
+      const S = side[w];
+      if(S){ S.pages.forEach(p => { S.io.unobserve(p.el); p.canvas.width = p.canvas.height = 0; }); try{ S.pdf.destroy(); }catch(e){} }
+      side[w] = null;
+      $('cpPages' + cap(w)).innerHTML = ''; $('cpName' + cap(w)).textContent = 'No file yet'; $('cpHead' + cap(w)).textContent = '';
+    }
+    changes = []; looks = []; extra = [];
+    $('cpList').replaceChildren(); $('cpStats').innerHTML = '<span class="field-note">Choose the old and the new PDF.</span>';
+    $('cpModeNote').textContent = ''; status('');
+    $('cpEmpty').hidden = false; $('cpWork').hidden = true;
+    sync();
+  }
+  // two files at once: the older one is the old version
+  async function both(files){
+    const pdfs = files.filter(isPdfFile);
+    if(pdfs.length < 2){ if(pdfs.length) await load(side.old ? 'new' : 'old', pdfs[0]); else status('Choose PDF files.', true); return; }
+    pdfs.sort((a, b) => a.lastModified - b.lastModified);
+    await load('old', pdfs[0]); await load('new', pdfs[pdfs.length - 1]);
+    if(pdfs.length > 2) status('Only two PDFs can be compared at a time, so the oldest and the newest were used.');
+  }
+  fileButton('cpBrowse', 'cpFileBoth', both);
+  fileButton('cpPickOld', 'cpFileOld', ([f]) => load('old', f));
+  fileButton('cpPickNew', 'cpFileNew', ([f]) => load('new', f));
+  const dz = $('cpEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => both([...(e.dataTransfer.files || [])]));
+  dz.addEventListener('click', (e) => { if(!e.target.closest('button')) $('cpFileBoth').click(); });
+  ['Old', 'New'].forEach(n => {
+    const slot = $('cpSlot' + n);
+    ['dragenter', 'dragover'].forEach(ev => slot.addEventListener(ev, (e) => { e.preventDefault(); slot.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => slot.addEventListener(ev, (e) => { e.preventDefault(); slot.classList.remove('drag'); }));
+    slot.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) load(n.toLowerCase(), f); });
+  });
+  $('cpSwap').addEventListener('click', async () => {
+    const o = side.old && side.old.file, n = side.new && side.new.file;
+    if(n) await load('old', n); else reset();
+    if(o) await load('new', o);
+  });
+  $('cpClear').addEventListener('click', reset);
+  onRadios(['cpMode'], run);
+  onRadios(['cpShow'], () => setShow(getRadio('cpShow', 'new')));
+  setShow('new');
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { for(const S of [side.old, side.new]) if(S) S.pages.forEach(p => { if(p.near) drawPage(S, p); }); }, 200); });
+  return { load, both, run, build, get changes(){ return changes; }, get looks(){ return looks; }, get extra(){ return extra; }, diff };
+})();
+
+/* =========================================================
    USAGE COUNTS (anonymous): which tool was used, never files or personal details.
    Read on the /admin page. Skipped when the browser asks not to be tracked.
 ========================================================= */
@@ -12857,6 +13457,7 @@ const STATS = (() => {
     if(t === 'sign') return 'sign';
     if(t === 'markup') return 'markup';
     if(t === 'redact') return 'redact';
+    if(t === 'compare') return 'compare';
     if(t === 'create') return currentSub === 'event' ? (getRadio('evKind', 'invite') === 'ticket' ? 'ticket' : 'invite') : currentSub;
     return 'other';
   }
