@@ -1119,6 +1119,33 @@
   .cr-num .num input{ width:100%; }
   #crSize{ width:100%; }
   @media (max-width: 980px){ .cr-stage{ height:62vh; min-height:300px; padding:10px; } }
+  .ix-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); align-content:start; align-items:start; gap:12px; max-height:calc(100vh - 300px); min-height:300px; overflow:auto; padding:2px; }
+  .ix-item{ position:relative; display:flex; flex-direction:column; gap:6px; padding:8px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface-2); cursor:pointer; }
+  .ix-item.on{ border-color:var(--accent); }
+  .ix-item .ix-thumb{ height:120px; display:grid; place-items:center; border-radius:6px; background:repeating-conic-gradient(#e9e9ef 0 25%, #fff 0 50%) 0 0/14px 14px; overflow:hidden; }
+  .ix-item img{ max-width:100%; max-height:120px; object-fit:contain; }
+  .ix-item input{ position:absolute; top:12px; left:12px; width:18px; height:18px; accent-color:var(--accent); }
+  .ix-item small{ font-size:11.5px; color:var(--muted); }
+  .pz-card{ display:flex; flex-direction:column; gap:12px; padding:20px; border-radius:14px; max-width:560px; margin:10px auto; }
+  .pz-state{ font-size:14.5px; line-height:1.5; }
+  .pz-state b{ display:block; font-size:16px; margin-bottom:2px; }
+  .pz-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .pz-row .text-input{ flex:1; min-width:160px; }
+  .ai-quick{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .ai-log{ display:flex; flex-direction:column; gap:12px; height:calc(100vh - 420px); min-height:300px; overflow:auto; padding:4px; overscroll-behavior:contain; }
+  .ai-msg{ max-width:88%; padding:10px 14px; border-radius:14px; line-height:1.55; font-size:14px; white-space:normal; overflow-wrap:anywhere; }
+  .ai-msg.me{ align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; white-space:pre-wrap; }
+  .ai-msg.bot{ align-self:flex-start; background:var(--surface-2); border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .ai-msg.bot p{ margin:0 0 8px; } .ai-msg.bot p:last-child{ margin:0; }
+  .ai-msg.bot ul, .ai-msg.bot ol{ margin:4px 0 8px; padding-left:20px; }
+  .ai-msg.bot h4{ margin:8px 0 4px; font-size:14.5px; }
+  .ai-msg.note{ align-self:center; font-size:12.5px; color:var(--muted); background:none; padding:2px 8px; text-align:center; }
+  .ai-msg.err{ align-self:center; color:var(--danger); background:none; font-size:13px; text-align:center; }
+  .ai-msg .ai-by{ display:block; margin-top:6px; font-size:11px; color:var(--muted); }
+  .ai-ask{ display:flex; gap:8px; margin-top:10px; align-items:flex-end; }
+  .ai-ask textarea{ flex:1; resize:vertical; min-height:44px; font:inherit; }
+  .ai-warn{ color:#b7791f; }
+  @media (max-width: 980px){ .ai-log{ height:55vh; } .ix-grid{ max-height:none; } }
   @media (max-width: 980px){ .sg-pages{ height:70vh; } }
 
   .sub-tabs{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-6px 0 20px; }
@@ -1664,6 +1691,22 @@
         <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 11h16M4 16h10"/><path d="M17 15v6M14 18h6"/></svg></span>
         <b>Text → PDF</b><span>Type or paste notes and get a clean PDF. Gujarati and Hindi work.</span>
       </button>
+      <button type="button" class="glass quick-card" data-go="compress">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 10v3M10.5 11.5 12 13l1.5-1.5M12 19v-3M10.5 17.5 12 16l1.5 1.5"/></svg></span>
+        <b>Compress PDF</b><span>Make a PDF smaller to send on WhatsApp or email, or to fit a size limit. Opens Merge.</span>
+      </button>
+      <button type="button" class="glass quick-card" data-go="pdf-images">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h3"/><path d="M13 3v5h5l-5-5zM18 8v3"/><rect x="12" y="13" width="9" height="8" rx="1.5"/><circle cx="15" cy="16" r="1"/><path d="m12.5 20.5 3-2.5 2 1.5 3-2.5"/></svg></span>
+        <b>Extract images</b><span>Save the photos and pictures inside a PDF as separate image files.</span>
+      </button>
+      <button type="button" class="glass quick-card" data-go="password">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/><circle cx="12" cy="15.5" r="1.3"/></svg></span>
+        <b>Add or remove password</b><span>Unlock a PDF you know the password of, or lock one so it asks for a password.</span>
+      </button>
+      <button type="button" class="glass quick-card" data-go="ai">
+        <span class="qc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8zM5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg></span>
+        <b>Summary &amp; questions</b><span>Get a summary of a long PDF and ask questions about it. Free and private on this device.</span>
+      </button>
     </div>
 
     <div id="convScan" hidden>
@@ -1876,6 +1919,168 @@
         </aside>
       </div>
     </div>
+    <div id="convImgs" hidden>
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace sc-work">
+            <input type="file" id="ixFile" accept="application/pdf,.pdf">
+            <div class="sc-empty of-drop" id="ixEmpty">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+              <div class="dz-main">Drop a PDF here</div>
+              <div class="dz-sub">Every photo and picture inside it is saved as its own image file, at the size it was put into the PDF. Made on this device; the PDF is never uploaded.</div>
+              <div class="tool-group center"><button type="button" class="btn primary" id="ixChoose">Choose a PDF</button></div>
+            </div>
+            <div id="ixWork" hidden>
+              <div class="row-between sc-bar">
+                <span class="field-note" id="ixLabel"></span>
+                <div class="tool-group">
+                  <button type="button" class="btn sm ghost" id="ixAll">Select all</button>
+                  <button type="button" class="btn sm ghost" id="ixNone">Select none</button>
+                  <button type="button" class="btn sm" id="ixOther">Choose another PDF</button>
+                </div>
+              </div>
+              <div class="ix-grid" id="ixGrid"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section">
+            <span class="side-title">Save as</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="Image format">
+              <label><input type="radio" name="ixFormat" value="png" checked><span>PNG (exact)</span></label>
+              <label><input type="radio" name="ixFormat" value="jpg"><span>JPG (smaller)</span></label>
+            </div>
+            <label class="check-label" style="margin-top:10px"><span>Skip tiny images (icons, lines, dots)</span><input type="checkbox" id="ixSkip" checked></label>
+            <label class="check-label"><span>Save an image used on many pages once</span><input type="checkbox" id="ixDedupe" checked></label>
+            <label class="side-title" for="ixName" style="margin-top:12px">File name</label>
+            <div class="input-suffix"><input type="text" id="ixName" placeholder="images" spellcheck="false"><span class="ext-label" id="ixExt">.zip</span></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn primary big" id="ixDownload" disabled>Download images</button>
+            <button type="button" class="btn" id="ixShare" hidden>Share…</button>
+            <div class="studio-status" id="ixStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="convPw" hidden>
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace sc-work">
+            <input type="file" id="pzFile" accept="application/pdf,.pdf">
+            <div class="sc-empty of-drop" id="pzEmpty">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+              <div class="dz-main">Drop a PDF here</div>
+              <div class="dz-sub">A locked PDF is unlocked with its password, so it opens without one. A PDF without a password can be given one. Done on this device; the PDF is never uploaded.</div>
+              <div class="tool-group center"><button type="button" class="btn primary" id="pzChoose">Choose a PDF</button></div>
+            </div>
+            <div id="pzWork" hidden>
+              <div class="row-between sc-bar">
+                <span class="field-note" id="pzLabel"></span>
+                <div class="tool-group"><button type="button" class="btn sm" id="pzOther">Choose another PDF</button></div>
+              </div>
+              <div class="pz-card glass">
+                <div class="pz-state" id="pzState"></div>
+                <div id="pzUnlockBox" hidden>
+                  <label class="side-title" for="pzOpen">Password</label>
+                  <div class="pz-row"><input type="password" class="text-input" id="pzOpen" placeholder="The PDF's password" autocomplete="off"><button type="button" class="btn primary" id="pzUnlock">Unlock</button></div>
+                </div>
+                <div id="pzFreeBox" hidden>
+                  <button type="button" class="btn primary" id="pzFree">Remove the restrictions</button>
+                </div>
+                <div id="pzLockBox" hidden>
+                  <label class="side-title" for="pzNew">New password</label>
+                  <div class="pz-row"><input type="password" class="text-input" id="pzNew" placeholder="Password" autocomplete="new-password"><input type="password" class="text-input" id="pzNew2" placeholder="Type it again" autocomplete="new-password"></div>
+                  <label class="check-label"><span>Show the password</span><input type="checkbox" id="pzShow"></label>
+                  <button type="button" class="btn primary" id="pzLock" disabled>Add password</button>
+                  <p class="field-note">Keep the password safe. Nobody, including this site, can open the PDF without it.</p>
+                </div>
+                <p class="field-note">Only unlock PDFs that are yours, or that you have been given the password for.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section">
+            <label class="side-title" for="pzName">Save as</label>
+            <div class="input-suffix"><input type="text" id="pzName" placeholder="document" spellcheck="false"><span class="ext-label">.pdf</span></div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn" id="pzShare" hidden>Share…</button>
+            <div class="studio-status" id="pzStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="convAi" hidden>
+      <div class="studio">
+        <div class="ws-col">
+          <div class="workspace sc-work">
+            <input type="file" id="aiFile" accept="application/pdf,.pdf">
+            <div class="sc-empty of-drop" id="aiEmpty">
+              <div class="dz-art small" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+              <div class="dz-main">Drop a PDF here</div>
+              <div class="dz-sub">Get a short summary and ask questions about it, like “What is the last date?” or “Explain page 3 simply”.</div>
+              <div class="tool-group center"><button type="button" class="btn primary" id="aiChoose">Choose a PDF</button></div>
+            </div>
+            <div id="aiWork" hidden>
+              <div class="row-between sc-bar">
+                <span class="field-note" id="aiLabel"></span>
+                <div class="tool-group">
+                  <button type="button" class="btn sm ghost" id="aiClearChat">Clear chat</button>
+                  <button type="button" class="btn sm" id="aiOther">Choose another PDF</button>
+                </div>
+              </div>
+              <div class="ai-quick">
+                <button type="button" class="btn sm" data-aiask="summary">Summarize</button>
+                <button type="button" class="btn sm" data-aiask="points">Key points</button>
+                <button type="button" class="btn sm" data-aiask="simple">Explain simply</button>
+                <button type="button" class="btn sm" data-aiask="dates">Dates, amounts and names</button>
+              </div>
+              <div class="ai-log" id="aiLog" aria-live="polite"></div>
+              <div class="ai-ask">
+                <textarea class="text-input" id="aiQ" rows="2" placeholder="Ask anything about this PDF…"></textarea>
+                <button type="button" class="btn primary" id="aiSend">Ask</button>
+                <button type="button" class="btn" id="aiStop" hidden>Stop</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="sidebar">
+          <div class="side-section">
+            <span class="side-title">Who reads the PDF</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="Which AI">
+              <label><input type="radio" name="aiEngine" value="device" checked><span>This device</span></label>
+              <label><input type="radio" name="aiEngine" value="claude"><span>Claude</span></label>
+            </div>
+            <p class="field-note" id="aiDevNote"></p>
+            <div id="aiClaudeBox" hidden>
+              <p class="field-note ai-warn">With Claude, this PDF is sent to Anthropic to be read. Use it only for files you're happy to share. Your own Anthropic API key pays for it, usually a few rupees to tens of rupees per PDF.</p>
+              <label class="side-title" for="aiKey">Your Anthropic API key</label>
+              <input type="password" class="text-input" id="aiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+              <label class="check-label"><span>Remember the key in this browser</span><input type="checkbox" id="aiRemember"></label>
+              <p class="field-note">Get a key at console.anthropic.com. The key goes only to Anthropic, never to this site.</p>
+            </div>
+          </div>
+          <div class="side-section">
+            <span class="side-title">Answer in</span>
+            <div class="seg seg-full" role="radiogroup" aria-label="Answer language">
+              <label><input type="radio" name="aiLang" value="auto" checked><span>Same as question</span></label>
+              <label><input type="radio" name="aiLang" value="English"><span>English</span></label>
+              <label><input type="radio" name="aiLang" value="Hindi"><span>हिंदी</span></label>
+              <label><input type="radio" name="aiLang" value="Gujarati"><span>ગુજરાતી</span></label>
+            </div>
+          </div>
+          <div class="side-actions">
+            <button type="button" class="btn" id="aiCopy" disabled>Copy the chat</button>
+            <div class="studio-status" id="aiStatus" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
     <div id="convText">
     <div class="studio">
       <div class="ws-col">
@@ -2878,9 +3083,9 @@
         <div><b>Redact</b><span>Black out names, phone numbers, Aadhaar and PAN numbers or any part of a page. Find every match at once. The hidden content is removed from the file, not just covered.</span></div>
         <div><b>Compare</b><span>Put two versions of a PDF side by side and see every word that was added, removed or changed. Scanned pages are compared by how they look. Save a copy of the new PDF with each change marked.</span></div>
         <div><b>Crop</b><span>Cut off white edges or part of each page, change pages to A4, Letter or any size, and add margins for printing or binding. Text stays sharp and searchable.</span></div>
-        <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, and typed text to PDF.</span></div>
+        <div><b>Convert</b><span>Scan paper with your phone camera, Word, Excel and PowerPoint to PDF, PDF to Word or Excel, images to PDF, PDF to JPG or PNG, typed text to PDF, compress, extract images, add or remove a password, and a summary of a PDF with questions answered.</span></div>
         <div><b>Create</b><span>Certificates from a list of names, a product catalog with WhatsApp ordering, invoices with a payment QR, price lists, resumes, invitations and event tickets, business cards and QR codes.</span></div>
-        <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The site only counts which tools get used, with no names, files or personal details.</span></div>
+        <div><b>Privacy</b><span>Everything runs on your device. Files are never uploaded. The one exception is Summary &amp; questions when you choose Claude: then that PDF is sent to Anthropic, with your own API key. The site only counts which tools get used, with no names, files or personal details.</span></div>
       </div>
     </div>
   </div>
@@ -7687,19 +7892,30 @@ const prettyDate = (iso) => { if(!iso) return ''; const d = new Date(iso + 'T00:
 document.querySelectorAll('.quick-card').forEach(card => card.addEventListener('click', () => {
   const go = card.dataset.go;
   if(go === 'images-pdf'){ goToTab('bind'); fileInput.click(); }
+  else if(go === 'compress'){
+    goToTab('bind');
+    const d = document.getElementById('sumCompression').closest('details'); if(d) d.open = true;
+    const lv = document.querySelector('input[name="compressLevel"][value="medium"]');
+    if(lv && getRadio('compressLevel', 'none') === 'none'){ lv.checked = true; lv.dispatchEvent(new Event('change', { bubbles: true })); }
+    if(!Object.keys(sources).length) fileInput.click();
+    else setTimeout(() => d && d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+  }
   else if(go === 'pdf-jpg' || go === 'pdf-png'){
     goToTab('split');
     setRadio('splitFormat', go === 'pdf-jpg' ? 'jpg' : 'png');
     splitFormatOptions.dispatchEvent(new Event('change', { bubbles: true }));
     if(!splitSource) fileInputSplit.click();
   } else {
-    convertMode = go === 'scan' || go === 'office' ? go : go === 'pdf-word' || go === 'pdf-excel' ? 'pdf2' : 'text';
+    convertMode = go === 'scan' || go === 'office' || go === 'ai' ? go : go === 'pdf-word' || go === 'pdf-excel' ? 'pdf2' : go === 'pdf-images' ? 'imgs' : go === 'password' ? 'pw' : 'text';
     document.querySelectorAll('.quick-card').forEach(c => c.classList.toggle('active', c.dataset.go === go));
     document.getElementById('convScan').hidden = convertMode !== 'scan';
     document.getElementById('convOffice').hidden = convertMode !== 'office';
     document.getElementById('convPdf2').hidden = convertMode !== 'pdf2';
     if(convertMode === 'pdf2') PDF2.setOut(go === 'pdf-excel' ? 'excel' : 'word');
     document.getElementById('convText').hidden = convertMode !== 'text';
+    document.getElementById('convImgs').hidden = convertMode !== 'imgs';
+    document.getElementById('convPw').hidden = convertMode !== 'pw';
+    document.getElementById('convAi').hidden = convertMode !== 'ai';
     if(convertMode === 'text'){ document.getElementById('tpBody').focus(); TP.render(); }
     else if(convertMode === 'scan') SCAN.show();
   }
@@ -13831,6 +14047,522 @@ const CROP = (() => {
 })();
 
 /* =========================================================
+   EXTRACT IMAGES: every picture drawn in a PDF, as it was put in
+========================================================= */
+const IMGX = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('ixStatus'));
+  let file = null, list = [], token = 0;   // list: [{ page, w, h, blob, url, on, hash }]
+  const getObj = (page, id) => new Promise((resolve) => {
+    const store = id.startsWith('g_') ? page.commonObjs : page.objs;
+    let done = false;
+    const t = setTimeout(() => { if(!done){ done = true; resolve(null); } }, 15000);
+    try{ store.get(id, (o) => { if(!done){ done = true; clearTimeout(t); resolve(o); } }); }
+    catch(e){ clearTimeout(t); resolve(null); }
+  });
+  // a pdf.js image object as a canvas
+  function toCanvas(img){
+    if(!img || !img.width || !img.height) return null;
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d');
+    if(img.bitmap){ x.drawImage(img.bitmap, 0, 0); return c; }
+    if(!img.data) return null;
+    const id = x.createImageData(img.width, img.height), out = id.data, d = img.data, n = img.width * img.height;
+    if(img.kind === 3){ out.set(d.subarray(0, n * 4)); }
+    else if(img.kind === 2){ for(let i = 0, j = 0; i < n; i++, j += 3){ out[i * 4] = d[j]; out[i * 4 + 1] = d[j + 1]; out[i * 4 + 2] = d[j + 2]; out[i * 4 + 3] = 255; } }
+    else if(img.kind === 1){
+      const row = (img.width + 7) >> 3;
+      for(let y = 0; y < img.height; y++) for(let xx = 0; xx < img.width; xx++){
+        const v = (d[y * row + (xx >> 3)] >> (7 - (xx & 7))) & 1 ? 255 : 0, p = (y * img.width + xx) * 4;
+        out[p] = out[p + 1] = out[p + 2] = v; out[p + 3] = 255;
+      }
+    } else return null;
+    x.putImageData(id, 0, 0);
+    return c;
+  }
+  // a small fingerprint, to find the same picture used on several pages
+  function hashOf(c){
+    const s = document.createElement('canvas'); s.width = s.height = 12;
+    const x = s.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 12, 12);
+    const d = x.getImageData(0, 0, 12, 12).data;
+    let h = c.width + 'x' + c.height + ':';
+    for(let i = 0; i < d.length; i += 4) h += ((d[i] >> 4).toString(16) + (d[i + 1] >> 4).toString(16) + (d[i + 2] >> 4).toString(16));
+    return h;
+  }
+  async function open(f){
+    const my = ++token;
+    clear();
+    file = f;
+    $('ixEmpty').hidden = true; $('ixWork').hidden = false;
+    $('ixName').value = f.name.replace(/\.pdf$/i, '') + '-images';
+    $('ixLabel').textContent = f.name;
+    status('Looking for pictures…');
+    let pdf;
+    try{ pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; }
+    catch(err){
+      status(err && err.name === 'PasswordException' ? 'This PDF is password-protected. Remove the password first with “Add or remove password”.' : 'Couldn\'t open this PDF. It may be damaged.', true);
+      return;
+    }
+    const OPS = pdfjsLib.OPS, kinds = new Set([OPS.paintImageXObject, OPS.paintImageXObjectRepeat, OPS.paintInlineImageXObject, OPS.paintInlineImageXObjectGroup].filter(v => v !== undefined));
+    try{
+      for(let p = 1; p <= pdf.numPages; p++){
+        if(my !== token) return;
+        status(`Looking for pictures… page ${p} of ${pdf.numPages}, ${list.length} found`);
+        const page = await pdf.getPage(p);
+        const ops = await page.getOperatorList();
+        const seenHere = new Set();
+        for(let i = 0; i < ops.fnArray.length; i++){
+          if(!kinds.has(ops.fnArray[i])) continue;
+          const a = ops.argsArray[i][0];
+          const img = typeof a === 'string' ? (seenHere.has(a) ? null : (seenHere.add(a), await getObj(page, a))) : a;
+          const c = toCanvas(img);
+          if(!c) continue;
+          const blob = await canvasBlob(c, 'image/png');
+          const t = document.createElement('canvas'), k = Math.min(1, 240 / Math.max(c.width, c.height));
+          t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k));
+          t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+          list.push({ page: p, w: c.width, h: c.height, blob, url: t.toDataURL('image/png'), hash: hashOf(c), on: true });
+          c.width = c.height = t.width = t.height = 0;
+        }
+        page.cleanup();
+      }
+    }catch(err){ console.error(err); status('Some pages couldn\'t be read, so a few pictures may be missing.', true); }
+    try{ pdf.destroy(); }catch(e){}
+    if(my !== token) return;
+    show();
+  }
+  const visible = () => {
+    const skip = $('ixSkip').checked, dedupe = $('ixDedupe').checked, seen = new Set();
+    return list.filter(it => {
+      if(skip && (it.w < 48 || it.h < 48 || it.w * it.h < 4000)) return false;
+      if(dedupe){ if(seen.has(it.hash)) return false; seen.add(it.hash); }
+      return true;
+    });
+  };
+  function show(){
+    const g = $('ixGrid'); g.replaceChildren();
+    const v = visible();
+    for(const it of v){
+      const d = document.createElement('label');
+      d.className = 'ix-item' + (it.on ? ' on' : '');
+      d.innerHTML = `<input type="checkbox"${it.on ? ' checked' : ''}><div class="ix-thumb"><img alt="Picture from page ${it.page}" src="${it.url}"></div><small>Page ${it.page} · ${it.w} × ${it.h}</small>`;
+      d.querySelector('input').addEventListener('change', (e) => { it.on = e.target.checked; d.classList.toggle('on', it.on); sync(); });
+      g.appendChild(d);
+    }
+    const hidden = list.length - v.length;
+    status(list.length ? `Found ${v.length} picture${v.length === 1 ? '' : 's'}${hidden ? ` (${hidden} small or repeated one${hidden === 1 ? '' : 's'} hidden)` : ''}.` : 'This PDF has no pictures in it. If its pages are scans, use PDF → JPG to save whole pages.');
+    sync();
+  }
+  function sync(){
+    const n = visible().filter(it => it.on).length;
+    $('ixDownload').disabled = !n;
+    $('ixDownload').textContent = n ? `Download ${n} image${n === 1 ? '' : 's'}` : 'Download images';
+    $('ixExt').textContent = n === 1 ? '.' + getRadio('ixFormat', 'png') : '.zip';
+  }
+  async function asFormat(it, fmt){
+    if(fmt === 'png') return it.blob;
+    const bmp = await createImageBitmap(it.blob);
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0);
+    bmp.close && bmp.close();
+    const b = await canvasBlob(c, 'image/jpeg', 0.92); c.width = c.height = 0;
+    return b;
+  }
+  $('ixDownload').addEventListener('click', async () => {
+    const btn = $('ixDownload'); btn.disabled = true;
+    try{
+      const fmt = getRadio('ixFormat', 'png'), pick = visible().filter(it => it.on);
+      const base = sanitizeFilename($('ixName').value.trim() || 'images');
+      const pad = String(pick.length).length;
+      if(pick.length === 1){
+        const f = new File([await asFormat(pick[0], fmt)], `${base}.${fmt}`, { type: fmt === 'png' ? 'image/png' : 'image/jpeg' });
+        downloadBlob(f, f.name); status(`Downloaded ${f.name} (${formatSize(f.size)}).`); offerShare($('ixShare'), [f], base);
+        return;
+      }
+      const zip = new JSZip(), perPage = {};
+      for(let i = 0; i < pick.length; i++){
+        status(`Saving pictures… ${i + 1} of ${pick.length}`);
+        const it = pick[i]; perPage[it.page] = (perPage[it.page] || 0) + 1;
+        zip.file(`${base}-${String(i + 1).padStart(pad, '0')}-page${it.page}.${fmt}`, await asFormat(it, fmt));
+      }
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const f = new File([blob], base + '.zip', { type: 'application/zip' });
+      downloadBlob(f, f.name);
+      status(`Downloaded ${f.name} with ${pick.length} images (${formatSize(f.size)}).`);
+      offerShare($('ixShare'), [f], base);
+    }catch(err){ console.error(err); status('Couldn\'t save the pictures. Try again.', true); }
+    finally{ sync(); }
+  });
+  $('ixShare').addEventListener('click', () => shareFrom($('ixShare'), status));
+  function clear(){ list = []; $('ixGrid').replaceChildren(); status(''); sync(); }
+  onAny(['ixSkip', 'ixDedupe'], () => { if(file) show(); });
+  onRadios(['ixFormat'], sync);
+  $('ixAll').addEventListener('click', () => { visible().forEach(it => { it.on = true; }); show(); });
+  $('ixNone').addEventListener('click', () => { visible().forEach(it => { it.on = false; }); show(); });
+  fileButton('ixChoose', 'ixFile', ([f]) => open(f));
+  fileButton('ixOther', 'ixFile', ([f]) => open(f));
+  const dz = $('ixEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) open(f); else status('Drop a PDF here.', true); });
+  return { open, get list(){ return list; }, visible };
+})();
+
+/* =========================================================
+   PASSWORD: unlock a PDF with its password, or lock one with a new password
+========================================================= */
+const PWX = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('pzStatus'));
+  let file = null, kind = null;   // 'locked' | 'restricted' | 'open'
+  async function cantoo(){
+    try{ return await import(LIBS.cantoo); }
+    catch(err){ throw new Error('Couldn\'t load the password component. Check your internet connection and try again.'); }
+  }
+  async function open(f){
+    file = f; kind = null;
+    $('pzEmpty').hidden = true; $('pzWork').hidden = false;
+    $('pzLabel').textContent = `${f.name} · ${formatSize(f.size)}`;
+    ['pzUnlockBox', 'pzFreeBox', 'pzLockBox'].forEach(id => { $(id).hidden = true; });
+    $('pzOpen').value = ''; $('pzNew').value = ''; $('pzNew2').value = ''; $('pzShare').hidden = true;
+    status('Checking the PDF…'); $('pzState').textContent = '';
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    let needs = false;
+    try{ const d = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise; d.destroy(); }
+    catch(err){
+      if(err && err.name === 'PasswordException') needs = true;
+      else { status('Couldn\'t open this PDF. It may be damaged.', true); return; }
+    }
+    if(needs){
+      kind = 'locked';
+      $('pzState').innerHTML = '<b>This PDF is locked with a password.</b>Type its password to save a copy that opens without one.';
+      $('pzUnlockBox').hidden = false; $('pzOpen').focus();
+    } else {
+      // it opens freely, but may still block printing, copying or changes
+      let encrypted = false;
+      try{ const m = await cantoo(); await m.PDFDocument.load(bytes.slice(0)); }
+      catch(err){ encrypted = /encrypt/i.test(err.message || ''); if(!encrypted && !/password component/.test(err.message || '')) console.warn(err); if(/password component/.test(err.message || '')){ status(err.message, true); return; } }
+      if(encrypted){
+        kind = 'restricted';
+        $('pzState').innerHTML = '<b>This PDF opens without a password, but it\'s restricted.</b>It may block printing, copying text or changes. Save a copy without these limits.';
+        $('pzFreeBox').hidden = false;
+      } else {
+        kind = 'open';
+        $('pzState').innerHTML = '<b>This PDF has no password.</b>Add one, so it asks for the password every time it\'s opened.';
+        $('pzLockBox').hidden = false;
+      }
+    }
+    $('pzName').value = f.name.replace(/\.pdf$/i, '') + (kind === 'open' ? '-locked' : '-unlocked');
+    status('');
+  }
+  async function unlock(pw){
+    const m = await cantoo();
+    const doc = await m.PDFDocument.load(new Uint8Array(await file.arrayBuffer()), { password: pw });
+    return await doc.save();
+  }
+  function save(bytes, msg){
+    const name = sanitizeFilename($('pzName').value.trim() || 'document') + '.pdf';
+    const f = new File([bytes], name, { type: 'application/pdf' });
+    downloadBlob(f, name);
+    status(`${msg} Downloaded ${name} (${formatSize(f.size)}).`);
+    offerShare($('pzShare'), [f], name.replace(/\.pdf$/, ''));
+  }
+  async function run(btn, job){
+    btn.disabled = true;
+    try{ await job(); }
+    catch(err){
+      console.error(err);
+      status(/incorrect/i.test(err.message || '') ? 'That password didn\'t work. Check it and try again.' : (err.message && /component/.test(err.message) ? err.message : 'Couldn\'t do this to the PDF. It may use a kind of lock this site can\'t open.'), true);
+    }finally{ btn.disabled = false; syncLock(); }
+  }
+  $('pzUnlock').addEventListener('click', () => run($('pzUnlock'), async () => {
+    const pw = $('pzOpen').value;
+    if(!pw){ status('Type the password first.', true); return; }
+    status('Unlocking…');
+    save(await unlock(pw), 'Unlocked. The new copy opens without a password.');
+  }));
+  $('pzOpen').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('pzUnlock').click(); });
+  $('pzFree').addEventListener('click', () => run($('pzFree'), async () => {
+    status('Removing the restrictions…');
+    save(await unlock(''), 'Done. The new copy can be printed, copied and changed.');
+  }));
+  function syncLock(){
+    const a = $('pzNew').value, b = $('pzNew2').value;
+    $('pzLock').disabled = !a || a !== b;
+    if(a && b && a !== b) status('The two passwords are different.', true); else if(kind === 'open' && !/Downloaded/.test($('pzStatus').textContent)) status('');
+  }
+  onAny(['pzNew', 'pzNew2'], syncLock);
+  $('pzShow').addEventListener('change', () => { const t = $('pzShow').checked ? 'text' : 'password'; $('pzNew').type = t; $('pzNew2').type = t; });
+  $('pzLock').addEventListener('click', () => run($('pzLock'), async () => {
+    status('Adding the password…');
+    save(await encryptPdf(new Uint8Array(await file.arrayBuffer()), $('pzNew').value), 'Locked. The PDF now asks for the password when opened.');
+  }));
+  $('pzShare').addEventListener('click', () => shareFrom($('pzShare'), status));
+  fileButton('pzChoose', 'pzFile', ([f]) => open(f));
+  fileButton('pzOther', 'pzFile', ([f]) => open(f));
+  const dz = $('pzEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) open(f); else status('Drop a PDF here.', true); });
+  return { open, unlock, get kind(){ return kind; } };
+})();
+
+/* =========================================================
+   SUMMARY & QUESTIONS: the browser's own on-device AI (free, nothing leaves
+   the device), or Claude with the visitor's own Anthropic API key (opt-in;
+   the PDF is sent to Anthropic). The key is kept only in this browser.
+========================================================= */
+LIBS.anthropic = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.22.0/+esm';
+const AIX = (() => {
+  const $ = (id) => document.getElementById(id);
+  const status = statusFn($('aiStatus'));
+  const KEY = 'pageBinder.claudeKey';
+  const MODEL = 'claude-opus-5-5';
+  let file = null, pages = [], b64 = null, busy = false, stopFn = null;
+  let history = [];          // Claude conversation, sent back as it was
+  let chat = [];             // what's on screen, for copying: [{ who, text }]
+  const ASKS = {
+    summary: 'Summarize this PDF in a short paragraph, then list its main points.',
+    points: 'List the key points of this PDF as short bullet points.',
+    simple: 'Explain this PDF in simple words, as if to someone who has never seen it.',
+    dates: 'List every important date, deadline, amount of money, name, phone number and address in this PDF, with the page each is on.'
+  };
+  const langLine = () => { const l = getRadio('aiLang', 'auto'); return l === 'auto' ? 'Answer in the same language as the question.' : `Answer in ${l}.`; };
+  const SYSTEM = 'You help people understand a PDF they have opened. Answer only from the PDF. If the PDF does not say, say so plainly. Mention page numbers when they help. Keep answers short and clear, using short paragraphs or bullet points.';
+
+  /* ---- opening ---- */
+  async function open(f){
+    stop();
+    file = f; pages = []; b64 = null; history = []; chat = [];
+    $('aiLog').replaceChildren();
+    $('aiEmpty').hidden = true; $('aiWork').hidden = false;
+    status('Reading the PDF…');
+    try{
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      for(let i = 1; i <= pdf.numPages; i++){
+        const tc = await (await pdf.getPage(i)).getTextContent();
+        let s = '';
+        for(const t of tc.items){ if(t.str !== undefined){ s += t.str; if(t.hasEOL) s += '\n'; else if(t.str && !/\s$/.test(t.str)) s += ' '; } }
+        pages.push(s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim());
+      }
+      $('aiLabel').textContent = `${f.name} · ${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'}`;
+      pdf.destroy();
+      const chars = pages.join('').length;
+      if(chars < pages.length * 40) note('This PDF has little or no text to read (it may be scanned). Claude can still read its pages; the on-device AI needs text, so first use PDF → Word with OCR, then ask about that.');
+      status('');
+    }catch(err){
+      status(err && err.name === 'PasswordException' ? 'This PDF is password-protected. Remove the password first with “Add or remove password”.' : 'Couldn\'t open this PDF. It may be damaged.', true);
+      $('aiEmpty').hidden = false; $('aiWork').hidden = true; file = null;
+    }
+    sync();
+  }
+  const fullText = () => pages.map((p, i) => `[Page ${i + 1}]\n${p}`).join('\n\n');
+
+  /* ---- the chat on screen ---- */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // a small, safe subset of Markdown: headings, bold, lists, paragraphs
+  function md(text){
+    const lines = esc(text).split('\n'), out = [];
+    let list = null;
+    const close = () => { if(list){ out.push(`</${list}>`); list = null; } };
+    const inline = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    for(const raw of lines){
+      const l = raw.trim();
+      let m;
+      if(!l){ close(); continue; }
+      if((m = /^#{1,6}\s+(.*)$/.exec(l))){ close(); out.push(`<h4>${inline(m[1])}</h4>`); continue; }
+      if((m = /^[-*•]\s+(.*)$/.exec(l))){ if(list !== 'ul'){ close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+      if((m = /^\d+[.)]\s+(.*)$/.exec(l))){ if(list !== 'ol'){ close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+      close(); out.push(`<p>${inline(l)}</p>`);
+    }
+    close();
+    return out.join('');
+  }
+  function bubble(cls, html){
+    const d = document.createElement('div'); d.className = 'ai-msg ' + cls; d.innerHTML = html;
+    $('aiLog').appendChild(d); $('aiLog').scrollTop = $('aiLog').scrollHeight;
+    return d;
+  }
+  const note = (t) => bubble('note', esc(t));
+  const fail = (t) => bubble('err', esc(t));
+
+  /* ---- asking ---- */
+  async function ask(q, label){
+    if(!file || busy || !q.trim()) return;
+    const engine = getRadio('aiEngine', 'device');
+    if(engine === 'claude' && !$('aiKey').value.trim()){ status('Paste your Anthropic API key first, or switch to “This device”.', true); $('aiKey').focus(); return; }
+    busy = true; sync();
+    bubble('me', esc(label || q));
+    chat.push({ who: 'You', text: label || q });
+    const out = bubble('bot', '<p>…</p>');
+    let text = '';
+    const show = (t) => { text += t; out.innerHTML = md(text); $('aiLog').scrollTop = $('aiLog').scrollHeight; };
+    try{
+      if(engine === 'claude') await askClaude(q, show);
+      else await askDevice(q, show);
+      if(!text.trim()) out.innerHTML = '<p>(No answer came back.)</p>';
+      const by = document.createElement('span'); by.className = 'ai-by';
+      by.textContent = engine === 'claude' ? 'Answered by Claude. Check important details in the PDF.' : 'Answered by the AI on this device. Check important details in the PDF.';
+      out.appendChild(by);
+      chat.push({ who: engine === 'claude' ? 'Claude' : 'On-device AI', text });
+      if(typeof STATS !== 'undefined') STATS.use();
+      status('');
+    }catch(err){
+      if(err && (err.name === 'AbortError' || /abort/i.test(err.message || ''))){ show(text ? '' : ' '); out.appendChild(Object.assign(document.createElement('span'), { className: 'ai-by', textContent: 'Stopped.' })); }
+      else { console.error(err); out.remove(); fail(err.userMessage || 'Something went wrong. Try again.'); }
+    }finally{ busy = false; stopFn = null; sync(); }
+  }
+  function stop(){ if(stopFn){ try{ stopFn(); }catch(e){} } }
+
+  /* ---- Claude, with the visitor's own key ---- */
+  async function askClaude(q, show){
+    let mod;
+    try{ mod = await import(LIBS.anthropic); }
+    catch(err){ throw Object.assign(new Error('sdk'), { userMessage: 'Couldn\'t load the Claude component. Check your internet connection.' }); }
+    const Anthropic = mod.default;
+    const client = new Anthropic({ apiKey: $('aiKey').value.trim(), dangerouslyAllowBrowser: true });
+    if(!history.length){
+      // the whole PDF goes in first, so Claude can read scans and pictures too; it is cached for the follow-up questions
+      let docBlock;
+      if(file.size <= 30 * 1024 * 1024 && pages.length <= 600){
+        if(!b64){
+          const u = new Uint8Array(await file.arrayBuffer()); let s = '';
+          for(let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768));
+          b64 = btoa(s);
+        }
+        docBlock = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b64 }, title: file.name, cache_control: { type: 'ephemeral' } };
+      } else {
+        docBlock = { type: 'text', text: `The text of the PDF "${file.name}":\n\n${fullText()}`, cache_control: { type: 'ephemeral' } };
+      }
+      history.push({ role: 'user', content: [docBlock, { type: 'text', text: `${q}\n\n${langLine()}` }] });
+    } else {
+      history.push({ role: 'user', content: `${q}\n\n${langLine()}` });
+    }
+    status('Claude is reading…');
+    const stream = client.beta.messages.stream({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'medium' },
+      system: SYSTEM,
+      messages: history
+    });
+    stopFn = () => stream.abort();
+    try{
+      for await (const ev of stream){
+        if(ev.type === 'content_block_delta' && ev.delta.type === 'text_delta'){ status(''); show(ev.delta.text); }
+      }
+      const final = await stream.finalMessage();
+      if(final.stop_reason === 'refusal'){ history.pop(); throw Object.assign(new Error('refusal'), { userMessage: 'Claude couldn\'t answer this one. Try asking another way.' }); }
+      history.push({ role: 'assistant', content: final.content });
+      if(final.stop_reason === 'max_tokens') show('\n\n(The answer was cut short.)');
+    }catch(err){
+      if(history.length && history[history.length - 1].role === 'user') history.pop();
+      if(err.userMessage || err.name === 'AbortError' || err instanceof Anthropic.APIUserAbortError) throw err;
+      let msg = 'Claude didn\'t answer. Try again.';
+      if(err instanceof Anthropic.AuthenticationError) msg = 'That API key didn\'t work. Check it at console.anthropic.com.';
+      else if(err instanceof Anthropic.PermissionDeniedError) msg = 'This API key isn\'t allowed to use Claude. Check it at console.anthropic.com.';
+      else if(err instanceof Anthropic.RateLimitError) msg = 'Too many requests right now, or the key is out of credit. Wait a minute and try again.';
+      else if(err instanceof Anthropic.BadRequestError) msg = /credit|billing/i.test(err.message || '') ? 'The API key\'s account is out of credit.' : 'Claude couldn\'t take this PDF (it may be too big). Try a smaller PDF.';
+      else if(err instanceof Anthropic.InternalServerError) msg = 'Claude is busy right now. Try again in a minute.';
+      else if(err instanceof Anthropic.APIConnectionError) msg = 'Couldn\'t reach Claude. Check your internet connection.';
+      throw Object.assign(new Error(msg), { userMessage: msg, cause: err });
+    }
+  }
+
+  /* ---- the browser's own AI (Chrome's built-in model), nothing leaves the device ---- */
+  const hasDevice = () => typeof self.LanguageModel !== 'undefined';
+  async function deviceState(){
+    if(!hasDevice()) return 'none';
+    try{ return await self.LanguageModel.availability(); }catch(e){ return 'unavailable'; }
+  }
+  let base = null;
+  async function session(){
+    if(base) return base;
+    base = await self.LanguageModel.create({
+      initialPrompts: [{ role: 'system', content: SYSTEM }],
+      monitor(m){ m.addEventListener('downloadprogress', (e) => status(`Getting the on-device AI ready (a one-time download)… ${Math.round((e.loaded || 0) * 100)}%`)); }
+    });
+    return base;
+  }
+  // the parts of the PDF that share the most words with the question
+  function excerpts(q, budget){
+    const words = new Set((q.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []));
+    const parts = [];
+    pages.forEach((p, i) => { for(let k = 0; k < p.length; k += 1500) parts.push({ page: i + 1, at: k, text: p.slice(k, k + 1600) }); });
+    if(fullText().length <= budget) return fullText();
+    parts.forEach(pt => { const w = pt.text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []; pt.score = w.reduce((s, x) => s + (words.has(x) ? 1 : 0), 0) - pt.page * 0.001; });
+    const pick = [], used = new Set(); let size = 0;
+    for(const pt of [...parts].sort((a, b) => b.score - a.score)){
+      if(size + pt.text.length > budget) continue;
+      pick.push(pt); size += pt.text.length;
+    }
+    return pick.sort((a, b) => a.page - b.page || a.at - b.at).map(pt => `[Page ${pt.page}]\n${pt.text}`).join('\n\n');
+  }
+  async function askDevice(q, show){
+    const st = await deviceState();
+    if(st === 'none' || st === 'unavailable') throw Object.assign(new Error('none'), { userMessage: 'This browser has no built-in AI. It works in recent Chrome on a computer (Windows, Mac or Linux). Or switch to Claude.' });
+    if(!pages.join('').trim()) throw Object.assign(new Error('notext'), { userMessage: 'This PDF has no text the on-device AI can read (it looks scanned). Switch to Claude, or turn it into text first with PDF → Word.' });
+    status(st === 'available' ? 'Thinking…' : 'Getting the on-device AI ready…');
+    const s0 = await session();
+    const s = await s0.clone();
+    const ac = new AbortController();
+    stopFn = () => ac.abort();
+    try{
+      const quota = s.inputQuota || 6000;
+      const budget = Math.max(2000, Math.floor((quota - 800) * 2.6));
+      const whole = fullText().length <= budget;
+      const intro = whole ? 'Here is the PDF:' : 'Here are the parts of the PDF that matter most for this question:';
+      const prompt = `${intro}\n\n${excerpts(q, budget)}\n\n---\n${q}\n${langLine()}`;
+      if(!whole && /summar|key points|explain/i.test(q)) show('');
+      status('');
+      const stream = s.promptStreaming(prompt, { signal: ac.signal });
+      for await (const chunk of stream) show(chunk);
+      if(!whole && /summar|key points|explain/i.test(q)) show(`\n\n(This PDF is long, so the on-device AI read only part of it. Claude can read all of it.)`);
+    } finally { try{ s.destroy(); }catch(e){} }
+  }
+
+  /* ---- settings ---- */
+  async function syncEngine(){
+    const claude = getRadio('aiEngine', 'device') === 'claude';
+    $('aiClaudeBox').hidden = !claude;
+    if(claude){ $('aiDevNote').textContent = ''; return; }
+    const st = await deviceState();
+    $('aiDevNote').textContent = st === 'available' ? 'Free and private: the PDF never leaves this device. Works best in English and on shorter PDFs.'
+      : st === 'downloadable' || st === 'downloading' ? 'Free and private. The first question downloads Chrome\'s built-in AI once (it can take a few minutes).'
+      : 'This browser has no built-in AI. It works in recent Chrome on a computer. On phones and other browsers, use Claude.';
+  }
+  function sync(){
+    $('aiSend').disabled = !file || busy;
+    document.querySelectorAll('[data-aiask]').forEach(b => { b.disabled = !file || busy; });
+    $('aiStop').hidden = !busy;
+    $('aiCopy').disabled = !chat.length;
+  }
+  onRadios(['aiEngine'], () => { syncEngine(); history = []; });
+  $('aiKey').addEventListener('input', () => { if($('aiRemember').checked){ try{ localStorage.setItem(KEY, $('aiKey').value.trim()); }catch(e){} } history = []; });
+  $('aiRemember').addEventListener('change', () => { try{ if($('aiRemember').checked) localStorage.setItem(KEY, $('aiKey').value.trim()); else localStorage.removeItem(KEY); }catch(e){} });
+  try{ const k = localStorage.getItem(KEY); if(k){ $('aiKey').value = k; $('aiRemember').checked = true; } }catch(e){}
+  $('aiSend').addEventListener('click', () => { const q = $('aiQ').value; $('aiQ').value = ''; ask(q); });
+  $('aiQ').addEventListener('keydown', (e) => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('aiSend').click(); } });
+  document.querySelectorAll('[data-aiask]').forEach(b => b.addEventListener('click', () => ask(ASKS[b.dataset.aiask], b.textContent)));
+  $('aiStop').addEventListener('click', stop);
+  $('aiClearChat').addEventListener('click', () => { stop(); history = []; chat = []; $('aiLog').replaceChildren(); sync(); });
+  $('aiCopy').addEventListener('click', async () => {
+    try{ await navigator.clipboard.writeText(chat.map(m => `${m.who}: ${m.text}`).join('\n\n')); status('Copied.'); }
+    catch(e){ status('Couldn\'t copy. Select the text and copy it instead.', true); }
+  });
+  fileButton('aiChoose', 'aiFile', ([f]) => open(f));
+  fileButton('aiOther', 'aiFile', ([f]) => open(f));
+  const dz = $('aiEmpty');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => { const f = [...(e.dataTransfer.files || [])].find(isPdfFile); if(f) open(f); else status('Drop a PDF here.', true); });
+  syncEngine(); sync();
+  return { open, ask, syncEngine, get pages(){ return pages; }, excerpts, md };
+})();
+
+/* =========================================================
    USAGE COUNTS (anonymous): which tool was used, never files or personal details.
    Read on the /admin page. Skipped when the browser asks not to be tracked.
 ========================================================= */
@@ -13859,7 +14591,7 @@ const STATS = (() => {
       return list.length && list.every(x => x.type === 'image') ? 'images-pdf' : 'merge';
     }
     if(t === 'split'){ const f = getSplitFormat(); return f === 'jpg' ? 'pdf-jpg' : f === 'png' ? 'pdf-png' : 'split'; }
-    if(t === 'convert') return convertMode === 'pdf2' ? (getRadio('p2Out', 'word') === 'excel' ? 'pdf-excel' : 'pdf-word') : convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : 'text-pdf';
+    if(t === 'convert') return convertMode === 'pdf2' ? (getRadio('p2Out', 'word') === 'excel' ? 'pdf-excel' : 'pdf-word') : convertMode === 'scan' ? 'scan' : convertMode === 'office' ? 'office' : convertMode === 'imgs' ? 'pdf-images' : convertMode === 'pw' ? 'password' : convertMode === 'ai' ? 'ai-' + getRadio('aiEngine', 'device') : 'text-pdf';
     if(t === 'sign') return 'sign';
     if(t === 'markup') return 'markup';
     if(t === 'redact') return 'redact';
